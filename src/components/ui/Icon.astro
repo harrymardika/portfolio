@@ -55,6 +55,18 @@ const { name, class: className = 'size-5', label } = Astro.props;
       <path d="M21.5 6.5v11" />
     </>
   )}
+  {name === 'scholar' && (
+    <>
+      <path d="M22 9 12 4 2 9l10 5 10-5z" />
+      <path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5M22 9v6" />
+    </>
+  )}
+  {name === 'researchgate' && (
+    <>
+      <rect x="2" y="2" width="20" height="20" rx="4" />
+      <path d="M8 17V7h4a3 3 0 0 1 0 6H8m4 0 4 4" />
+    </>
+  )}
   {name === 'email' && (
     <>
       <rect x="2" y="4" width="20" height="16" rx="2" />

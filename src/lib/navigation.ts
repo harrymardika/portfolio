@@ -21,5 +21,7 @@ export const SOCIAL_LABELS = {
   instagram: 'Instagram',
   github: 'GitHub',
   medium: 'Medium',
+  scholar: 'Google Scholar',
+  researchgate: 'ResearchGate',
   email: 'Email',
 } as const;

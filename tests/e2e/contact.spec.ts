@@ -7,7 +7,15 @@ test('the contact section shows the email address first, then the social profile
   const section = page.locator('#contact');
   await expect(section.getByRole('heading', { level: 2 })).toHaveText("Let's talk.");
   const links = section.getByRole('link');
-  await expect(links).toHaveText(['harrymardika48@gmail.com', 'LinkedIn', 'Instagram', 'GitHub', 'Medium']);
+  await expect(links).toHaveText([
+    'harrymardika48@gmail.com',
+    'LinkedIn',
+    'Instagram',
+    'GitHub',
+    'Medium',
+    'Google Scholar',
+    'ResearchGate',
+  ]);
   await expect(links.first()).toHaveAttribute('href', 'mailto:harrymardika48@gmail.com');
   await expect(section.getByRole('link', { name: 'Instagram' })).toHaveAttribute(
     'href',

@@ -81,6 +81,8 @@ const contacts = [
   // The domain alone as the label (the link keeps the language path), so the contact line fits on one line.
   { label: new URL(siteUrl).host, href: siteUrl },
 ];
+// Appended to the last publication line: the header and page 1 have no room for one more line (T17.0e).
+const scholar = profile.socials.find((social) => social.platform === 'scholar')?.url;
 // A degree with a GPA notes that the documents behind it are available, never the scans themselves (D35).
 const documentsOnRequest = { en: UI.en['cv.documentsOnRequest'], id: UI.id['cv.documentsOnRequest'] };
 const awardDate = (date: string): string => (date.length === 4 ? date : formatYearMonth(date, locale));
@@ -184,7 +186,7 @@ const awardDate = (date: string): string => (date.length === 4 ? date : formatYe
         <section>
           <h2>{t['about.publications']}</h2>
           <ul class="cv-list">
-            {publications.map((paper) => {
+            {publications.map((paper, index) => {
               const link = publicationLink(paper);
               return (
                 <li>
@@ -195,6 +197,12 @@ const awardDate = (date: string): string => (date.length === 4 ? date : formatYe
                     <>
                       {' '}
                       <a href={link}>{paper.doi ? `DOI: ${paper.doi}` : link}</a>
+                    </>
+                  )}
+                  {scholar && index === publications.length - 1 && (
+                    <>
+                      {' · '}
+                      <a href={scholar}>{SOCIAL_LABELS.scholar}</a>
                     </>
                   )}
                 </li>

@@ -54,6 +54,9 @@ Tiga gambar per studi kasus (sampul, diagram, hasil), jujur dan dibuat skrip; ti
 - [x] **T17.0d** Tautan artikel JSCE dan CV tanpa nama penulis (permintaan pemilik 2026-11-09, rilis 1.7.3)
   - Kriteria: DOI belum aktif di doi.org, jadi semua tautan artikel (About, CV, studi kasus aksara EN/ID) ke `https://journal.unpacti.ac.id/index.php/JSCE/article/view/2904`; `url` didahulukan atas DOI; DOI tetap ditulis dan tautannya ke halaman artikel (About, CV, Portfolio PDF, studi kasus); CV tanpa nama penulis; `bun run verify` lulus; live dicek.
 
+- [x] **T17.0e** Profil Google Scholar dan ResearchGate (#36, permintaan pemilik)
+  - Kriteria: tautan di kontak, footer, dan `sameAs`; CV hanya menambah Google Scholar; klik keluar tercatat di statistik.
+
 - [ ] **T17.1** Skema dan tampilan gambar proyek
   - Kriteria: field `images` di frontmatter studi kasus (`src`, `alt` EN/ID, `kind`: `cover`/`diagram`/`result`) di skema + Pages CMS; galeri di halaman studi kasus (EN/ID, `loading="lazy"` di luar layar pertama, ukuran tetap tanpa CLS); sampul di daftar Projects; tes: setiap gambar ada filenya dan punya `alt` EN; dua gambar lama (reclaimyt, dompet-juara) dipakai; tes tidak mengasumsikan jumlah proyek.
 - [ ] **T17.2** Skrip `scripts/generate-project-visuals.ts`
@@ -164,6 +167,10 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 ## Log sesi
 
 Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / belum / langkah berikutnya / catatan. Entri terbaru di atas. Simpan sekitar 5 entri terakhir di sini; entri yang lebih lama dipindah ke [`docs/progress-archive.md`](docs/progress-archive.md) agar file ini tetap ringkas.
+
+### 2026-12-14 · Claude Code (Sonnet) · T17.0e Google Scholar dan ResearchGate (#36)
+- **Dikerjakan:** dua platform sosial baru (`scholar`, `researchgate`) di `profile.yaml`, skema, ikon, footer, kontak, `sameAs`, statistik klik, Pages CMS; CV menambah hanya Scholar (persetujuan pemilik). Footer kini *wrap* (7 ikon membuat HP 320 px bisa digeser menyamping).
+- **Catatan:** halaman 1 CV ID sangat pas: satu baris tambahan mendorong Sertifikasi ke halaman 3. Karena itu tautan Scholar menempel di baris Publikasi, bukan di kepala CV.
 
 ### 2026-12-14 · Claude Code (Sonnet) · pindah deploy ke decklify-server (D37)
 - **Dikerjakan:** stack `harry-portfolio` (web, stats, assistant, cloudflared) dipasang di `/opt/portfolio` pada `decklify-server`, terpisah dari 8 container Decklify yang tidak tersentuh; `WEB_PORT=8082`; tunnel Cloudflare baru (`compose.override.yml` hanya di server, token di `.env`); `portfolio-update.timer` aktif (putaran pertama sukses). `https://harry.mardika.my.id/` kembali 200. Dokumen diperbarui: `docs/10` §1 dan §5.2/§6.3, `docs/07` (catatan server). Deploy yang merah sejak Desember diperbaiki (tes e2e masih menuntut sertifikat Alibaba yang sudah kedaluwarsa; `e458722`).

@@ -54,6 +54,12 @@ socials:
   - platform: medium
     url: https://medium.com/@harrymardika
     handle: "@harrymardika"
+  - platform: scholar
+    url: https://scholar.google.com/citations?user=RFzU_ZUAAAAJ
+    handle: Harry Mardika
+  - platform: researchgate
+    url: https://www.researchgate.net/profile/Harry-Mardika
+    handle: Harry-Mardika
   - platform: email
     url: mailto:harrymardika48@gmail.com
     handle: harrymardika48@gmail.com

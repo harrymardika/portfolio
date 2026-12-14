@@ -10,7 +10,15 @@ export const EVENT_TYPES = ['pageview', 'download', 'outbound', 'ask'] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
 export const DOWNLOAD_DETAILS = ['cv', 'portfolio'] as const;
-export const OUTBOUND_DETAILS = ['linkedin', 'instagram', 'github', 'medium', 'email'] as const;
+export const OUTBOUND_DETAILS = [
+  'linkedin',
+  'instagram',
+  'github',
+  'medium',
+  'scholar',
+  'researchgate',
+  'email',
+] as const;
 /** How a chatbot question ended (T11.4, ADR 0014). Never the question or answer text. */
 export const ASK_DETAILS = ['answered', 'unavailable', 'limit'] as const;
 export type AskDetail = (typeof ASK_DETAILS)[number];

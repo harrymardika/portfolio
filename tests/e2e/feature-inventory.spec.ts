@@ -24,8 +24,15 @@ interface Profile {
 const profile = load(readFileSync(contentFile('profile.yaml'), 'utf8')) as Profile;
 const milestones = (load(readFileSync(contentFile('journey.yaml'), 'utf8')) as { milestones: unknown[] })
   .milestones;
-const SOCIALS = ['linkedin', 'instagram', 'github', 'medium'] as const;
-const SOCIAL_NAMES = { linkedin: 'LinkedIn', instagram: 'Instagram', github: 'GitHub', medium: 'Medium' };
+const SOCIALS = ['linkedin', 'instagram', 'github', 'medium', 'scholar', 'researchgate'] as const;
+const SOCIAL_NAMES = {
+  linkedin: 'LinkedIn',
+  instagram: 'Instagram',
+  github: 'GitHub',
+  medium: 'Medium',
+  scholar: 'Google Scholar',
+  researchgate: 'ResearchGate',
+};
 
 const isMobile = () => test.info().project.name === 'mobile';
 

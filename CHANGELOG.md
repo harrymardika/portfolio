@@ -5,6 +5,9 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 
 ## [Unreleased]
 
+### Added
+- Google Scholar and ResearchGate profiles in the contact section, footer, and structured data; the CVs link Google Scholar (T17.0e, #36).
+
 ### Changed
 - Deployment moved to `decklify-server`, a shared Docker host: separate compose project `harry-portfolio` in `/opt/portfolio`, web on `127.0.0.1:8082`, its own Cloudflare Tunnel as a container (`compose.override.yml`, server-only). No code change; `docs/07` and `docs/10` updated (D37).
 - Housekeeping: the finished task lists of Phases 0–16 and older session logs moved from `PROGRESS.md` to `docs/progress-archive.md` (442 → ±190 lines); the 14 merged `drafts/case-study-*` branches were deleted from GitHub.

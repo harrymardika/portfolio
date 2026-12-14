@@ -47,6 +47,14 @@ test('the footer links to every social profile from profile.yaml', async ({ page
     'href',
     'https://github.com/harrymardika',
   );
+  await expect(footer.getByRole('link', { name: /^Google Scholar/ })).toHaveAttribute(
+    'href',
+    'https://scholar.google.com/citations?user=RFzU_ZUAAAAJ',
+  );
+  await expect(footer.getByRole('link', { name: /^ResearchGate/ })).toHaveAttribute(
+    'href',
+    'https://www.researchgate.net/profile/Harry-Mardika',
+  );
   await expect(footer.getByRole('link', { name: /^Email/ })).toHaveAttribute('href', /^mailto:/);
 });
 
