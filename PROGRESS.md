@@ -3,7 +3,7 @@
 > Satu-satunya sumber kebenaran tentang status proyek. **Perbarui setiap kali menyelesaikan atau menghentikan tugas.**
 > Legenda: `[ ]` belum · `[~]` sedang dikerjakan (tulis siapa) · `[x]` selesai · `[!]` terblokir (tulis alasannya)
 
-**Terakhir diperbarui:** 2026-11-10 · **Fase aktif:** Fase 17 (gambar proyek dan Portfolio PDF bergambar) · **Tugas berikutnya:** T17.1 (skema dan tampilan gambar proyek)
+**Terakhir diperbarui:** 2026-12-14 · **Fase aktif:** Fase 17 (gambar proyek dan Portfolio PDF bergambar) · **Tugas berikutnya:** T17.1 (skema dan tampilan gambar proyek)
 
 ## Ringkasan
 
@@ -138,6 +138,7 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 | D34 | Penulisan Ilmiah (PI) | Masih proses dikirim ke jurnal: **poin di Pendidikan** sekarang; pindah ke Publikasi berstatus `submitted` setelah dikirim, lalu `published` + DOI setelah terbit (saran agent, 2026-11-09) |
 | D35 | Ijazah dan transkrip | **Tidak diunggah**; CV menulis IPK + "Transcript and diploma available on request" (2026-11-09) |
 | D36 | Sertifikat BNSP | **Nomor sertifikat ditampilkan** sebagai credential ID; disebut di ringkasan varian Data Scientist dan AI/ML (2026-11-09) |
+| D37 | Pindah server | **`decklify-server`** (berbagi host dengan Decklify), laptop rumah dimatikan; project compose `harry-portfolio` terpisah, port 8082, tunnel Cloudflare sendiri; baris `image prune` di `update.sh` dibiarkan (2026-12-14) |
 
 **Dijawab pemilik 2026-10-10 sebelum pergi** (Fase 13 dikerjakan tanpa pemilik):
 - **Deploy:** semua tugas Fase 13 dikumpulkan di branch `phase/13` (di-push sebagai cadangan) dan baru di-merge ke `main` di T13.7 setelah semua tes dan Lighthouse lulus, agar situs live tidak pernah tampil setengah jadi.
@@ -163,6 +164,11 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 ## Log sesi
 
 Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / belum / langkah berikutnya / catatan. Entri terbaru di atas. Simpan sekitar 5 entri terakhir di sini; entri yang lebih lama dipindah ke [`docs/progress-archive.md`](docs/progress-archive.md) agar file ini tetap ringkas.
+
+### 2026-12-14 · Claude Code (Sonnet) · pindah deploy ke decklify-server (D37)
+- **Dikerjakan:** stack `harry-portfolio` (web, stats, assistant, cloudflared) dipasang di `/opt/portfolio` pada `decklify-server`, terpisah dari 8 container Decklify yang tidak tersentuh; `WEB_PORT=8082`; tunnel Cloudflare baru (`compose.override.yml` hanya di server, token di `.env`); `portfolio-update.timer` aktif (putaran pertama sukses). `https://harry.mardika.my.id/` kembali 200. Dokumen diperbarui: `docs/10` §1 dan §5.2/§6.3, `docs/07` (catatan server). Deploy yang merah sejak Desember diperbaiki (tes e2e masih menuntut sertifikat Alibaba yang sudah kedaluwarsa; `e458722`).
+- **Belum (menunggu pemilik):** `CF_API_TOKEN` + `CF_ZONE_ID` di `.env` (cache Cloudflare belum otomatis dihapus tiap deploy); backup statistik harian (cron); segarkan token tunnel (sempat tampil di chat); chatbot masih mati (belum ada key).
+- **Catatan:** file di repo (compose, `update.sh`) tidak berubah dan disalin apa adanya ke server. Saat menyalin versi baru, `compose.override.yml` dan `.env` di server harus tetap ada (jangan ikut tertimpa). Route tunnel harus `http://web:8080`; `localhost:8080` salah untuk `cloudflared` di container (error 1033/502).
 
 ### 2026-11-10 · Claude Code (Opus) · rapikan repo (permintaan pemilik)
 - **Dikerjakan:** daftar tugas Fase 0–16 dan log lama dipindah ke `docs/progress-archive.md` (`PROGRESS.md` 442 → ±190 baris); 14 branch `drafts/case-study-*` yang sudah di-merge dihapus dari GitHub (aman: proyek yang sudah punya studi kasus tidak didraf ulang); tes format angka memakai `js-yaml` (paket `yaml` tidak tercantum di `package.json`); cache lokal (±105 MB: `.lighthouseci`, `.playwright-mcp`, `dist*`, `build-meta*`, `test-results`) dihapus.

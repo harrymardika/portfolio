@@ -15,7 +15,7 @@ flowchart LR
   end
   CMS & LAP & PR --> GH[(GitHub<br/>harrymardika/portfolio)]
   GH -->|Actions: verify, build| GHCR[(GHCR<br/>image publik)]
-  GHCR -->|timer 10 menit| SRV[mardika-server<br/>/opt/portfolio]
+  GHCR -->|timer 10 menit| SRV[decklify-server<br/>/opt/portfolio]
   SRV -->|Tunnel| CF[Cloudflare<br/>cache 7 hari]
   CF --> V((Pengunjung))
   AI[Gemini / Groq] -.->|2× sehari| PR
@@ -27,11 +27,18 @@ flowchart LR
 | **GitHub** (repo `harrymardika/portfolio`, publik) | Sumber kode dan isi; menjalankan semua workflow | Situs tetap tayang versi terakhir; tidak ada update |
 | **GitHub Actions** | `CI` (PR), `Deploy` (push ke `main`, tiap 6 jam, manual), `Case study drafts` (dua kali sehari, manual), `Assistant eval` (manual, [docs/assistant-eval.md](assistant-eval.md)) | Lihat §5.1 |
 | **GHCR** (`portfolio-web`, `portfolio-stats`, `portfolio-assistant`, publik) | Menyimpan image; server menariknya tanpa login | Server tetap menjalankan image yang sudah ada |
-| **mardika-server** (laptop Debian 13 di rumah) | Menjalankan Caddy + stats + chatbot di `/opt/portfolio`; diakses lewat Tailscale | Lihat §5.2; Cloudflare masih menyajikan salinan |
+| **decklify-server** (Debian 13, berbagi host dengan Decklify; sejak 2026-12-14) | Menjalankan Caddy + stats + chatbot + `cloudflared` di `/opt/portfolio`, project compose `harry-portfolio`; diakses lewat `ssh decklify-server` (Tailscale) | Lihat §5.2; Cloudflare masih menyajikan salinan |
 | **Cloudflare** (zona `mardika.my.id`) | DNS, Tunnel, cache HTML 7 hari, HTTPS | Situs tidak bisa dibuka sama sekali |
 | **Pages CMS** (app.pagescms.org) | Editor isi di browser; menyimpan langsung ke `main` | Edit lewat GitHub web atau laptop |
 | **Google AI Studio** (Gemini) dan **Groq** | Menulis draf studi kasus dari README; menjawab chatbot "Tanya Harry" (key terpisah, §3.1) | Draf tidak muncul / chatbot menampilkan tautan CV dan email; situs tidak terpengaruh |
 | **Google Search Console** (properti `harry.mardika.my.id`) | Memantau indeks Google; sitemap terdaftar | Tidak berpengaruh ke situs |
+
+> **Server sejak 2026-12-14: `decklify-server`** (D37). Laptop rumah `mardika-server` sudah dimatikan; portfolio kini berbagi host Docker dengan Decklify tetapi berjalan terpisah. Yang berbeda dari dokumen lain:
+> - Port web **`127.0.0.1:8082`** (`WEB_PORT=8082` di `.env`), karena 8080 dipakai `decklify-backend`.
+> - **Tunnel sendiri**: container `cloudflared` dari `/opt/portfolio/compose.override.yml` (hanya ada di server, tidak di repo), token di `.env` sebagai `TUNNEL_TOKEN`. Route di dashboard Cloudflare: `harry.mardika.my.id` → `http://web:8080` (bukan `localhost`: `cloudflared` berjalan di container). Bukan tunnel Decklify; jangan diubah dari sana.
+> - Jangan menyentuh container `decklify-*` dan `dashdot-*`; jalankan `docker compose` hanya dari `/opt/portfolio`.
+> - `update.sh` menjalankan `docker image prune --filter until=168h`, yang berlaku untuk **seluruh host Docker** (image *dangling* milik Decklify ikut terhapus). Dibiarkan atas keputusan pemilik; hapus baris itu bila ingin rollback image Decklify tetap aman.
+> - User `lify`: `sudo` meminta password dan `journalctl` tidak bisa dibaca; pakai `systemctl status portfolio-update.service`.
 
 ## 2. Akun dan secret
 
@@ -90,7 +97,7 @@ Layanan `assistant` menjawab pertanyaan pengunjung dari isi situs. **Mati sampai
    ASSISTANT_GEMINI_API_KEY=<key Google AI Studio>
    ASSISTANT_GROQ_API_KEY=<key Groq>
    ```
-4. `cd /opt/portfolio && ./update.sh`, lalu cek `curl -s http://127.0.0.1:8080/api/ask/health` → `{"ok":true,"enabled":false}`.
+4. `cd /opt/portfolio && ./update.sh`, lalu cek `curl -s http://127.0.0.1:8082/api/ask/health` → `{"ok":true,"enabled":false}`.
 5. Setelah uji kualitas (T11.5) lulus: ubah `ASSISTANT_ENABLED=true`, jalankan `cd /opt/portfolio && docker compose up -d assistant`; health menjadi `"enabled":true`.
 6. Tampilkan tombolnya di situs: GitHub → repo → *Settings → Secrets and variables → Actions → Variables* → **New repository variable** `PUBLIC_ASSISTANT_ENABLED` = `true`, lalu *Actions → Deploy → Run workflow*. Sebelum variabel ini ada, widget tidak ikut di-build sama sekali (tanpa layanan, pengecekan health-nya akan memunculkan error di konsol browser). Setelahnya, kill switch di langkah berikut tetap menyembunyikan tombol tanpa build ulang.
 
@@ -173,9 +180,9 @@ Situs **tetap tayang versi terakhir yang lolos**; tidak ada yang rusak di produk
 1033 = Tunnel putus (server mati, tidak ada internet, atau `cloudflared` berhenti). 502/504 = Tunnel hidup tetapi Caddy tidak menjawab. Halaman yang sudah ada di cache Cloudflare tetap tersaji hingga 7 hari.
 ```bash
 # Nyalakan laptop server, lalu SSH lewat Tailscale
-systemctl status cloudflared                   # Tunnel
+docker compose logs --tail 20 cloudflared      # Tunnel
 cd /opt/portfolio && docker compose ps         # web dan stats harus "healthy"
-curl -s http://127.0.0.1:8080/api/health       # → {"ok":true}
+curl -s http://127.0.0.1:8082/api/health       # → {"ok":true}
 docker compose logs --tail 50 web stats        # jika ada yang tidak sehat
 docker compose up -d                           # menyalakan ulang yang mati
 ```
@@ -243,7 +250,7 @@ sudo systemctl start portfolio-update.timer
 ```
 
 ### 6.3 Server rusak atau dipasang ulang
-1. Pasang Debian, Docker (repo resmi Docker), Tailscale, dan `cloudflared` (Tunnel yang sama, atau buat baru lalu arahkan `harry.mardika.my.id` ke `http://localhost:8080`).
+1. Pasang Debian, Docker (repo resmi Docker), Tailscale, dan `cloudflared` (di `decklify-server` berupa container dari `compose.override.yml`; buat Tunnel baru bila perlu, lalu arahkan `harry.mardika.my.id` ke `http://web:8080`, atau ke `http://localhost:<WEB_PORT>` bila `cloudflared` berjalan di host).
 2. Ikuti [docs/07 §3](07-deployment.md): folder `/opt/portfolio`, `.env` (isi dari password manager), `docker compose up -d`, timer, cron backup. Pastikan `update.sh` dan `backup-stats.sh` bisa dieksekusi (`ls -l`; jika perlu `chmod +x`).
 3. Salin backup statistik dari luar server ke `/opt/portfolio/backups/`, lalu pulihkan (§6.2).
 

@@ -2,7 +2,9 @@
 
 > Pengaturan Cloudflare (DNS, Tunnel, aturan cache) **diurus langsung oleh pemilik** di servernya. Dokumen ini menjelaskan bagian yang disediakan repo dan titik integrasinya. Perawatan harian, mengatasi masalah, dan pemulihan: [10 Operasional](10-operations.md).
 >
-> **Server:** Lenovo IdeaPad 300S-11IBR, Celeron N3050 (2 core), RAM 1,8 GB, SSD 500 GB, Debian 13 (trixie), Docker 29 + Compose 5. Karena RAM kecil: jangan pernah build di server, batasi memori tiap container, dan hindari database berat.
+> **Server sejak 2026-12-14:** `decklify-server` (berbagi host dengan Decklify, project compose terpisah, port 8082, tunnel sendiri; rinciannya di [10 Operasional](10-operations.md) §1). Teks di bawah menggambarkan pemasangan awal di laptop rumah, yang kini dimatikan.
+>
+> **Server lama:** Lenovo IdeaPad 300S-11IBR, Celeron N3050 (2 core), RAM 1,8 GB, SSD 500 GB, Debian 13 (trixie), Docker 29 + Compose 5. Karena RAM kecil: jangan pernah build di server, batasi memori tiap container, dan hindari database berat.
 
 ## 1. Alur
 
