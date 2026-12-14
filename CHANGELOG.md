@@ -9,6 +9,9 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 - Housekeeping: the finished task lists of Phases 0–16 and older session logs moved from `PROGRESS.md` to `docs/progress-archive.md` (442 → ±190 lines); the 14 merged `drafts/case-study-*` branches were deleted from GitHub.
 - The number format test parses YAML with `js-yaml`, the parser the site uses, instead of the unlisted `yaml` package.
 
+### Fixed
+- Every scheduled deploy failed since December: an end-to-end test still expected the Alibaba Cloud certificate, which expired in 2026-11 and is hidden by design. The test now checks a certificate valid until 2029 and that both expired ones stay hidden.
+
 ## [1.7.3] - 2026-11-09
 
 ### Fixed

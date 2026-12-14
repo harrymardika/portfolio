@@ -36,7 +36,9 @@ test('phrases marked **bold** in content render as bold text, without asterisks'
 test('expired certifications are hidden and active ones shown', async ({ page }) => {
   await page.goto('/about/');
   const certs = page.locator('#certifications');
-  await expect(certs).toContainText('Alibaba Cloud Certified Associate');
+  // BNSP is valid until 2029-07; Alibaba (2026-11) and Azure AI (2026-07) have expired and must stay hidden.
+  await expect(certs).toContainText('Associate Data Scientist');
+  await expect(certs).not.toContainText('Alibaba Cloud Certified Associate');
   await expect(certs).not.toContainText('Azure AI Engineer');
 });
 
