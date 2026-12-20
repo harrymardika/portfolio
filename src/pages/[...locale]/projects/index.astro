@@ -1,6 +1,7 @@
 ---
-import ProjectGrid from '@/components/projects/ProjectGrid.astro';
 import ProjectFilter from '@/components/projects/ProjectFilter.astro';
+import ProjectIndex from '@/components/projects/ProjectIndex.astro';
+import Label from '@/components/ui/Label.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
 import { itemTags, localize, usefulCategories } from '@/lib/content';
 import { getProfile, getProjectItems } from '@/lib/content/queries';
@@ -27,14 +28,19 @@ const intro = localize(profile.projects.intro, locale);
   description={intro}
   profile={profile}
 >
-  <section class="mx-auto grid max-w-[1120px] gap-8 px-[clamp(16px,4vw,40px)] py-16">
-    <header class="grid max-w-[65ch] gap-3">
-      <h1 class="text-h2">{t['projects.title']}</h1>
-      <p class="text-ink-muted">{intro}</p>
+  <section class="mx-auto grid max-w-[1120px] gap-12 px-5 py-16 md:px-10 md:py-24">
+    <header class="grid gap-7">
+      <Label>
+        {items.length} {t['projects.countLabel']}
+      </Label>
+      <div class="flex flex-col gap-8 md:flex-row md:items-end md:justify-between md:gap-12">
+        <h1 class="font-display text-section uppercase">{t['projects.title']}.</h1>
+        <p class="max-w-[380px] text-xl leading-snug md:text-right">{intro}</p>
+      </div>
     </header>
-    <div class="grid gap-6">
+    <div class="grid gap-8">
       {items.length > 1 && <ProjectFilter locale={locale} categories={filters} total={items.length} />}
-      <ProjectGrid locale={locale} items={items} headingLevel={2} categories={categories} />
+      <ProjectIndex locale={locale} items={items} headingLevel={2} categories={categories} />
     </div>
   </section>
 </PageLayout>
