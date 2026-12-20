@@ -61,11 +61,11 @@ const examples = [t['ask.example1'], t['ask.example2'], t['ask.example3']];
     {/* A scrollable region must be reachable by keyboard (WCAG 2.1.1, axe scrollable-region-focusable). */}
     {/* eslint-disable-next-line astro/jsx-a11y/no-noninteractive-tabindex */}
     <div class="ask-log" role="log" aria-live="polite" aria-labelledby="ask-title" tabindex="0" data-ask-log>
-      <p class="text-ink-muted">{t['ask.intro']}</p>
+      <p class="text-muted">{t['ask.intro']}</p>
     </div>
 
     <div class="px-4 pb-2" data-ask-examples>
-      <p class="text-eyebrow text-amber-deep">{t['ask.examples']}</p>
+      <p class="text-eyebrow text-muted">{t['ask.examples']}</p>
       <ul class="mt-2 flex flex-wrap gap-2">
         {examples.map((example) => (
           <li>
@@ -95,7 +95,7 @@ const examples = [t['ask.example1'], t['ask.example2'], t['ask.example3']];
       </button>
     </form>
 
-    <footer class="flex items-start justify-between gap-3 px-4 pb-3 text-sm text-ink-muted">
+    <footer class="flex items-start justify-between gap-3 px-4 pb-3 text-sm text-muted">
       <!-- Collapsed by default so the input stays roomy; the full notice is one tap away (D14). -->
       <details class="ask-privacy">
         <summary class="inline-flex min-h-11 cursor-pointer items-center gap-1 underline underline-offset-4">
@@ -230,21 +230,20 @@ const examples = [t['ask.example1'], t['ask.example2'], t['ask.example3']];
     align-items: center;
     gap: 0.5rem;
     border-radius: 999px;
-    background: var(--forest);
-    color: var(--on-forest);
+    background: var(--fg);
+    color: var(--bg);
     padding: 0 1.1rem;
     font-weight: 600;
-    /* The surface ring keeps the button distinct over the forest hero too. */
+    /* The surface ring keeps the button distinct over the page behind it. */
     box-shadow:
-      0 0 0 2px var(--surface),
-      0 18px 40px -18px color-mix(in srgb, var(--forest) 70%, transparent);
+      0 0 0 2px var(--pill),
+      0 18px 40px -18px color-mix(in srgb, var(--fg) 70%, transparent);
   }
 
-  /* forest-ink: dark in the light theme and light in the dark one, so the ring shows on every surface here
-     (currentColor would be white on the white panel for the forest buttons). */
+  /* --fg: dark in the light theme and light in the dark one, so the ring shows on every surface here. */
   .ask-toggle:focus-visible,
   .ask-panel :focus-visible {
-    outline: 2px solid var(--forest-ink);
+    outline: 2px solid var(--fg);
     outline-offset: 2px;
   }
 
@@ -259,9 +258,9 @@ const examples = [t['ask.example1'], t['ask.example2'], t['ask.example3']];
     flex-direction: column;
     border: 1px solid var(--line);
     border-radius: 12px;
-    background: var(--surface);
-    color: var(--ink);
-    box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--forest) 60%, transparent);
+    background: var(--pill);
+    color: var(--fg);
+    box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--fg) 60%, transparent);
   }
 
   .ask-panel[hidden] {
@@ -323,7 +322,7 @@ const examples = [t['ask.example1'], t['ask.example2'], t['ask.example3']];
 
   .ask-icon-button:hover,
   .ask-chip:hover {
-    background: var(--sage);
+    background: var(--line);
   }
 
   .ask-chip {
@@ -341,16 +340,16 @@ const examples = [t['ask.example1'], t['ask.example2'], t['ask.example3']];
     resize: none;
     border: 1px solid var(--line);
     border-radius: 12px;
-    background: var(--surface);
-    color: var(--ink);
+    background: var(--pill);
+    color: var(--fg);
     padding: 0.6rem 0.75rem;
   }
 
   .ask-send {
     min-height: 2.75rem;
     border-radius: 999px;
-    background: var(--forest);
-    color: var(--on-forest);
+    background: var(--fg);
+    color: var(--bg);
     padding: 0 1.1rem;
     font-weight: 600;
   }
@@ -368,14 +367,14 @@ const examples = [t['ask.example1'], t['ask.example2'], t['ask.example3']];
 
   :global(.ask-msg--visitor) {
     justify-self: end;
-    background: var(--forest);
-    color: var(--on-forest);
+    background: var(--fg);
+    color: var(--bg);
   }
 
   :global(.ask-msg--assistant) {
     justify-self: start;
-    background: var(--sage);
-    color: var(--ink);
+    background: var(--line);
+    color: var(--fg);
   }
 
   :global(.ask-msg a) {

@@ -4,6 +4,58 @@
 
 ## Log sesi lama
 
+### 2026-12-20 · Claude Code (Opus) · T17.1 skema dan tampilan gambar proyek
+- **Dikerjakan:** field `images` (maks. 3; `src` relatif ke `content/`, `alt` EN wajib, `kind` cover/diagram/result, tiap jenis sekali) menggantikan `cover` yang tidak pernah dipakai; menu Pages CMS. Halaman studi kasus: sampul di atas (eager), diagram dan hasil di bawah teks (lazy), lebar/tinggi tetap dari file (tanpa CLS). Kartu Projects menampilkan sampul atau gambar pertama (dekoratif, `alt` kosong). Tiga gambar lama (reclaimyt desain dan prototipe, dompet-juara dashboard) dipindah dari body EN/ID ke `images`.
+- **Tes:** unit (skema, urutan, thumbnail, file ada), e2e per studi kasus bergambar (alt, ukuran, termuat, lazy, thumbnail; diturunkan dari `content/`), axe untuk satu halaman ID bergambar.
+- **Catatan:** Portfolio PDF kini tanpa dua gambar reclaimyt (sebelumnya ikut dari body tanpa gaya); T17.4 menambahkan gambar ke PDF dengan rapi.
+- **Berikutnya:** T18.0 pratinjau v2 (pilihan pemilik: T17.1 dulu, lalu Fase 18; T17.2–T17.5 menyusul).
+
+### 2026-12-20 · Claude Code (Opus) · T17.0g XLSMART (#38) dan workflow Kind words (#39)
+- **#38:** nama organisasi menjadi "PT XLSMART Telecom Sejahtera Tbk"; poin XLSMART ditulis ulang menjadi 3 (review per persona → usulan perbaikan; benchmark pesaing; uji E2E/UI-UX, mockup, sistem rekomendasi fitur) dari fakta yang sama, tanpa info baru.
+- **#39:** workflow Kind words gagal sejak 2026-11-27 karena `GET /api/messages/approved` menjawab 404: layanan pesan mati selama `MESSAGES_ADMIN_TOKEN` belum ada di server (pindah ke decklify-server, D37). Token sudah dipasang pemilik; dijalankan manual 2026-12-20 mode `publish` dan `notify`, keduanya sukses. Tanpa perubahan kode.
+- **Berikutnya:** T17.1 (pilihan pemilik: sebelum Fase 18), lalu T18.0 pratinjau v2.
+
+### 2026-12-20 · Claude Code (Opus) · T17.0f XLSMART + key chatbot di decklify-server
+- **Dikerjakan:** entri XLSMART AI Product Intern (MagangHub Kemnaker, 2026-11 s.d. sekarang) dengan dua poin umum: review produk AI generatif per persona dan benchmark pesaing; uji E2E dan UI/UX, mockup template, sistem rekomendasi fitur. Nama produk, angka internal, dan temuan sengaja tidak ditulis (kerahasiaan perjanjian magang). Tes e2e "experience is newest first" kini menurunkan peran terbaru dari `content/experience.yaml`.
+- **Agar CV umum ID tetap 2 halaman:** Green Leadership Indonesia disembunyikan dari CV (`show_on_cv: false`, keputusan pemilik; tetap di web). CV EN muat tanpa itu; CV ID meluap ±6 baris.
+- **Server:** `ASSISTANT_GEMINI_API_KEY` dan `ASSISTANT_GROQ_API_KEY` disalin langsung dari `mardika-server` ke `/opt/portfolio/.env` di `decklify-server` (nilai tidak pernah tampil), `ASSISTANT_ENABLED=true`, `docker compose up -d assistant`. Health publik `/api/ask/health` → `enabled: true`. Backup `.env` lama: `/opt/portfolio/.env.bak-2026-12-20` (mode 600; hapus bila tidak perlu).
+- **Masih menunggu pemilik (dari D37):** hapus `/opt/portfolio/.env.bak-2026-12-20` setelah chatbot terbukti normal (berisi key asli); `CF_API_TOKEN` + `CF_ZONE_ID`, ~~`MESSAGES_ADMIN_TOKEN`~~ (sudah, lihat #39), cron backup statistik, segarkan token tunnel.
+
+### 2026-12-14 · Claude Code (Sonnet) · T17.0e Google Scholar dan ResearchGate (#36)
+- **Dikerjakan:** dua platform sosial baru (`scholar`, `researchgate`) di `profile.yaml`, skema, ikon, footer, kontak, `sameAs`, statistik klik, Pages CMS; CV menambah hanya Scholar (persetujuan pemilik). Footer kini *wrap* (7 ikon membuat HP 320 px bisa digeser menyamping).
+- **Catatan:** halaman 1 CV ID sangat pas: satu baris tambahan mendorong Sertifikasi ke halaman 3. Karena itu tautan Scholar menempel di baris Publikasi, bukan di kepala CV.
+
+### 2026-12-14 · Claude Code (Sonnet) · pindah deploy ke decklify-server (D37)
+- **Dikerjakan:** stack `harry-portfolio` (web, stats, assistant, cloudflared) dipasang di `/opt/portfolio` pada `decklify-server`, terpisah dari 8 container Decklify yang tidak tersentuh; `WEB_PORT=8082`; tunnel Cloudflare baru (`compose.override.yml` hanya di server, token di `.env`); `portfolio-update.timer` aktif (putaran pertama sukses). `https://harry.mardika.my.id/` kembali 200. Dokumen diperbarui: `docs/10` §1 dan §5.2/§6.3, `docs/07` (catatan server). Deploy yang merah sejak Desember diperbaiki (tes e2e masih menuntut sertifikat Alibaba yang sudah kedaluwarsa; `e458722`).
+- **Belum (menunggu pemilik):** `CF_API_TOKEN` + `CF_ZONE_ID` di `.env` (cache Cloudflare belum otomatis dihapus tiap deploy); backup statistik harian (cron); segarkan token tunnel (sempat tampil di chat); chatbot masih mati (belum ada key).
+- **Catatan:** file di repo (compose, `update.sh`) tidak berubah dan disalin apa adanya ke server. Saat menyalin versi baru, `compose.override.yml` dan `.env` di server harus tetap ada (jangan ikut tertimpa). Route tunnel harus `http://web:8080`; `localhost:8080` salah untuk `cloudflared` di container (error 1033/502).
+
+### 2026-11-10 · Claude Code (Opus) · rapikan repo (permintaan pemilik)
+- **Dikerjakan:** daftar tugas Fase 0–16 dan log lama dipindah ke `docs/progress-archive.md` (`PROGRESS.md` 442 → ±190 baris); 14 branch `drafts/case-study-*` yang sudah di-merge dihapus dari GitHub (aman: proyek yang sudah punya studi kasus tidak didraf ulang); tes format angka memakai `js-yaml` (paket `yaml` tidak tercantum di `package.json`); cache lokal (±105 MB: `.lighthouseci`, `.playwright-mcp`, `dist*`, `build-meta*`, `test-results`) dihapus.
+- **Diperiksa, tidak dibuang:** `knip` tidak menemukan dependency yang tak terpakai; dua "file tak terpakai" (`scripts/precompress.ts`, `scripts/serve-build.ts`) ternyata dipakai Dockerfile dan Lighthouse; ekspor yang hanya dipakai di file sendiri dibiarkan. Kode 3D (`src/scenes/`) baru dibuang di Fase 18 (ADR 0021).
+
+### 2026-11-09 · Claude Code (Opus) · T17.0b–c publikasi, BNSP, Penulisan Ilmiah (rilis 1.7.2)
+- **Dikerjakan:** `content/publications.yaml` + skema (`status` published/accepted/submitted, DOI tanpa resolver), Pages CMS, bagian Publikasi di About, CV umum + 7 varian, halaman profil Portfolio PDF, chatbot; studi kasus `aksara-jawa-yolo` EN/ID menautkan DOI. BNSP Associate Data Scientist (2026-07 s.d. 2029-07, nomor sertifikat) di Sertifikasi dan ringkasan varian AI/ML + Data Scientist. PI sebagai poin Pendidikan (judul lengkap di studi kasus Chatbot RAG). CV: baris "Transcript and diploma available on request" di gelar ber-IPK.
+- **Agar CV umum tetap 2 halaman:** poin skripsi dan PI satu baris; penghargaan MAPRES dan Best Student IDCamp disembunyikan dari CV saja (`show_on_cv: false`, sudah tertulis di Pendidikan/Pelatihan; tetap di web); entri CV boleh berlanjut ke halaman berikut di antara poin (judul tetap menempel poin pertama); jarak antarentri sedikit dirapatkan; label situs di kontak CV hanya domain. Semua 16 PDF CV 2 halaman.
+- **Lainnya:** pemeriksa format angka (D16) kini mengabaikan URL (DOI bukan angka desimal). Dokumen pribadi (NPM, tempat/tanggal lahir, nomor ijazah, scan ijazah/transkrip) tidak masuk repo.
+- **Menunggu pemilik:** setelah naskah PI dikirim ke jurnal, pindahkan ke `publications.yaml` dengan `status: submitted` (lewat CMS menu Publikasi atau minta agent).
+
+### 2026-11-09 · Claude Code (Opus) · T17.0 hotfix deploy (rilis 1.7.1)
+- **Penyebab:** 14 draf studi kasus di-merge pemilik (PR #18–#33); versi ringkas pengetahuan chatbot naik ke ±5.107 token (> 5.000), jadi setiap Deploy sejak 2026-11-04 berhenti di langkah `knowledge`.
+- **Perbaikan:** field `brief` (hanya versi ringkas); studi kasus yang tidak `featured` cukup judul, tahun, tag (ADR 0024). Hasil build data asli: ringkas ±4.103/5.000, lengkap ±25.132/30.000 token. `bun run verify` lulus.
+- **Permintaan pemilik yang sama:** publikasi JSCE, sertifikat BNSP, Penulisan Ilmiah, saran ijazah/transkrip → T17.0b–c. Keputusan: D33–D36.
+
+### 2026-10-30 · Claude Code (Opus) · T16.6 penutupan Fase 16 (rilis 1.7.0) · ringkasan fase
+- **Yang dibangun:** deploy jalan lagi (tes `appendEntry` tidak bergantung pada `content/`; batas pengetahuan chatbot diatur ulang, ADR 0022); Kind words pertama tayang dengan terjemahan benar; Decklify ditulis lengkap dari dokumen PKM-K sesuai peran pemilik (D31) dan Finalis PIMNAS 2026, dana Rp8.125.000; evaluasi semua CV per posisi (`docs/cv-evaluation.md`): bagian proyek pilihan, ringkasan per posisi, tanda hubung ATS; tracker permintaan di GitHub Issues (`AGENTS.md` §2b, dipakai pemilik di #35); AI editor Kind words (ADR 0023).
+- **Keputusan pemilik:** D26, D29–D32; batas chatbot (isi studi kasus EN, 30 ribu token); bagian proyek untuk varian yang cocok; alat data tetap dicantumkan; frasa "100% spent and reported" dan "from 38 respondents" dihapus dari CV.
+- **Pelajaran:** `bun run verify` memakai data GitHub tiruan, jadi batas pengetahuan chatbot hanya teruji di build Docker; cek dengan `bun run build` (data asli) bila studi kasus atau repo bertambah (`docs/12-v2.md`, tabel risiko).
+- **Sisa untuk pemilik:** tinjau draf studi kasus yang masih terbuka (termasuk yang bisa menjadi bukti alat data untuk CV Data Engineer/Analyst); saran isi lama di `docs/cv-evaluation.md` §6; nomor HP tetap di luar PDF publik. Hasil PIMNAS (2–7 November): bila ada medali, buat issue di tracker.
+- **Rapikan:** branch remote yang sudah di-merge dihapus (7 draf studi kasus, `kind-words/queue`); tidak ada TODO tersisa; log lama dipindah ke `docs/progress-archive.md`.
+
+### 2026-10-30 · Claude Code (Opus) · T16.5 lanjutan: tinjauan HR blok Decklify
+- **Permintaan pemilik:** hapus "(100% spent and reported)" dan "from 38 respondents", lalu nilai CV sebagai HR. Pemilik juga memutuskan alat data (SQL, Spark, Airflow, BigQuery, BI) tetap dicantumkan.
+- **Dikerjakan:** blok Decklify ditulis ulang menjadi 5 poin (satu gagasan per poin, tim dan PIMNAS di depan, biaya tetap dibulatkan); ringkasan varian Data Analyst, Product Manager, Project Manager disesuaikan; penilaian dan saran berikutnya di `docs/cv-evaluation.md` §6. Semua 16 PDF tetap 2 halaman. Issue #35 (percobaan pemilik) ditriase dan ditutup.
+
 ### 2026-10-30 · Claude Code (Opus) · T16.4 AI editor Kind words
 - **Dikerjakan:** langkah terjemahan diganti AI editor (`src/lib/messages/publish.ts`: `editPrompt`, `checkEdit`, `editMessage`, `editReport`; `scripts/kind-words.ts`): deteksi bahasa tulisan, `role`/`relationship` dirapikan (ditolak bila nama hilang atau panjang berubah jauh), isi pesan asli selalu dipertahankan, saran hanya di tabel PR, tanda spam/kata kasar/data pribadi/prompt injection/bukan kesan & pesan; bila AI gagal pesan tetap masuk dengan tanda "periksa manual". Log publik hanya id dan kode. ADR 0023 (mengubah langkah terjemahan ADR 0017), `docs/10` §3.2. Tes unit dengan penyedia tiruan (kasus Masriq, teks berisi instruksi, AI gagal, tabel laporan). `/security-review` dijalankan.
 

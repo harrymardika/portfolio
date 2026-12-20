@@ -1,6 +1,6 @@
 ---
 /**
- * Light/dark toggle. Without JS the page simply follows the OS theme and the button stays hidden.
+ * Light/dark toggle. Without JS the page stays dark (the default) and the button stays hidden.
  * Labels for both directions are rendered so the script never needs UI strings of its own.
  */
 import { type Locale, UI } from '@/lib/i18n';
@@ -18,7 +18,7 @@ const { locale } = Astro.props;
   data-label-to-dark={UI[locale]['theme.toDark']}
   data-label-to-light={UI[locale]['theme.toLight']}
   aria-label={UI[locale]['theme.toDark']}
-  class="hidden size-10 items-center justify-center rounded-full border border-line text-ink transition-colors hover:bg-surface [.js_&]:inline-flex"
+  class="hidden size-11 items-center justify-center rounded-full border border-line text-fg transition-colors hover:bg-line [.js_&]:inline-flex"
 >
   <svg
     class="size-5 dark-only"
@@ -47,13 +47,12 @@ const { locale } = Astro.props;
   import { effectiveTheme, THEME_STORAGE_KEY, toggledTheme, type Theme } from '@/lib/theme';
 
   const root = document.documentElement;
-  const media = window.matchMedia('(prefers-color-scheme: dark)');
 
   function readStored(): string | null {
     try {
       return localStorage.getItem(THEME_STORAGE_KEY);
     } catch {
-      return null; // Storage can be blocked (private mode); fall back to the OS theme.
+      return null; // Storage can be blocked (private mode); fall back to the default (dark).
     }
   }
 
@@ -66,11 +65,11 @@ const { locale } = Astro.props;
     }
   }
 
-  render(effectiveTheme(readStored(), media.matches));
+  render(effectiveTheme(readStored()));
 
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
     button.addEventListener('click', () => {
-      const next = toggledTheme(effectiveTheme(root.dataset['theme'], media.matches));
+      const next = toggledTheme(effectiveTheme(root.dataset['theme']));
       try {
         localStorage.setItem(THEME_STORAGE_KEY, next);
       } catch {

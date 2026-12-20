@@ -1,11 +1,13 @@
 ---
 /**
- * One row of the project index (D20, docs/03-design-system.md §5): year, title and summary, role, and
- * the headline metric. A local case study links to its page, a GitHub repository without one links to
- * GitHub. The whole row is clickable through the stretched title link.
- * Compared with ProjectCard it leaves out the GitHub star count and the tag chips, and shows the role
- * rather than the field: T14.1 decides what the /projects/ index needs before it replaces the grid.
+ * One row of the project list (T18.4, docs/12-v2.md §E2): year, title, tags, a `( + )` summary panel
+ * (native <details>, works without JS), the headline metric, and a thumbnail strip. A local case study
+ * links to its page; a GitHub repository without one links to GitHub and shows a GITHUB badge.
+ * Used by the Projects page (ProjectIndex); the home page has its own, shorter list (SelectedProjects).
  */
+import { Image } from 'astro:assets';
+
+import Chip from '@/components/ui/Chip.astro';
 import {
   itemCategoryIds,
   itemTags,
@@ -14,8 +16,10 @@ import {
   localizeNumber,
   type ProjectCategory,
   type ProjectItem,
+  thumbnailImage,
 } from '@/lib/content';
-import { localizePath, type Locale, UI } from '@/lib/i18n';
+import { contentImage } from '@/lib/content/media';
+import { fill, localizePath, type Locale, UI } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -40,9 +44,19 @@ const summary =
     : item.repo.summary
       ? localize(item.repo.summary, locale)
       : (item.repo.description ?? t['projects.noDescription']);
-const metric = item.kind === 'local' ? item.project.metrics[0] : undefined;
-const role = item.kind === 'local' ? localize(item.project.role, locale) : item.repo.language;
+const metrics = item.kind === 'local' ? item.project.metrics : [];
+const metric = metrics[0];
+// Decorative strip (empty alt): the title link names the row, the case study page describes it.
+const thumbnail = item.kind === 'local' ? thumbnailImage(item.project) : undefined;
+const stars = item.repo?.stars ?? 0;
 const repoCount = item.kind === 'github' ? item.repo.members.length : 0;
+const meta = [
+  item.kind === 'local' ? localize(item.project.role, locale) : item.repo.language,
+  String(itemYear(item)),
+  // The star alone reads correctly for 1 or many, in both languages.
+  stars > 0 ? `★ ${stars}` : null,
+  repoCount > 1 ? `${repoCount} ${t['projects.repositories']}` : null,
+].filter(Boolean);
 const categoryIds = itemCategoryIds(tags, categories);
 // What the search box looks through, in the page's language.
 const searchText = [
@@ -54,76 +68,107 @@ const searchText = [
 ---
 
 <article
-  class="project-row relative grid gap-x-6 gap-y-1 py-5"
+  class="project-row grid grid-cols-[3.25rem_minmax(0,1fr)] items-start gap-x-5 gap-y-4 py-6 md:grid-cols-[3.5rem_minmax(0,1fr)_132px_10rem] md:gap-x-8"
   data-project
   data-project-kind={item.kind}
   data-categories={categories.length > 0 ? categoryIds.join(' ') : undefined}
   data-search={categories.length > 0 ? searchText : undefined}
 >
-  <p class="year text-sm text-ink-muted tabular-nums">{itemYear(item)}</p>
-  <div class="main grid min-w-0 gap-1">
-    <Heading class="text-h3 break-words">
+  <p class="year row-start-1 col-start-1 pt-1.5 font-mono text-xs text-muted tabular-nums">
+    {itemYear(item)}
+  </p>
+  <div class="main row-start-1 col-start-2 grid min-w-0 gap-3">
+    <Heading class="font-display text-[clamp(1.25rem,2.4vw,1.75rem)] leading-tight font-medium break-words">
       <a
         href={href}
         rel={isGithub ? 'noopener' : undefined}
-        class="after:absolute after:inset-0 focus-visible:outline-none"
+        class="rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-fg"
       >
         {title}
-        {isGithub && <span class="text-sm text-ink-muted"> ({t['projects.githubBadge']})</span>}
       </a>
     </Heading>
-    <p class="text-sm text-ink-muted">{summary}</p>
-  </div>
-  <p class="role text-sm text-ink-muted">
-    {role}
-    {repoCount > 1 && (
-      <>
-        <br />
-        {repoCount} {t['projects.repositories']}
-      </>
+    {(tags.length > 0 || isGithub) && (
+      <div class="flex flex-wrap items-center gap-1.5">
+        {isGithub && (
+          <span class="inline-block border border-line px-2 py-[5px] font-mono text-[10px] leading-none tracking-[0.04em] text-muted uppercase">
+            {t['projects.githubBadge']} <span aria-hidden="true">↗</span>
+          </span>
+        )}
+        {tags.length > 0 && (
+          <ul class="flex flex-wrap gap-1.5" aria-label={t['projects.tags']}>
+            {tags.slice(0, 4).map((tag) => (
+              <li>
+                <Chip>{tag}</Chip>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     )}
-  </p>
+    <details class="summary-panel">
+      <summary class="inline-flex min-h-11 cursor-pointer items-center font-mono text-xs text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg">
+        <span class="sign-open" aria-hidden="true">
+          ( + )
+        </span>
+        <span class="sign-close" aria-hidden="true">
+          ( − )
+        </span>
+        <span class="sr-only">{fill(t['projects.summaryOf'], { title })}</span>
+      </summary>
+      <div class="grid max-w-[60ch] gap-3 pt-1 pb-2">
+        <p class="text-muted">{summary}</p>
+        {metrics.length > 0 && (
+          <ul class="flex flex-wrap gap-x-8 gap-y-3">
+            {metrics.map((m) => (
+              <li class="grid">
+                <span class="font-display text-[1.75rem] leading-none font-semibold tabular-nums">
+                  {localizeNumber(m.value, locale)}
+                </span>
+                <span class="font-mono text-xs text-muted">{localize(m.label, locale)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p class="font-mono text-xs text-muted">{meta.join(' · ')}</p>
+      </div>
+    </details>
+  </div>
+  {thumbnail && (
+    <Image
+      src={contentImage(thumbnail.src)}
+      alt=""
+      width={264}
+      height={176}
+      loading="lazy"
+      decoding="async"
+      class="row-start-2 col-start-2 h-[88px] w-[132px] border border-line object-cover md:row-start-1 md:col-start-3"
+      data-project-thumbnail
+    />
+  )}
   {metric && (
-    <p class="metric text-sm text-ink-muted tabular-nums">
-      <span class="block text-base font-semibold text-amber-deep">
-        {localizeNumber(metric.value, locale)}
-      </span>
+    <p class="metric row-start-3 col-start-2 font-mono text-sm text-muted tabular-nums md:row-start-1 md:col-start-4 md:text-right">
+      <span class="block text-base text-fg">{localizeNumber(metric.value, locale)}</span>
       {localize(metric.label, locale)}
     </p>
   )}
 </article>
 
 <style>
-  .project-row {
-    grid-template-columns: 3.5rem minmax(0, 1fr) 10rem 10rem;
-    align-items: baseline;
+  /* Native disclosure: the summary keeps its own marker hidden, the sign swaps with the open state. */
+  .summary-panel > summary {
+    list-style: none;
   }
 
-  .metric {
-    text-align: right;
+  .summary-panel > summary::-webkit-details-marker {
+    display: none;
   }
 
-  @media (max-width: 767px) {
-    .project-row {
-      grid-template-columns: 3rem minmax(0, 1fr);
-    }
-
-    .role,
-    .metric {
-      grid-column: 2;
-      text-align: left;
-    }
+  .sign-close,
+  .summary-panel[open] .sign-open {
+    display: none;
   }
 
-  /* The whole row is clickable via the stretched title link; show focus on the row. */
-  .project-row:has(a:focus-visible) {
-    outline: 2px solid var(--ink);
-    outline-offset: 3px;
-  }
-
-  .project-row:hover h2 a,
-  .project-row:hover h3 a {
-    text-decoration: underline;
-    text-underline-offset: 4px;
+  .summary-panel[open] .sign-close {
+    display: inline;
   }
 </style>

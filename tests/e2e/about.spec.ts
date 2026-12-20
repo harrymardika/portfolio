@@ -8,6 +8,7 @@ import { splitExperience } from '../../src/lib/content/experience';
 import { compareRangesDesc } from '../../src/lib/content/ordering';
 import type { Experience } from '../../src/lib/content/schemas';
 import { parseYamlList } from '../../src/lib/content/yaml';
+import { setTheme } from './helpers';
 
 /** The newest professional role in content/, so adding a job does not break the test. */
 function newestProfessionalRole(): string {
@@ -74,10 +75,10 @@ test('Indonesian page shows translated headings, highlights, and skills', async 
   await expect(page.locator('#experience li[lang="en"]')).toHaveCount(0);
 });
 
-test('the header links to About', async ({ page, isMobile }) => {
+test('the header links to About', async ({ page }) => {
   await page.goto('/');
-  // On phones the primary links live in the menu popover (T2.8).
-  if (isMobile) await page.getByRole('button', { name: 'Menu' }).click();
+  // The pages are in the pill's menu popover at every width (T18.2).
+  await page.getByRole('button', { name: 'Menu' }).click();
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'About' }).click();
   await expect(page).toHaveURL(/\/about\/$/);
 });
@@ -85,7 +86,7 @@ test('the header links to About', async ({ page, isMobile }) => {
 for (const path of ['/about/', '/id/about/']) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`${path} has no serious accessibility violations (${colorScheme})`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme });
+      await setTheme(page, colorScheme);
       await page.goto(path);
       const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
       const serious = results.violations

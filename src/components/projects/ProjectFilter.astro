@@ -1,8 +1,8 @@
 ---
 /**
- * Search box and field filters for the project grid (categories from profile.yaml). The choice is kept
- * in the URL (?filter=<id>&q=<text>), so a filtered list can be shared. Rendered only for JS users
- * (hidden until the script runs), so visitors without JS simply see every project.
+ * Field chips and the search box for the project list (categories from profile.yaml, T18.4 styling).
+ * The choice is kept in the URL (?filter=<id>&q=<text>), so a filtered list can be shared. Rendered only
+ * for JS users (hidden until the script runs), so visitors without JS simply see every project.
  */
 import { localize, type ProjectCategory } from '@/lib/content';
 import { fill, type Locale, UI } from '@/lib/i18n';
@@ -19,43 +19,50 @@ const t = UI[locale];
 
 <div
   role="search"
-  class="hidden gap-4 [.js_&]:grid"
+  class="hidden gap-5 [.js_&]:grid"
   data-project-filter
   data-label-results={t['projects.results']}
   data-label-empty={t['projects.noResults']}
 >
-  <label class="grid max-w-md gap-1.5">
-    <span class="text-sm font-semibold text-ink">{t['projects.search']}</span>
-    <input
-      type="search"
-      name="q"
-      autocomplete="off"
-      spellcheck="false"
-      placeholder={t['projects.searchPlaceholder']}
-      class="min-h-11 rounded-full border border-ink-muted bg-surface px-4 text-ink placeholder:text-ink-muted"
-      data-filter-search
-    />
-  </label>
-  {categories.length > 0 && (
-    <div role="group" aria-label={t['projects.filterLabel']} class="flex flex-wrap gap-2">
-      <button type="button" data-category="" aria-pressed="true" class="chip">
-        {t['projects.all']} <span class="count">{total}</span>
-        <span class="sr-only">{t['projects.countLabel']}</span>
-      </button>
-      {categories.map(({ category, count }) => (
-        <button type="button" data-category={category.id} aria-pressed="false" class="chip">
-          {localize(category.label, locale)} <span class="count">{count}</span>
+  <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+    {categories.length > 0 && (
+      <div role="group" aria-label={t['projects.filterLabel']} class="flex flex-wrap gap-1.5">
+        <button type="button" data-category="" aria-pressed="true" class="chip">
+          {t['projects.all']} <span class="count">{total}</span>
           <span class="sr-only">{t['projects.countLabel']}</span>
         </button>
-      ))}
-    </div>
-  )}
+        {categories.map(({ category, count }) => (
+          <button type="button" data-category={category.id} aria-pressed="false" class="chip">
+            {localize(category.label, locale)} <span class="count">{count}</span>
+            <span class="sr-only">{t['projects.countLabel']}</span>
+          </button>
+        ))}
+      </div>
+    )}
+    <label class="grid w-full gap-1 md:w-72">
+      <span class="font-mono text-label tracking-[0.08em] text-muted uppercase">{t['projects.search']}</span>
+      <input
+        type="search"
+        name="q"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder={t['projects.searchPlaceholder']}
+        class="min-h-11 w-full rounded-none border-0 border-b border-fg bg-transparent px-0 text-fg placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
+        data-filter-search
+      />
+    </label>
+  </div>
   <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
     <!-- Starts with the unfiltered count, so a plain page load announces nothing. -->
-    <p class="text-sm text-ink-muted" role="status" data-filter-status>
+    <p class="font-mono text-xs text-muted" role="status" data-filter-status>
       {fill(t['projects.results'], { shown: total, total })}
     </p>
-    <button type="button" hidden class="clear" data-filter-clear>
+    <button
+      type="button"
+      hidden
+      class="clear min-h-11 font-mono text-xs text-fg uppercase underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
+      data-filter-clear
+    >
       {t['projects.clear']}
     </button>
   </div>
@@ -65,39 +72,33 @@ const t = UI[locale];
   .chip {
     min-height: 2.75rem;
     border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 0 0.9rem;
-    font-size: 0.875rem;
-    color: var(--ink-muted);
+    padding: 0 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--fg);
     background: transparent;
     cursor: pointer;
   }
 
   .chip:hover {
-    color: var(--ink);
+    border-color: var(--fg);
+  }
+
+  .chip:focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
   }
 
   .chip[aria-pressed='true'] {
-    border-color: var(--forest);
-    background: var(--forest);
-    color: var(--on-forest);
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
   }
 
   .count {
     margin-left: 0.25rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    opacity: 0.85;
-  }
-
-  .clear {
-    min-height: 2.75rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--ink);
-    text-decoration: underline;
-    text-underline-offset: 4px;
-    cursor: pointer;
   }
 </style>
 

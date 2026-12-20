@@ -60,12 +60,12 @@ const [before, after] = t['messages.form.privacy'].replaceAll('{name}', ownerNam
   <input type="hidden" name="lang" value={locale} />
 
   {fields.map((field) => (
-    <div class="grid gap-1.5">
-      <label for={`msg-${field.name}`} class="font-semibold text-ink">
+    <div class="grid gap-2">
+      <label for={`msg-${field.name}`} class="font-mono text-label uppercase text-fg">
         {field.label}
       </label>
       {field.hint && (
-        <p id={`msg-${field.name}-hint`} class="text-sm text-ink-muted">
+        <p id={`msg-${field.name}-hint`} class="text-sm text-muted">
           {field.hint}
         </p>
       )}
@@ -84,11 +84,11 @@ const [before, after] = t['messages.form.privacy'].replaceAll('{name}', ownerNam
     </div>
   ))}
 
-  <div class="grid gap-1.5">
-    <label for="msg-message" class="font-semibold text-ink">
+  <div class="grid gap-2">
+    <label for="msg-message" class="font-mono text-label uppercase text-fg">
       {t['messages.form.message']}
     </label>
-    <p id="msg-message-hint" class="text-sm text-ink-muted">
+    <p id="msg-message-hint" class="text-sm text-muted">
       {t['messages.form.messageHint']
         .replace('{min}', String(MESSAGE_LIMITS.message.min))
         .replace('{max}', String(MESSAGE_LIMITS.message.max))}
@@ -103,15 +103,15 @@ const [before, after] = t['messages.form.privacy'].replaceAll('{name}', ownerNam
       maxlength={MESSAGE_LIMITS.message.max}
       aria-describedby="msg-message-hint msg-message-count"
     ></textarea>
-    <p id="msg-message-count" class="text-sm text-ink-muted" data-counter hidden></p>
+    <p id="msg-message-count" class="text-sm text-muted" data-counter hidden></p>
     <p id="msg-message-error" class="msg-error" data-error-for="message" hidden></p>
   </div>
 
-  <div class="grid gap-1.5">
-    <label for="msg-link" class="font-semibold text-ink">
+  <div class="grid gap-2">
+    <label for="msg-link" class="font-mono text-label uppercase text-fg">
       {t['messages.form.link']}
     </label>
-    <p id="msg-link-hint" class="text-sm text-ink-muted">
+    <p id="msg-link-hint" class="text-sm text-muted">
       {t['messages.form.linkHint']}
     </p>
     <input
@@ -134,10 +134,10 @@ const [before, after] = t['messages.form.privacy'].replaceAll('{name}', ownerNam
     <input id="msg-hp" name="hp_field" type="text" tabindex="-1" autocomplete="off" />
   </div>
 
-  <div class="grid gap-1.5">
+  <div class="grid gap-2">
     <div class="flex items-start gap-3">
       <input id="msg-consent" name="consent" type="checkbox" class="mt-1 size-5 shrink-0" required />
-      <label for="msg-consent" class="text-ink">
+      <label for="msg-consent" class="text-fg">
         {fill(t['messages.form.consent'])}
       </label>
     </div>
@@ -145,10 +145,10 @@ const [before, after] = t['messages.form.privacy'].replaceAll('{name}', ownerNam
   </div>
 
   <section
-    class="grid gap-2 rounded-xl border border-line bg-surface p-5 text-sm text-ink-muted"
+    class="grid gap-2 border border-line bg-pill p-5 text-sm text-muted"
     aria-labelledby="msg-privacy-title"
   >
-    <h2 id="msg-privacy-title" class="font-semibold text-ink">
+    <h2 id="msg-privacy-title" class="font-mono text-label uppercase text-fg">
       {t['messages.form.privacyTitle']}
     </h2>
     <p>
@@ -162,36 +162,52 @@ const [before, after] = t['messages.form.privacy'].replaceAll('{name}', ownerNam
 
   <p class="msg-status" data-form-status role="status" aria-live="polite"></p>
 
-  <button type="submit" class="msg-submit" data-submit>
+  <button
+    type="submit"
+    class="msg-submit inline-flex min-h-11 items-center justify-self-start bg-fg px-6 font-mono text-sm tracking-[0.08em] text-bg uppercase"
+    data-submit
+  >
     {t['messages.form.submit']}
   </button>
 </form>
 
 <style>
+  /* Fields are underlined, not boxed (v2). Edges and text use --fg: 3:1+ against --bg (WCAG 1.4.11). */
   .msg-input {
     width: 100%;
     min-height: 2.75rem;
-    /* --ink-muted, not --line: a field's edge needs 3:1 against the page (WCAG 1.4.11). */
-    border: 1px solid var(--ink-muted);
-    border-radius: 12px;
-    background: var(--surface);
-    color: var(--ink);
-    padding: 0.65rem 0.9rem;
+    border: 0;
+    border-bottom: 1px solid var(--fg);
+    border-radius: 0;
+    background: transparent;
+    color: var(--fg);
+    padding: 0.65rem 0;
+  }
+
+  .msg-input:focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 4px;
   }
 
   .msg-input[aria-invalid='true'] {
-    border-color: var(--amber-deep);
-    border-width: 2px;
+    border-bottom: 2px solid var(--accent);
   }
 
-  .msg-error,
+  /* Errors are text in --fg with a red rule (decoration only), never red text. */
+  .msg-error {
+    border-left: 3px solid var(--accent);
+    color: var(--fg);
+    font-weight: 600;
+    padding-left: 0.6rem;
+  }
+
   .msg-status:not(:empty) {
-    color: var(--amber-deep);
+    color: var(--fg);
     font-weight: 600;
   }
 
   input[type='checkbox'] {
-    accent-color: var(--forest);
+    accent-color: var(--fg);
   }
 
   .msg-trap {
@@ -202,18 +218,13 @@ const [before, after] = t['messages.form.privacy'].replaceAll('{name}', ownerNam
     overflow: hidden;
   }
 
-  .msg-submit {
-    justify-self: start;
-    min-height: 2.75rem;
-    border-radius: 999px;
-    background: var(--forest);
-    color: var(--on-forest);
-    padding: 0 1.4rem;
-    font-weight: 600;
-  }
-
   .msg-submit:disabled {
     opacity: 0.6;
+  }
+
+  .msg-submit:focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 3px;
   }
 </style>
 

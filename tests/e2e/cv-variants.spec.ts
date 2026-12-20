@@ -6,7 +6,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 import { UI } from '../../src/lib/i18n/ui';
-import { cvVariants } from './helpers';
+import { cvVariants, setTheme } from './helpers';
 
 test('the footer links to the CVs by role ("Resumes"), in the page language', async ({ page }) => {
   for (const [path, locale, target] of [
@@ -26,7 +26,8 @@ test('the page lists every variant with working, counted PDF links, and stays ou
 }) => {
   await page.goto('/cv/');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
-  const links = page.locator('main table a');
+  // v2 look: each variant is a row (data-cv-variant) holding its PDF links, not a table.
+  const links = page.locator('main [data-cv-variant] a');
   await expect(links).toHaveCount(cvVariants().length * 2);
   for (const link of await links.all()) {
     await expect(link).toHaveAttribute('data-download', 'cv');
@@ -40,7 +41,7 @@ test('the page lists every variant with working, counted PDF links, and stays ou
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`/cv/ has no serious accessibility violations (${colorScheme})`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme });
+    await setTheme(page, colorScheme);
     await page.goto('/cv/');
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
     const serious = results.violations

@@ -1,11 +1,14 @@
 ---
 /**
- * Project case study. Indonesian pages render the translation in content/projects/id/ (T9.3); until a
- * case study has one, they show the English body with a note and lang="en" for screen readers.
+ * Project case study (T18.4 layout, docs/12-v2.md §E2). Indonesian pages render the translation in
+ * content/projects/id/ (T9.3); until a case study has one, they show the English body with a note and
+ * lang="en" for screen readers. The page ends with a link to the next case study in the site's order.
  */
 import { render } from 'astro:content';
 
 import ProjectFigure from '@/components/projects/ProjectFigure.astro';
+import Chip from '@/components/ui/Chip.astro';
+import Label from '@/components/ui/Label.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
 import { localize, localizeNumber, orderedImages } from '@/lib/content';
 import { getCaseStudyBody, getProfile, getProjects } from '@/lib/content/queries';
@@ -34,10 +37,18 @@ const profile = await getProfile();
 const body = await getCaseStudyBody(entry, locale);
 const { Content } = await render(body.entry);
 const summary = localize(project.summary, locale);
+// The H1 ends with a period (styling, not content): the title as typed, plus "." when it lacks one.
+const heading = project.title.endsWith('.') ? project.title : `${project.title}.`;
 // The cover opens the page; the diagram and the result follow the text (D25).
 const images = orderedImages(project);
 const cover = images.find((image) => image.kind === 'cover');
 const gallery = images.filter((image) => image !== cover);
+// The first metric is the page's result, shown large in the facts list.
+const [result] = project.metrics;
+// The site's order (featured, then newest, then title); the last case study wraps to the first.
+const ordered = await getProjects();
+const position = ordered.findIndex((other) => other.id === entry.id);
+const next = ordered.length > 1 ? ordered[(position + 1) % ordered.length] : undefined;
 const links = (
   [
     ['live', t['projects.live']],
@@ -64,49 +75,62 @@ const jsonLd = [
   profile={profile}
   jsonLd={jsonLd}
 >
-  <article class="mx-auto grid max-w-[760px] gap-8 px-[clamp(16px,4vw,40px)] py-14">
-    <a href={localizePath('/projects/', locale)} class="w-max text-sm text-ink-muted hover:text-ink">
-      ← {t['projects.back']}
+  <article class="mx-auto grid max-w-[1120px] gap-12 px-5 py-16 md:px-10 md:py-24">
+    <a
+      href={localizePath('/projects/', locale)}
+      class="w-max rounded-sm text-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-fg"
+    >
+      <span aria-hidden="true">←</span> <Label>{t['projects.back']}</Label>
     </a>
-    <header class="grid gap-4">
-      <h1 class="text-h2">{project.title}</h1>
-      <p class="text-lg text-ink-muted">{summary}</p>
-      <dl class="flex flex-wrap gap-x-8 gap-y-2 text-sm">
-        <div>
-          <dt class="text-sm text-ink-muted">{t['projects.role']}</dt>
+    <header class="grid gap-8">
+      <h1 class="font-display text-section uppercase">{heading}</h1>
+      <p class="max-w-[46ch] text-[1.375rem] leading-snug">{summary}</p>
+      <dl class="divide-y divide-line border-y border-line">
+        <div class="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-4 py-4 md:grid-cols-[8rem_minmax(0,1fr)]">
+          <dt class="font-mono text-label tracking-[0.08em] text-muted uppercase">{t['projects.role']}</dt>
           <dd>{localize(project.role, locale)}</dd>
         </div>
-        <div>
-          <dt class="text-sm text-ink-muted">{t['projects.year']}</dt>
-          <dd>{project.year}</dd>
+        <div class="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-4 py-4 md:grid-cols-[8rem_minmax(0,1fr)]">
+          <dt class="font-mono text-label tracking-[0.08em] text-muted uppercase">{t['projects.year']}</dt>
+          <dd class="tabular-nums">{project.year}</dd>
         </div>
-      </dl>
-      {project.metrics.length > 0 && (
-        <ul class="grid gap-4 rounded-xl border border-line bg-surface p-5 sm:grid-cols-3">
-          {project.metrics.map((metric) => (
-            <li class="grid">
-              <span class="text-2xl font-semibold text-amber-deep tabular-nums">
-                {localizeNumber(metric.value, locale)}
+        {result && (
+          <div class="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-4 py-4 md:grid-cols-[8rem_minmax(0,1fr)]">
+            <dt class="font-mono text-label tracking-[0.08em] text-muted uppercase">
+              {t['projects.result']}
+            </dt>
+            <dd class="grid gap-1">
+              <span class="font-display text-statement leading-none font-semibold tabular-nums">
+                {localizeNumber(result.value, locale)}
               </span>
-              <span class="text-xs text-ink-muted">{localize(metric.label, locale)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      <ul class="flex flex-wrap gap-1.5" aria-label={t['projects.tags']}>
-        {project.tags.map((tag) => (
-          <li class="rounded-full bg-surface px-2.5 py-0.5 text-xs text-ink-muted">{tag}</li>
-        ))}
-      </ul>
+              <span class="font-mono text-xs text-muted">{localize(result.label, locale)}</span>
+            </dd>
+          </div>
+        )}
+        {project.tags.length > 0 && (
+          <div class="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-4 py-4 md:grid-cols-[8rem_minmax(0,1fr)]">
+            <dt class="font-mono text-label tracking-[0.08em] text-muted uppercase">{t['projects.stack']}</dt>
+            <dd>
+              <ul class="flex flex-wrap gap-1.5">
+                {project.tags.map((tag) => (
+                  <li>
+                    <Chip>{tag}</Chip>
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        )}
+      </dl>
       {links.length > 0 && (
         <p class="flex flex-wrap gap-3">
           {links.map((link) => (
             <a
               href={link.href}
               rel="noopener"
-              class="inline-flex min-h-11 items-center rounded-full bg-forest px-5 font-semibold text-on-forest hover:brightness-110 dark:bg-amber dark:text-forest"
+              class="inline-flex min-h-11 items-center border border-fg px-5 font-mono text-xs tracking-[0.06em] text-fg uppercase hover:bg-fg hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
             >
-              {link.label} ↗
+              {link.label} <span aria-hidden="true">↗</span>
             </a>
           ))}
         </p>
@@ -114,22 +138,45 @@ const jsonLd = [
     </header>
     {cover && <ProjectFigure locale={locale} image={cover} eager />}
     {body.isFallback && (
-      <p class="rounded-lg border border-line px-4 py-3 text-sm text-ink-muted">
-        {t['projects.englishOnly']}
-      </p>
+      <p class="border border-line px-4 py-3 font-mono text-xs text-muted">{t['projects.englishOnly']}</p>
     )}
-    <div class="prose" lang={body.isFallback ? 'en' : undefined}>
+    <div class="case-body prose max-w-[68ch]" lang={body.isFallback ? 'en' : undefined}>
       <Content />
     </div>
     {gallery.length > 0 && (
-      <section class="grid gap-4" aria-labelledby="project-gallery">
-        <h2 id="project-gallery" class="sr-only">
+      <section class="grid gap-8" aria-labelledby="gallery-title">
+        <Label as="h2" id="gallery-title">
           {t['projects.gallery']}
-        </h2>
+        </Label>
         {gallery.map((image) => (
           <ProjectFigure locale={locale} image={image} />
         ))}
       </section>
     )}
+    {next && (
+      <a
+        href={localizePath(`/projects/${next.id}/`, locale)}
+        class="group grid gap-3 border-t border-line pt-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-fg"
+      >
+        <Label>{t['projects.next']}</Label>
+        <span class="font-display text-h2 uppercase group-hover:underline underline-offset-4">
+          {next.data.title}
+        </span>
+      </a>
+    )}
   </article>
 </PageLayout>
+
+<style>
+  /* Markdown headings read as mono labels, as in the v2 design; the prose class sets the rest. */
+  .case-body.prose :global(h2) {
+    margin-top: 3rem;
+    margin-bottom: 1rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+</style>

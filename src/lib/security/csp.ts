@@ -25,7 +25,7 @@ export function scriptHash(content: string): string {
   return `'sha256-${createHash('sha256').update(content, 'utf8').digest('base64')}'`;
 }
 
-/** The site's policy. Everything is same-origin; WebGL, canvas textures, and blobs stay local. */
+/** The site's policy. Everything is same-origin; nothing needs blob: URLs or workers. */
 export function buildCsp(scriptHashes: Iterable<string>): string {
   const hashes = [...new Set(scriptHashes)].sort();
   return [
@@ -33,10 +33,10 @@ export function buildCsp(scriptHashes: Iterable<string>): string {
     `script-src 'self' ${hashes.join(' ')}`.trim(),
     // Astro inlines small component styles and two style attributes; inline CSS cannot run code.
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    "img-src 'self' data:",
     "font-src 'self'",
     "connect-src 'self'",
-    "worker-src 'self' blob:",
+    "worker-src 'none'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

@@ -120,7 +120,7 @@ async function ask(state: Panel, question: string): Promise<void> {
   state.send.disabled = true;
   state.input.value = '';
   append(state, { role: 'visitor', text });
-  const thinking = element('p', 'ask-thinking text-ink-muted', state.root.dataset['thinking'] ?? '');
+  const thinking = element('p', 'ask-thinking text-muted', state.root.dataset['thinking'] ?? '');
   state.log.append(thinking);
   let status = 0;
   let payload: unknown = null;

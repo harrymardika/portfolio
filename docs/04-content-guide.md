@@ -34,11 +34,11 @@ Bisa juga langsung lewat web GitHub (tombol ✏️ di file), bahkan dari HP.
 | Sertifikat | `content/certifications.yaml` |
 | Publikasi (artikel jurnal/konferensi) | `content/publications.yaml` |
 | Skills | `content/skills.yaml` |
-| Titik-titik di jalur Journey 3D | `content/journey.yaml` |
+| Titik-titik di bagian Journey beranda | `content/journey.yaml` |
 | Proyek / case study | `content/projects/<slug>.md` (terjemahan body: `content/projects/id/<slug>.md`) |
 | CV per posisi (varian) | `content/cv-variants.yaml` |
 | Kesan & pesan | `content/messages.yaml` |
-| Foto | `content/media/` (kecuali `aksara-sheet.png` dan `aksara-sheet.json`: dibuat oleh `bun run aksara`, jangan diedit tangan) |
+| Foto | `content/media/` |
 
 ## 2. Tipe data bersama
 

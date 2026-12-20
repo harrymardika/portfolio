@@ -5,7 +5,20 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-20
+
+Version 2: a new look inspired by lamalama.com, case study images, and no 3D.
+
+### Removed
+- The 3D room, `three`, and its inline CSP hash; the home page no longer ships about 158 KB of 3D JavaScript (T18.7, D44).
+
 ### Added
+- v2 home page: dot-field hero with an aksara detection box, About with stats, selected work rows, an organizations marquee, journey rows, kind words, and a contact section (T18.3).
+- v2 social preview cards (T18.5).
+- v2 frame: a fixed navigation pill with section labels and a menu, a top-right panel (Get in touch, downloads, Ask Harry, Leave a message), and an info-bar footer with a live Jakarta clock (T18.2).
+- v2 Projects: rows with filter chips and an underline search, and a new case study layout with a facts list, a captioned gallery, and a link to the next project (T18.4).
+- v2 look for About, Statistics, CV, the message pages, and 404 (T18.5).
+- v2 foundation: charcoal/cream tokens with a signal-red accent, Host Grotesk display face (self-hosted), type scale, `Label` and `Chip` components; the site is dark by default for everyone and no longer follows the OS theme (T18.1).
 - Case study images: up to three per project (cover, diagram, result) in the frontmatter and the browser editor; the cover opens the case study page, the other two follow the text, and the Projects cards show a thumbnail. The Reclaimyt and Dompet Juara pictures moved from the text into this field, so the Portfolio PDF shows no Reclaimyt pictures until T17.4 adds images to it (T17.1).
 - Google Scholar and ResearchGate profiles in the contact section, footer, and structured data; the CVs link Google Scholar (T17.0e, #36).
 - Current role: AI Product Intern at XLSMART (since 2026-11), on the About page and every CV (T17.0f).

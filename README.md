@@ -3,7 +3,7 @@
 Website portfolio pribadi **Harry Mardika** (AI Product Manager; Founder, Decklify), dwibahasa, dengan CV dan Portfolio PDF yang dibuat otomatis, di-host sendiri di server rumah.
 
 - **Live:** https://harry.mardika.my.id (Indonesia: https://harry.mardika.my.id/id/)
-- **Status:** online sejak 2026-10-06. Fase 0–14 dan 16 selesai: chatbot "Tanya Harry" dan formulir kesan & pesan tayang 2026-10-09, tampilan Giok → Nila 2026-10-10 (rilis 1.5.0), beranda "full 3D" 2026-10-13 (rilis 1.6.0), lalu perbaikan dan konten 2026-10-30 (rilis 1.7.0: Decklify lengkap, CV per posisi dengan proyek pilihan, tracker permintaan di GitHub Issues, AI editor Kind words). Berikutnya versi 2 (gambar proyek, tampilan ala lamalama.com): rencana di [`docs/12-v2.md`](docs/12-v2.md). Detail di [`PROGRESS.md`](PROGRESS.md).
+- **Status:** online sejak 2026-10-06. Fase 0–14, 16, dan 18 selesai: chatbot "Tanya Harry" dan formulir kesan & pesan (2026-10-09), CV per posisi dan perbaikan konten (rilis 1.7.x), lalu **versi 2** (rilis 2.0.0, 2026-12-20): tampilan arang dan krem ala lamalama.com, Host Grotesk, tema gelap bawaan, gambar proyek, tanpa 3D. Sisa pekerjaan: gambar untuk semua studi kasus dan Portfolio PDF bergambar (Fase 17, T17.2–T17.5). Rencana di [`docs/12-v2.md`](docs/12-v2.md); detail di [`PROGRESS.md`](PROGRESS.md).
 - **Dokumentasi:** [`docs/`](docs/README.md). Untuk pemilik, mulai dari **[panduan operasional](docs/10-operations.md)**.
 
 ## Fitur
@@ -14,8 +14,8 @@ Website portfolio pribadi **Harry Mardika** (AI Product Manager; Founder, Deckli
 | Satu sumber data | Semua isi (profil, pengalaman, proyek, dll.) ada di [`content/`](content/). Website, CV, dan Portfolio PDF membaca data yang sama. |
 | CV & Portfolio PDF | Dibuat otomatis setiap build (EN dan ID). CV ramah ATS, maks. 2 halaman, tanpa nomor HP. Ditambah 7 CV per posisi (AI/ML, Data Scientist, Data Engineer, Data Analyst, Product Manager, Project Manager, Management Trainee) di `/cv/` (tautan "Resumes" di footer) |
 | Kesan & pesan | Pesan dari orang yang pernah bekerja dengan Harry di beranda (`content/messages.yaml`). Pengunjung bisa menulis lewat formulir `/messages/`; tidak ada yang tampil sebelum pemilik menyetujuinya di halaman privat, lalu pesan masuk lewat Pull Request yang disiapkan AI editor: bahasa tulisan, terjemahan, saran, dan tanda ([ADR 0017](docs/adr/0017-kind-words-form.md), [ADR 0023](docs/adr/0023-kind-words-ai-editor.md)) |
-| Tampilan | Warna "Giok → Nila" ([ADR 0018](docs/adr/0018-giok-nila-room.md)): halaman sebagai ruangan yang berubah pelan dari hijau giok ke biru nila saat scroll, tema terang dan gelap; kontras teks dicek otomatis di setiap titik gradasi |
-| 3D | "Satu ruang" (Three.js, [ADR 0019](docs/adr/0019-one-room.md), [ADR 0020](docs/adr/0020-full-room-camera.md)): beranda sebagai ruangan selayar penuh dengan kamera yang bergerak saat scroll: foto dan lembar aksara Jawa di tali jemuran di bawah lampu yang menyala, benang journey, konveyor proyek dengan log deteksi, kertas Kind words, dan laptop homelab yang layarnya menampilkan status server dan pengunjung asli. Tanpa GPU, hemat data, atau tanpa JS, isinya tetap HTML lengkap dengan tata letak biasa; *reduced motion* mendapat frame diam. |
+| Tampilan | Versi 2 ([ADR 0021](docs/adr/0021-v2-lamalama.md), [`docs/03-design-system.md`](docs/03-design-system.md)): arang dan krem dengan satu aksen merah sinyal, judul Host Grotesk huruf besar, label mono `[ ... ]`, navigasi pil, tema gelap bawaan (terang lewat tombol), kontras teks dicek otomatis di kedua tema |
+| 3D | Tidak ada sejak v2 (D44): Three.js dan ruangan 3D dihapus. Animasi di beranda hanya pola titik kecil di hero (canvas 2D) dan CSS; tanpa JS, isinya tetap lengkap. |
 | Edit dari browser | [Pages CMS](https://app.pagescms.org): setiap simpan menjadi commit dan tayang otomatis ([ADR 0011](docs/adr/0011-pages-cms.md)) |
 | Proyek dari GitHub | Repo yang dipilih di `content/github.yaml` atau ber-topic `portfolio` tampil otomatis, diperbarui tiap 6 jam |
 | Chatbot "Tanya Harry" | Tombol di sudut setiap halaman: pengunjung bertanya tentang Harry, jawaban singkat dari isi situs dengan tautan ke halaman terkait (Gemini Flash Lite, cadangan Groq). Teks pertanyaan tidak disimpan, batas per pengunjung, bisa dimatikan tanpa build ([ADR 0014](docs/adr/0014-ask-harry-assistant.md), [ADR 0015](docs/adr/0015-separate-ai-keys-flash-lite.md)) |
@@ -64,7 +64,7 @@ Syarat: Bun 1.3+ dan Node.js 22.12+. Semua perintah: [docs/06-development-workfl
 
 **AI agent dan kontributor:** baca **[`AGENTS.md`](AGENTS.md)** terlebih dahulu (urutan membaca dokumen, cara mengambil tugas, standar kode, Definition of Done), lalu [`PROGRESS.md`](PROGRESS.md).
 
-**Tech stack** ([ADR](docs/adr/)): Astro 7 (SSG) · TypeScript strict · Bun · Tailwind CSS 4 · Three.js · Zod · Playwright (e2e, PDF, gambar pratinjau) · Caddy · Bun + SQLite (statistik) · Docker · GitHub Actions · Cloudflare Tunnel · Pages CMS · Gemini / Groq.
+**Tech stack** ([ADR](docs/adr/)): Astro 7 (SSG) · TypeScript strict · Bun · Tailwind CSS 4 · Zod · Playwright (e2e, PDF, gambar pratinjau) · Caddy · Bun + SQLite (statistik) · Docker · GitHub Actions · Cloudflare Tunnel · Pages CMS · Gemini / Groq.
 
 ## Struktur repo
 
@@ -74,7 +74,7 @@ Syarat: Bun 1.3+ dan Node.js 22.12+. Semua perintah: [docs/06-development-workfl
 ├── PROGRESS.md · CHANGELOG.md # Status, log sesi, dan riwayat perubahan
 ├── .pages.yml                 # Konfigurasi editor browser Pages CMS
 ├── content/                   # SUMBER DATA: profil, pengalaman, proyek, media
-├── src/                       # Astro: lib (logika murni), components, scenes (3D), pages, layouts
+├── src/                       # Astro: lib (logika murni), components, pages, layouts
 ├── services/stats/            # Service statistik (Bun + SQLite)
 ├── scripts/                   # Build & alat: GitHub sync, PDF, gambar pratinjau, sitemap, CSP, draf AI
 ├── tests/                     # unit (bun test) & e2e (Playwright + axe)

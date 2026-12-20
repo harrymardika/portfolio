@@ -8,6 +8,7 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 import { UI } from '../../src/lib/i18n/ui';
 
 import type { EventPayload } from '../../src/lib/stats/events';
+import { setTheme } from './helpers';
 
 type Reply = { status: number; body: unknown };
 
@@ -190,7 +191,7 @@ test('print pages have no chat', async ({ page }) => {
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`the open chat has no serious accessibility violations (${colorScheme})`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme });
+    await setTheme(page, colorScheme);
     await mockAssistant(page, [answer('Harry builds AI products.', [{ href: '/about/', label: 'About' }])]);
     await openChat(page);
     await ask(page, 'What does Harry do?');

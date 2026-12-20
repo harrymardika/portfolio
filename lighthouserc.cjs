@@ -2,9 +2,7 @@
  * Lighthouse CI (T7.2): `bun run lighthouse` after a build. Mobile emulation (Lighthouse default),
  * median of 3 runs per page. Targets from docs/01-srs.md: performance ≥ 90, others ≥ 95.
  * BUILD_OUT_DIR picks the build (CI reuses the e2e build in dist-e2e).
- * Headless Chromium has no GPU, so the home pages are measured as a visitor without one sees them:
- * the plain page with the HTML hero prints (src/scenes/core/early.ts). With a GPU (headed Chrome,
- * --enable-gpu), the full-screen 3D room scores 90–91 on the home page (T14.5, 2026-10-13).
+ * Headless Chromium has no GPU; since v2 (D44) the pages have no 3D, so this is what every visitor gets.
  */
 const { chromium } = require('@playwright/test');
 

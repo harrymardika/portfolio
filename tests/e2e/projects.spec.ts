@@ -3,12 +3,12 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { fill } from '../../src/lib/i18n/format';
 import { UI } from '../../src/lib/i18n/ui';
-import { publishedCaseStudies } from './helpers';
+import { publishedCaseStudies, setTheme } from './helpers';
 
-test('the header links to Projects and marks the current page', async ({ page, isMobile }) => {
-  // On phones the primary links live in the menu popover (T2.8).
+test('the header links to Projects and marks the current page', async ({ page }) => {
+  // The pages are in the pill's menu popover at every width (T18.2).
   const mainNav = async () => {
-    if (isMobile) await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('button', { name: 'Menu' }).click();
     return page.getByRole('navigation', { name: 'Main' });
   };
   await page.goto('/');
@@ -70,8 +70,15 @@ test('a project split across repositories shows as one card linked to its first 
 
 test('GitHub repos stay off the home page, which shows featured case studies only', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#projects [data-project-kind="github"]')).toHaveCount(0);
-  await expect(page.locator('#projects [data-project-kind="local"]')).toHaveCount(3);
+  await expect(page.locator('#work [data-project-kind="github"]')).toHaveCount(0);
+  // Featured case studies only, at most four (T18.3).
+  const featured = publishedCaseStudies()
+    .filter((project) => project.featured)
+    .slice(0, 4);
+  await expect(page.locator('#work > ul > li')).toHaveCount(featured.length);
+  for (const project of featured) {
+    await expect(page.locator(`#work a[href="/projects/${project.slug}/"]`).first()).toBeVisible();
+  }
 });
 
 test('GitHub cards are translated on /id/ @fixture', async ({ page }) => {
@@ -93,6 +100,39 @@ test('a card opens its case study, which links back to the list', async ({ page 
   await expect(page.getByRole('heading', { level: 2, name: 'Problem' })).toBeVisible();
   await page.getByRole('link', { name: /All projects/ }).click();
   await expect(page).toHaveURL(/\/projects\/$/);
+});
+
+test.describe('the summary toggle without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('a row opens its summary with the ( + ) toggle', async ({ page }) => {
+    await page.goto('/projects/');
+    const row = page.locator('[data-project]').first();
+    const details = row.locator('details');
+    await expect(details).not.toHaveAttribute('open', '');
+    await row.locator('summary').click();
+    await expect(details).toHaveAttribute('open', '');
+    await expect(details.locator('p').first()).toBeVisible();
+  });
+});
+
+test('a case study ends with a link to the next one in the site order, wrapping to the first', async ({
+  page,
+}) => {
+  const studies = publishedCaseStudies();
+  test.skip(studies.length < 2, 'needs two case studies to have a next one');
+  const [first, second] = studies;
+  await page.goto(`/projects/${first?.slug ?? ''}/`);
+  await expect(page.getByRole('link', { name: /Next project/ })).toHaveAttribute(
+    'href',
+    `/projects/${second?.slug ?? ''}/`,
+  );
+  const last = studies[studies.length - 1];
+  await page.goto(`/projects/${last?.slug ?? ''}/`);
+  await expect(page.getByRole('link', { name: /Next project/ })).toHaveAttribute(
+    'href',
+    `/projects/${first?.slug ?? ''}/`,
+  );
 });
 
 test('Indonesian case studies show the Indonesian body when it exists', async ({ page }) => {
@@ -119,9 +159,13 @@ test('the Indonesian Decklify case study is translated, with its header and link
 
 test('the home page shows selected projects with a link to all projects', async ({ page }) => {
   await page.goto('/');
-  const section = page.locator('#projects');
-  await expect(section.locator('[data-project]')).toHaveCount(3);
-  await section.getByRole('link', { name: /View all projects/ }).click();
+  const section = page.locator('#work');
+  await expect(section.locator('> ul > li')).toHaveCount(
+    publishedCaseStudies()
+      .filter((project) => project.featured)
+      .slice(0, 4).length,
+  );
+  await section.getByRole('link', { name: /^All projects \( \d+ \)/ }).click();
   await expect(page).toHaveURL(/\/projects\/$/);
 });
 
@@ -310,7 +354,7 @@ for (const path of [
 ]) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`${path} has no serious accessibility violations (${colorScheme})`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme });
+      await setTheme(page, colorScheme);
       await page.goto(path);
       const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
       const serious = results.violations

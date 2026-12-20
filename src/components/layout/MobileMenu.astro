@@ -1,108 +1,117 @@
 ---
 /**
- * Navigation for small screens: a button that opens a panel with the primary links.
- * Built on the Popover API, so it works without JavaScript; the browser manages
- * aria-expanded, Escape, and light dismiss.
+ * The menu behind the pill's button, at every width. A Popover API panel, so it works without JavaScript;
+ * the browser handles Escape, light dismiss, and focus return. It holds the site's pages, the statistics and
+ * resume links, the language switch and the theme toggle. Below the lg breakpoint it also carries the items
+ * of the desktop TopPanel (downloads, Ask Harry, messages, contact), so phones lose nothing.
  */
+import LangSwitch from './LangSwitch.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { downloadPath } from '@/lib/downloads';
 import { localizePath, type Locale, UI } from '@/lib/i18n';
 import { NAV_ITEMS } from '@/lib/navigation';
 
 interface Props {
   locale: Locale;
+  name: string;
 }
 
-const { locale } = Astro.props;
+const { locale, name } = Astro.props;
 const t = UI[locale];
 const currentPath = Astro.url.pathname;
 const id = 'mobile-menu';
+const pages = [
+  { href: localizePath('/', locale), label: t['nav.home'] },
+  ...NAV_ITEMS.map((item) => ({ href: localizePath(item.path, locale), label: t[item.labelKey] })),
+  { href: localizePath('/stats/', locale), label: t['stats.title'] },
+  { href: localizePath('/cv/', locale), label: t['footer.cvVariants'] },
+];
+const linkClass =
+  'flex min-h-11 items-center px-4 font-mono text-label uppercase hover:bg-line aria-[current=page]:bg-fg aria-[current=page]:text-bg';
 ---
 
-{NAV_ITEMS.length > 0 && (
-  <div class="md:hidden">
-    <button
-      type="button"
-      popovertarget={id}
-      aria-label={t['nav.menu']}
-      class="inline-flex size-10 items-center justify-center rounded-full border border-line text-ink hover:bg-surface"
+<div class="relative">
+  <button
+    type="button"
+    popovertarget={id}
+    aria-label={t['nav.menu']}
+    class="inline-flex size-11 items-center justify-center text-fg hover:bg-line"
+  >
+    <svg
+      class="size-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      aria-hidden="true"
     >
-      <svg
-        class="size-5"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        aria-hidden="true"
-      >
-        <path d="M4 7h16M4 12h16M4 17h16" />
-      </svg>
-    </button>
-    <nav id={id} popover aria-label={t['nav.primary']} class="mobile-menu">
-      <ul class="grid gap-1">
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </svg>
+  </button>
+  <div id={id} popover aria-label={t['nav.menu']} role="group" class="site-menu">
+    <ul class="grid">
+      {pages.map((page) => (
         <li>
-          <a
-            href={localizePath('/', locale)}
-            aria-current={currentPath === localizePath('/', locale) ? 'page' : undefined}
-          >
-            {t['nav.home']}
+          <a href={page.href} class={linkClass} aria-current={currentPath === page.href ? 'page' : undefined}>
+            {page.label}
           </a>
         </li>
-        {NAV_ITEMS.map((item) => {
-          const href = localizePath(item.path, locale);
-          return (
-            <li>
-              <a href={href} aria-current={currentPath === href ? 'page' : undefined}>
-                {t[item.labelKey]}
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+      ))}
+    </ul>
+    <ul class="grid border-t border-line lg:hidden">
+      <li>
+        <a href={downloadPath(name, 'cv', locale)} download data-download="cv" class={linkClass}>
+          {t['download.cv']}
+        </a>
+      </li>
+      <li>
+        <a
+          href={downloadPath(name, 'portfolio', locale)}
+          download
+          data-download="portfolio"
+          class={linkClass}
+        >
+          {t['download.portfolio']}
+        </a>
+      </li>
+      <li>
+        <button type="button" hidden data-ask-open class={`${linkClass} w-full text-left`}>
+          {t['ask.title']}
+        </button>
+      </li>
+      <li>
+        <a href={localizePath('/messages/', locale)} class={linkClass}>
+          {t['messages.leave']}
+        </a>
+      </li>
+      <li>
+        <a href={`${localizePath('/', locale)}#contact`} class={linkClass}>
+          {t['panel.getInTouch']}
+        </a>
+      </li>
+    </ul>
+    <div class="flex items-center justify-between gap-3 border-t border-line p-2">
+      <LangSwitch locale={locale} />
+      <ThemeToggle locale={locale} />
+    </div>
   </div>
-)}
+</div>
 
 <style>
-  .mobile-menu {
+  /* Plain CSS, not utilities: a display utility would override the popover's own display:none while closed. */
+  .site-menu {
     position: fixed;
-    inset: 4.25rem 16px auto auto;
+    inset: 4.5rem auto auto 50%;
+    z-index: 50;
     margin: 0;
-    min-width: 12rem;
+    translate: -50% 0;
+    width: min(440px, calc(100vw - 24px));
+    max-height: calc(100dvh - 5.5rem);
+    overflow-y: auto;
     border: 1px solid var(--line);
-    border-radius: 14px;
-    background: var(--surface);
-    color: var(--ink);
-    padding: 0.5rem;
-    box-shadow: 0 18px 40px -20px color-mix(in srgb, var(--forest) 60%, transparent);
-  }
-
-  .mobile-menu a {
-    display: flex;
-    min-height: 2.75rem;
-    align-items: center;
-    border-radius: 10px;
-    padding: 0 0.875rem;
-    font-weight: 600;
-  }
-
-  .mobile-menu a:hover {
-    background: var(--sage);
-  }
-
-  .mobile-menu a[aria-current='page'] {
-    background: var(--forest);
-    color: var(--on-forest);
-  }
-
-  /* Dark theme: amber like the active language pill, since forest blends into the dark surface. */
-  :global([data-theme='dark']) .mobile-menu a[aria-current='page'] {
-    background: var(--amber);
-    color: var(--forest);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .mobile-menu a[aria-current='page'] {
-      background: var(--amber);
-      color: var(--forest);
-    }
+    border-radius: 4px;
+    background: var(--pill);
+    color: var(--fg);
+    padding: 0.25rem 0 0;
   }
 </style>

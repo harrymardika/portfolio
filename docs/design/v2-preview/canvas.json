@@ -1,0 +1,28 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-20T10:10:00Z" },
+  "title": "Pratinjau v2 — harry.mardika.my.id",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 4700, "title": "Beranda · desktop 1440", "is_interactive": true },
+    "HomeMobile.dc.html": { "x": 1520, "y": 0, "w": 412, "h": 5300, "title": "Beranda · HP 412", "is_interactive": true },
+    "Projects.dc.html": { "x": 2012, "y": 0, "w": 1440, "h": 2200, "title": "Projects · desktop 1440", "is_interactive": true },
+    "ProjectsMobile.dc.html": { "x": 3532, "y": 0, "w": 412, "h": 3500, "title": "Projects · HP 412", "is_interactive": true },
+    "Case.dc.html": { "x": 4024, "y": 0, "w": 1440, "h": 4300, "title": "Studi kasus · desktop 1440" },
+    "CaseMobile.dc.html": { "x": 5544, "y": 0, "w": 412, "h": 3000, "title": "Studi kasus · HP 412" }
+  },
+  "order": ["Main.dc.html", "HomeMobile.dc.html", "Projects.dc.html", "ProjectsMobile.dc.html", "Case.dc.html", "CaseMobile.dc.html"],
+  "notes": {
+    "title": { "x": 0, "y": -330, "text": "Pratinjau v2 · bahasa desain ala lamalama.com (T18.0)", "kind": "title1", "maxW": 5956 },
+    "decide": {
+      "x": -760,
+      "y": 0,
+      "w": 640,
+      "fill": "orange",
+      "size": "m",
+      "text": "KEPUTUSAN UNTUK PEMILIK (T18.0)\nGanti lewat tombol Tweaks di tiap artboard: Tema (gelap/terang), Aksen, Font judul.\n\n1. Font judul (Fontsource, lisensi terbuka): Host Grotesk (usul), Inter Tight, atau Archivo. Label mono: IBM Plex Mono (sudah dipakai situs).\n2. Warna aksen (satu saja, D28): Merah sinyal #FF4D2E (usul), Giok #3FD0A4, atau Amber #F5C542. Aksen hanya untuk titik jam, tanda ( + ), dan sorotan kecil, bukan teks.\n3. Teks navigasi pil per bagian: usul [ HARRY MARDIKA ] → [ SELECTED WORK ] → [ JOURNEY ] → [ KIND WORDS ] → [ GET IN TOUCH ].\n4. Isi marquee: organisasi dari experience.yaml (usul) atau teknologi dari skills.yaml.\n5. Foto di hero: usul hanya avatar kecil di panel kanan atas (seperti pratinjau), bukan foto besar.\n6. Bentuk journey: daftar baris tahun · judul · keterangan (usul).\n7. Sisa 3D: usul tidak ada; hero memakai titik canvas 2D + kotak deteksi aksara ꦲ (nuansa computer vision).\n\nCatatan: strip gambar proyek tanpa gambar memakai kotak [ IMAGE · T17.3 ] sampai Fase 17 selesai; Reclaimyt dan Dompet Juara memakai gambar asli. Referensi: lamalama.com (hanya bahasa desain; logo, teks, dan aset mereka tidak dipakai)."
+    }
+  },
+  "designSystems": []
+}

@@ -1,17 +1,20 @@
 ---
 /**
- * Home page in every locale. Sections are added by later tasks (journey T2.3, contact T2.6).
+ * Home page in every locale (docs/12-v2.md §E2, T18.3): hero, about, selected work, the organisations
+ * marquee, journey, kind words, and contact. Every section, the hero included, has data-nav-label for the navigation pill.
  */
+import About from '@/components/home/About.astro';
+import Marquee from '@/components/home/Marquee.astro';
 import Contact from '@/components/contact/Contact.astro';
+import InfoBar from '@/components/layout/InfoBar.astro';
 import Hero from '@/components/hero/Hero.astro';
-import HomeRoom from '@/components/room/HomeRoom.astro';
 import Journey from '@/components/journey/Journey.astro';
 import SelectedProjects from '@/components/projects/SelectedProjects.astro';
 import Messages from '@/components/messages/Messages.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
 import { localize } from '@/lib/content';
-import { getJourney, getProfile, getProjectItems, getMessages } from '@/lib/content/queries';
-import { localeStaticPaths, localizePath, type Locale } from '@/lib/i18n';
+import { getExperience, getJourney, getProfile, getProjectItems, getMessages } from '@/lib/content/queries';
+import { localeStaticPaths, localizePath, type Locale, UI } from '@/lib/i18n';
 import { websiteJsonLd } from '@/lib/seo';
 import { getPersonJsonLd, requireSite } from '@/lib/seo/person';
 
@@ -22,14 +25,18 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const [profile, journey, items, messages] = await Promise.all([
+const t = UI[locale];
+const [profile, journey, items, messages, experience] = await Promise.all([
   getProfile(),
   getJourney(),
   getProjectItems(),
   getMessages(),
+  getExperience(),
 ]);
-// Home shows featured case studies only; GitHub-only repos appear on the Projects page.
-const featured = items.filter((item) => item.kind === 'local' && item.project.featured).slice(0, 3);
+// Home shows four featured case studies only; GitHub-only repos appear on the Projects page.
+const featured = items.filter((item) => item.kind === 'local' && item.project.featured).slice(0, 4);
+// Organisations in order of first appearance in experience.yaml, each once.
+const organizations = [...new Set(experience.map((item) => item.organization))];
 const site = requireSite(Astro.site);
 const jsonLd = [
   await getPersonJsonLd(locale, site),
@@ -43,13 +50,13 @@ const jsonLd = [
   description={localize(profile.tagline, locale)}
   profile={profile}
   jsonLd={jsonLd}
-  room="flow"
-  earlyRoom
 >
-  <HomeRoom />
   <Hero locale={locale} profile={profile} />
+  <InfoBar locale={locale} profile={profile} compact />
+  <About locale={locale} profile={profile} />
+  <SelectedProjects locale={locale} items={featured} total={items.length} />
+  <Marquee locale={locale} label={t['home.marquee.label']} items={organizations} />
   <Journey locale={locale} copy={profile.journey} entries={journey} />
-  <SelectedProjects locale={locale} copy={profile.projects} items={featured} all={items} />
   <Messages locale={locale} items={messages} ownerName={profile.name} />
   <Contact locale={locale} profile={profile} />
 </PageLayout>

@@ -30,7 +30,7 @@ const lists = [
 {enabled && (
   <section
     aria-labelledby="stats-title"
-    class="grid gap-5"
+    class="grid gap-16"
     data-site-stats
     data-locale={locale}
     data-label-all-time={t['stats.allTime']}
@@ -39,28 +39,28 @@ const lists = [
     data-label-since={t['stats.since']}
     aria-busy="true"
   >
-    <dl class="grid grid-cols-2 gap-3 md:grid-cols-4">
+    <dl class="grid grid-cols-2 border-t border-line md:grid-cols-4">
       {tiles.map((tile) => (
-        <div class="grid gap-1 rounded-xl border border-line bg-surface p-4">
-          <dt class="text-xs text-ink-muted">{tile.label}</dt>
-          <dd class="font-mono text-2xl font-medium text-forest-ink" data-stat={tile.key}>
+        <div class="grid content-start gap-2 border-b border-line py-6 pr-4 md:border-b-0 md:border-r md:pl-6 md:first:pl-0 md:last:border-r-0">
+          <dt class="font-mono text-label uppercase text-muted">{tile.label}</dt>
+          <dd class="font-mono text-statement tabular-nums text-fg" data-stat={tile.key}>
             —
           </dd>
-          <dd class="font-mono text-[11px] text-ink-muted" data-stat-detail={tile.key} />
+          <dd class="font-mono text-label tabular-nums text-muted" data-stat-detail={tile.key} />
         </div>
       ))}
     </dl>
-    <div class="grid gap-4 md:grid-cols-3">
+    <div class="grid gap-10 md:grid-cols-3 md:gap-8">
       {lists.map((list) => (
-        <div class="grid content-start gap-2">
-          <h2 class="font-sans text-sm font-semibold text-ink-muted">{list.label}</h2>
-          <ol class="grid gap-1 text-sm" data-stat-list={list.key}>
-            <li class="text-ink-muted">—</li>
+        <div class="grid content-start gap-3">
+          <h2 class="font-mono text-label uppercase text-muted">{list.label}</h2>
+          <ol class="grid border-t border-line text-sm" data-stat-list={list.key}>
+            <li class="py-2 text-muted">—</li>
           </ol>
         </div>
       ))}
     </div>
-    <p class="font-mono text-[11px] text-ink-muted" data-stat-status role="status">
+    <p class="font-mono text-label uppercase text-muted" data-stat-status role="status">
       <span class="[.js_&]:hidden">{t['stats.unavailable']}</span>
     </p>
     <template data-unavailable>{t['stats.unavailable']}</template>
@@ -105,19 +105,19 @@ const lists = [
           ...(items.length > 0
             ? items.map((item) => {
                 const li = document.createElement('li');
-                li.className = 'flex justify-between gap-3';
+                li.className = 'flex justify-between gap-3 border-b border-line py-2';
                 const name = document.createElement('span');
                 name.className = 'truncate';
                 name.textContent = label(item);
                 const count = document.createElement('span');
-                count.className = 'font-mono text-ink-muted';
+                count.className = 'font-mono text-muted';
                 count.textContent = formatCount(item.count, locale);
                 li.append(name, count);
                 return li;
               })
             : [
                 Object.assign(document.createElement('li'), {
-                  className: 'text-ink-muted',
+                  className: 'py-2 text-muted',
                   textContent: section.dataset['labelEmpty'] ?? '',
                 }),
               ]),

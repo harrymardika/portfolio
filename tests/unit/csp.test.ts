@@ -30,4 +30,10 @@ describe('buildCsp', () => {
     expect(policy).toContain("frame-ancestors 'none'");
     expect(policy).toContain("object-src 'none'");
   });
+
+  it('allows no blob: URLs and no workers', () => {
+    const policy = buildCsp([]);
+    expect(policy).not.toContain('blob:');
+    expect(policy).toContain("worker-src 'none'");
+  });
 });

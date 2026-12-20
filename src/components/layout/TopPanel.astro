@@ -1,0 +1,130 @@
+---
+/**
+ * Desktop-only panel in the top-right corner (docs/12-v2.md §E2, D42): a "Get in touch" button with the
+ * owner's photo, and a Downloads list. Below the lg breakpoint the same items live in the menu
+ * (MobileMenu.astro), so nothing is lost on phones.
+ */
+import { getImage } from 'astro:assets';
+
+import { contentImage } from '@/lib/content/media';
+import { downloadPath } from '@/lib/downloads';
+import { localizePath, type Locale, UI } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+  name: string;
+  photo: string;
+}
+
+const { locale, name, photo } = Astro.props;
+const t = UI[locale];
+// The downloads list starts open on the home page only; elsewhere it would sit over the page's own heading.
+const isHome = Astro.url.pathname === localizePath('/', locale);
+const avatar = await getImage({
+  src: contentImage(photo),
+  width: 72,
+  height: 72,
+  fit: 'cover',
+  format: 'webp',
+});
+---
+
+<aside aria-label={t['panel.getInTouch']} class="fixed top-3 right-4 z-40 hidden w-64 lg:block">
+  <a
+    href={`${localizePath('/', locale)}#contact`}
+    class="flex min-h-11 items-center justify-between gap-3 bg-panel py-1 pr-1 pl-4 font-mono text-label text-panel-fg uppercase transition hover:brightness-110"
+  >
+    <span>{t['panel.getInTouch']}</span>
+    <img src={avatar.src} width="36" height="36" alt="" class="size-9 rounded-full object-cover" />
+  </a>
+  <details open={isHome} class="mt-2 bg-pill text-fg">
+    <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 font-mono text-label uppercase">
+      <span>{t['panel.downloads']}</span>
+      <span aria-hidden="true" class="marker"></span>
+    </summary>
+    <ul class="grid border-t border-line">
+      <li>
+        <a
+          href={downloadPath(name, 'cv', locale)}
+          download
+          data-download="cv"
+          class="flex min-h-11 items-center px-4 font-mono text-label uppercase hover:bg-line"
+        >
+          {t['download.cv']}
+        </a>
+      </li>
+      <li>
+        <a
+          href={downloadPath(name, 'portfolio', locale)}
+          download
+          data-download="portfolio"
+          class="flex min-h-11 items-center border-t border-line px-4 font-mono text-label uppercase hover:bg-line"
+        >
+          {t['download.portfolio']}
+        </a>
+      </li>
+      <li>
+        <button
+          type="button"
+          hidden
+          data-ask-open
+          class="flex min-h-11 w-full items-center border-t border-line px-4 text-left font-mono text-label uppercase hover:bg-line"
+        >
+          {t['ask.title']}
+        </button>
+      </li>
+      <li>
+        <a
+          href={localizePath('/messages/', locale)}
+          class="flex min-h-11 items-center border-t border-line px-4 font-mono text-label uppercase hover:bg-line"
+        >
+          {t['messages.leave']}
+        </a>
+      </li>
+    </ul>
+  </details>
+</aside>
+
+<script>
+  // Opens the Ask Harry chat through its own toggle, and reveals the buttons only when that toggle exists
+  // and is visible (the chat is off when the assistant service is off). Shared by the panel and the menu.
+  const askRoot = (): HTMLElement | null => document.querySelector<HTMLElement>('[data-ask]');
+
+  function syncAskButtons(): void {
+    const root = askRoot();
+    const ready = Boolean(root && !root.hidden && root.querySelector('[data-ask-toggle]'));
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-ask-open]')) {
+      // Only write on a change: a write that changes nothing still queues a mutation record.
+      if (button.hidden === ready) button.hidden = !ready;
+    }
+  }
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-ask-open]')) {
+    button.addEventListener('click', () => {
+      // Close the menu first, so the chat is not hidden behind an open popover.
+      (button.closest('[popover]') as (HTMLElement & { hidePopover?: () => void }) | null)?.hidePopover?.();
+      document.querySelector<HTMLButtonElement>('[data-ask-toggle]')?.click();
+    });
+  }
+
+  syncAskButtons();
+  // The chat root gets its `hidden` attribute removed by a script after the health check; watch that element
+  // only (a subtree watch would also fire for every other `hidden` change on the page, such as the filters).
+  const chatRoot = askRoot();
+  if (chatRoot)
+    new MutationObserver(syncAskButtons).observe(chatRoot, { attributes: true, attributeFilter: ['hidden'] });
+</script>
+
+<style>
+  .marker::before {
+    content: '( + )';
+  }
+
+  details[open] .marker::before {
+    content: '( − )';
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+</style>
