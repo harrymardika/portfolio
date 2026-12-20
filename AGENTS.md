@@ -23,6 +23,7 @@ Baca secukupnya sesuai tugas, jangan seluruh `docs/` di setiap sesi: konteks yan
 | Operasional server, akun & secret, insiden, pemulihan | `docs/10-operations.md` |
 | Fase 9–14 (branding, CV per posisi, chatbot, kesan & pesan, tampilan baru dan "satu ruang" 3D, beranda full 3D) | `docs/11-roadmap.md` (§H, §H2, daftar fitur wajib §I) |
 | Fase 16–18 / versi 2 (perbaikan, PIMNAS, tracker issue, gambar proyek, redesain ala lamalama.com) | `docs/12-v2.md` dan ADR 0021; daftar fitur wajib tetap `docs/11-roadmap.md` §I |
+| Fase 19 / v2.1 (skala huruf, loader, kursor, gerak scroll, transisi halaman, halftone) | `docs/13-v2-fidelity.md` dan ADR 0025 |
 
 ## 2. Alur kerja satu tugas
 
