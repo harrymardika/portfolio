@@ -1,54 +1,68 @@
 ---
-import LangSwitch from './LangSwitch.astro';
+/**
+ * The v2 navigation pill: a fixed bar at the top center with the monogram (home link), the current
+ * section's label, and the menu button (docs/12-v2.md §E2). Sections with `data-nav-label` update the label
+ * as they scroll past the middle of the screen (see the script below); without JS the first label stays.
+ */
+import Label from '@/components/ui/Label.astro';
 import MobileMenu from './MobileMenu.astro';
-import ThemeToggle from './ThemeToggle.astro';
 import { localizePath, type Locale, UI } from '@/lib/i18n';
-import { NAV_ITEMS } from '@/lib/navigation';
 
 interface Props {
   locale: Locale;
   /** Shown as the home link; comes from profile.yaml. */
   siteName: string;
+  /** Pill label before any section is observed: the page's own name, or the site name by default. */
+  navLabel?: string;
+  /** Owner's name for the download links in the menu. */
+  name: string;
 }
 
-const { locale, siteName } = Astro.props;
+const { locale, siteName, navLabel = siteName, name } = Astro.props;
 const t = UI[locale];
-const currentPath = Astro.url.pathname;
+// Two-letter monogram from the name's initials ("Harry Mardika" → "HM").
+const monogram = siteName
+  .split(/\s+/)
+  .filter(Boolean)
+  .slice(0, 2)
+  .map((word) => word.charAt(0))
+  .join('')
+  .toUpperCase();
 ---
 
-<header class="border-b border-line">
-  <div class="mx-auto flex max-w-[1120px] items-center justify-between gap-4 px-[clamp(16px,4vw,40px)] py-4">
+<header class="fixed top-3 left-1/2 z-40 w-[min(440px,calc(100vw-24px))] -translate-x-1/2">
+  <nav
+    aria-label={t['nav.primary']}
+    class="flex h-[50px] items-center justify-between gap-2 rounded bg-pill pl-1 text-fg"
+  >
     <a
       href={localizePath('/', locale)}
-      class="font-display text-lg text-forest-ink"
       aria-label={`${siteName} · ${t['nav.home']}`}
+      class="inline-flex min-h-11 min-w-11 items-center justify-center px-3 font-display text-lg font-extrabold tracking-tight"
     >
-      {siteName}
+      {monogram}
     </a>
-    <div class="flex items-center gap-3">
-      {NAV_ITEMS.length > 0 && (
-        <nav aria-label={t['nav.primary']} class="hidden md:block">
-          <ul class="flex gap-6 text-sm text-ink-muted">
-            {NAV_ITEMS.map((item) => {
-              const href = localizePath(item.path, locale);
-              return (
-                <li>
-                  <a
-                    href={href}
-                    aria-current={currentPath === href ? 'page' : undefined}
-                    class="hover:text-ink aria-[current=page]:text-ink"
-                  >
-                    {t[item.labelKey]}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      )}
-      <LangSwitch locale={locale} />
-      <ThemeToggle locale={locale} />
-      <MobileMenu locale={locale} />
-    </div>
-  </div>
+    <Label class="min-w-0 flex-1 truncate text-center text-fg">
+      <span data-nav-label-text>{navLabel}</span>
+    </Label>
+    <MobileMenu locale={locale} name={name} />
+  </nav>
 </header>
+
+<script>
+  // Follows the sections with data-nav-label: the label shows the one crossing the middle of the screen.
+  const label = document.querySelector<HTMLElement>('[data-nav-label-text]');
+  const sections = document.querySelectorAll<HTMLElement>('section[data-nav-label]');
+  if (label && sections.length > 0 && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const text = (entry.target as HTMLElement).dataset['navLabel'];
+          if (entry.isIntersecting && text) label.textContent = text;
+        }
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    for (const section of sections) observer.observe(section);
+  }
+</script>

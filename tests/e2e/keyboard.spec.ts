@@ -20,26 +20,34 @@ test.describe('desktop keyboard', () => {
     test.skip(isMobile, 'Phones use touch; the mobile menu is tested below');
   });
 
-  test('Tab reaches the main navigation with a visible focus ring, and Enter follows it', async ({
+  test('Tab reaches the menu button with a visible focus ring; Enter opens it and About is reachable', async ({
     page,
   }) => {
     await page.goto('/');
-    const about = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'About' });
+    const button = page.getByRole('button', { name: 'Menu' });
+    await tabTo(page, button);
+    expect(await outline(button)).not.toBe('none');
+    await page.keyboard.press('Enter');
+    const about = page.locator('#mobile-menu').getByRole('link', { name: 'About' });
     await tabTo(page, about);
     expect(await outline(about)).not.toBe('none');
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/about\/$/);
   });
 
-  test('the language switch and the theme toggle work from the keyboard', async ({ page }) => {
+  test('the language switch and the theme toggle work from the keyboard, inside the menu', async ({
+    page,
+  }) => {
     await page.goto('/');
-    const toggle = page.locator('[data-theme-toggle]');
+    await tabTo(page, page.getByRole('button', { name: 'Menu' }));
+    await page.keyboard.press('Enter');
+    const toggle = page.locator('#mobile-menu [data-theme-toggle]');
     await tabTo(page, toggle);
     const before = await toggle.getAttribute('aria-pressed');
     await page.keyboard.press('Space');
     await expect(toggle).not.toHaveAttribute('aria-pressed', before ?? '');
 
-    await tabTo(page, page.locator('a[hreflang="id"]'));
+    await tabTo(page, page.locator('#mobile-menu a[hreflang="id"]'));
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/id\/$/);
   });
@@ -58,7 +66,8 @@ test.describe('desktop keyboard', () => {
 
   test('the CV downloads from the keyboard', async ({ page }) => {
     await page.goto('/id/');
-    const link = page.getByRole('link', { name: 'Unduh CV' });
+    // Two visible copies on desktop: the top panel comes first in the DOM, so Tab reaches it first.
+    const link = page.getByRole('link', { name: 'Unduh CV' }).first();
     await tabTo(page, link);
     const [download] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
     expect(download.suggestedFilename()).toBe('Harry-Mardika-CV-ID.pdf');
