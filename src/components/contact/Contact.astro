@@ -33,7 +33,9 @@ const buttonClass =
   <div class="grid gap-4">
     <Label>{t['nav.section.contact']}</Label>
     <h2 id="contact-title" class="text-section font-display font-extrabold uppercase">
-      {titleParts.map((part) => (part.emphasis ? <span class="text-accent">{part.text}</span> : part.text))}
+      {titleParts.map((part) =>
+        part.emphasis ? <span class="text-accent-text">{part.text}</span> : part.text,
+      )}
     </h2>
   </div>
   <p class="max-w-[48ch] text-lg text-muted">{localize(profile.contact.intro, locale)}</p>

@@ -1,11 +1,12 @@
 ---
 /**
  * Home page in every locale (docs/12-v2.md §E2, T18.3): hero, about, selected work, the organisations
- * marquee, journey, kind words, and contact. Every section has data-nav-label for the navigation pill.
+ * marquee, journey, kind words, and contact. Every section, the hero included, has data-nav-label for the navigation pill.
  */
 import About from '@/components/home/About.astro';
 import Marquee from '@/components/home/Marquee.astro';
 import Contact from '@/components/contact/Contact.astro';
+import InfoBar from '@/components/layout/InfoBar.astro';
 import Hero from '@/components/hero/Hero.astro';
 import Journey from '@/components/journey/Journey.astro';
 import SelectedProjects from '@/components/projects/SelectedProjects.astro';
@@ -51,9 +52,10 @@ const jsonLd = [
   jsonLd={jsonLd}
 >
   <Hero locale={locale} profile={profile} />
+  <InfoBar locale={locale} profile={profile} compact />
   <About locale={locale} profile={profile} />
   <SelectedProjects locale={locale} items={featured} total={items.length} />
-  <Marquee label={t['home.marquee.label']} items={organizations} />
+  <Marquee locale={locale} label={t['home.marquee.label']} items={organizations} />
   <Journey locale={locale} copy={profile.journey} entries={journey} />
   <Messages locale={locale} items={messages} ownerName={profile.name} />
   <Contact locale={locale} profile={profile} />

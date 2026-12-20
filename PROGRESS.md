@@ -99,7 +99,7 @@ Aturan untuk semua tugas Fase 18:
   - Kriteria: semua halaman memakai tampilan v2; isi About, Statistik, formulir, dan halaman tinjau tetap; gambar OG dibuat ulang; axe tanpa pelanggaran di kedua tema.
 - [x] **T18.6** Gerak, aksesibilitas, performa
   - Kriteria: transisi dan hover halus dengan CSS; reduced motion; fokus keyboard terlihat; Lighthouse ≥ 90/95 di semua halaman; JS per halaman dicatat dan dibandingkan dengan 1.6.0.
-- [x] **T18.7** Hapus kode lama
+- [x] **T18.7** Hapus kode lama (bagian `generate-project-visuals` ditunda ke T17.2: skripnya belum pernah ada)
   - Kriteria: `src/scenes/room/`, `earlyMode` dan `html[data-room-3d]` (beserta hash CSP-nya), token `--room-*`/Giok → Nila, dependency `three` dan `@types/three`, tes yang hanya menguji 3D (diganti tes setara bila fiturnya tetap) dihapus; `docs/02-architecture.md` §6 diselaraskan; gambar proyek dibuat ulang dengan token v2 (`generate-project-visuals`).
 
 ---

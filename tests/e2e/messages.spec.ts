@@ -6,6 +6,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 import { UI } from '../../src/lib/i18n/ui';
+import { setTheme } from './helpers';
 
 test('the home page shows the messages in file order, with the writer and context @fixture', async ({
   page,
@@ -50,7 +51,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test(`the messages section has no serious accessibility violations (${colorScheme}) @fixture`, async ({
     page,
   }) => {
-    await page.emulateMedia({ colorScheme });
+    await setTheme(page, colorScheme);
     await page.goto('/');
     const results = await new AxeBuilder({ page })
       .include('#messages')

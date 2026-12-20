@@ -234,14 +234,13 @@ const examples = [t['ask.example1'], t['ask.example2'], t['ask.example3']];
     color: var(--bg);
     padding: 0 1.1rem;
     font-weight: 600;
-    /* The surface ring keeps the button distinct over the forest hero too. */
+    /* The surface ring keeps the button distinct over the page behind it. */
     box-shadow:
       0 0 0 2px var(--pill),
       0 18px 40px -18px color-mix(in srgb, var(--fg) 70%, transparent);
   }
 
-  /* forest-ink: dark in the light theme and light in the dark one, so the ring shows on every surface here
-     (currentColor would be white on the white panel for the forest buttons). */
+  /* --fg: dark in the light theme and light in the dark one, so the ring shows on every surface here. */
   .ask-toggle:focus-visible,
   .ask-panel :focus-visible {
     outline: 2px solid var(--fg);

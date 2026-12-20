@@ -38,7 +38,7 @@ Bisa juga langsung lewat web GitHub (tombol ✏️ di file), bahkan dari HP.
 | Proyek / case study | `content/projects/<slug>.md` (terjemahan body: `content/projects/id/<slug>.md`) |
 | CV per posisi (varian) | `content/cv-variants.yaml` |
 | Kesan & pesan | `content/messages.yaml` |
-| Foto | `content/media/` (kecuali `aksara-sheet.png` dan `aksara-sheet.json`: dibuat oleh `bun run aksara`, jangan diedit tangan) |
+| Foto | `content/media/` |
 
 ## 2. Tipe data bersama
 

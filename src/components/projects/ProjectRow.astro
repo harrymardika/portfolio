@@ -3,7 +3,7 @@
  * One row of the project list (T18.4, docs/12-v2.md §E2): year, title, tags, a `( + )` summary panel
  * (native <details>, works without JS), the headline metric, and a thumbnail strip. A local case study
  * links to its page; a GitHub repository without one links to GitHub and shows a GITHUB badge.
- * Used by the Projects page and the home page's selected projects (ProjectIndex).
+ * Used by the Projects page (ProjectIndex); the home page has its own, shorter list (SelectedProjects).
  */
 import { Image } from 'astro:assets';
 
@@ -91,7 +91,7 @@ const searchText = [
       <div class="flex flex-wrap items-center gap-1.5">
         {isGithub && (
           <span class="inline-block border border-line px-2 py-[5px] font-mono text-[10px] leading-none tracking-[0.04em] text-muted uppercase">
-            {t['projects.githubBadge']} ↗
+            {t['projects.githubBadge']} <span aria-hidden="true">↗</span>
           </span>
         )}
         {tags.length > 0 && (
@@ -107,8 +107,12 @@ const searchText = [
     )}
     <details class="summary-panel">
       <summary class="inline-flex min-h-11 cursor-pointer items-center font-mono text-xs text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg">
-        <span class="sign-open">( + )</span>
-        <span class="sign-close">( − )</span>
+        <span class="sign-open" aria-hidden="true">
+          ( + )
+        </span>
+        <span class="sign-close" aria-hidden="true">
+          ( − )
+        </span>
         <span class="sr-only">{fill(t['projects.summaryOf'], { title })}</span>
       </summary>
       <div class="grid max-w-[60ch] gap-3 pt-1 pb-2">

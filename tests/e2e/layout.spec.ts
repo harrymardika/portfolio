@@ -29,7 +29,7 @@ test('every page has exactly one banner, main, and contentinfo landmark', async 
 
 test('the info bar clock runs only with JavaScript and shows Jakarta time', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('[data-clock-time]')).toHaveText(/^\d{2} : \d{2} : \d{2}$/);
+  await expect(page.locator('[data-clock-time]').first()).toHaveText(/^\d{2} : \d{2} : \d{2}$/);
 });
 
 test.describe('info bar clock without JavaScript', () => {
@@ -37,7 +37,8 @@ test.describe('info bar clock without JavaScript', () => {
 
   test('stays hidden', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('[data-clock]')).toBeHidden();
+    await expect(page.locator('[data-clock]').first()).toBeHidden();
+    await expect(page.locator('[data-clock]').last()).toBeHidden();
   });
 });
 

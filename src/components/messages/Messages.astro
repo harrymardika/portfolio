@@ -25,11 +25,13 @@ const details = (item: Message): LocalizedText[] =>
 
 <section
   id="messages"
-  aria-label={t['nav.section.words']}
+  aria-labelledby="messages-title"
   data-nav-label={t['nav.section.words']}
   class="mx-auto grid max-w-[1120px] scroll-mt-20 gap-10 px-5 py-20 md:px-10 md:py-28"
 >
-  <Label as="h2">{t['nav.section.words']}</Label>
+  <Label as="h2" id="messages-title">
+    {t['nav.section.words']}
+  </Label>
   {items.length > 0 && (
     <ul class="grid gap-0">
       {items.map((item) => (
@@ -49,7 +51,7 @@ const details = (item: Message): LocalizedText[] =>
                   aria-label={`${t['messages.profile']} ${item.name}`}
                   class="inline-flex min-h-11 items-center font-bold text-fg underline underline-offset-4 hover:decoration-current"
                 >
-                  {item.name} ↗
+                  {item.name} <span aria-hidden="true">↗</span>
                 </a>
               ) : (
                 <span class="font-bold text-fg">{item.name}</span>
@@ -70,7 +72,7 @@ const details = (item: Message): LocalizedText[] =>
         href={localizePath('/messages/', locale)}
         class="inline-flex min-h-11 items-center border border-fg px-5 font-mono text-label text-fg uppercase hover:bg-fg hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
       >
-        {t['messages.leave']} ( + )
+        {t['messages.leave']} <span aria-hidden="true">( + )</span>
       </a>
     </div>
   </div>

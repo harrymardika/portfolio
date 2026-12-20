@@ -6,6 +6,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 import { UI } from '../../src/lib/i18n/ui';
+import { setTheme } from './helpers';
 
 const TOKEN = 'owner-token-for-tests';
 const t = UI.en;
@@ -203,7 +204,7 @@ test('the page is private: noindex, disallowed for robots, and not counted', asy
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`the open queue has no serious accessibility violations (${colorScheme})`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme });
+    await setTheme(page, colorScheme);
     await mockQueue(page, [queued('aaaaaaaaaaaaaaaa')]);
     await openQueue(page);
     await expect(page.locator('[data-review-list] li')).toHaveCount(1);

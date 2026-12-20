@@ -44,13 +44,17 @@ function mount(field: HTMLElement): void {
     phase: Math.random() * Math.PI * 2,
   }));
 
+  // The accent colour comes from the token (text-accent on the canvas); read once and on a theme change.
+  let colour = getComputedStyle(canvas).color;
+  new MutationObserver(() => {
+    colour = getComputedStyle(canvas).color;
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  let frame = 0;
   const draw = (now: number): void => {
-    requestAnimationFrame(draw);
-    if (document.hidden) return;
-    const { width, height } = canvas;
-    ctx.clearRect(0, 0, width / dpr, height / dpr);
-    // The accent colour comes from the token (text-accent on the canvas), so both themes match.
-    ctx.fillStyle = getComputedStyle(canvas).color;
+    frame = requestAnimationFrame(draw);
+    ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+    ctx.fillStyle = colour;
     for (const pulse of pulses) {
       const wave = Math.sin((now / pulse.period) * Math.PI * 2 + pulse.phase);
       ctx.globalAlpha = 0.15 + 0.55 * (0.5 + 0.5 * wave);
@@ -63,7 +67,25 @@ function mount(field: HTMLElement): void {
     }
     ctx.globalAlpha = 1;
   };
-  requestAnimationFrame(draw);
+  const stop = (): void => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+  };
+
+  // Animate only while the hero is on screen; the loop stops when it scrolls out of view.
+  new IntersectionObserver((entries) => {
+    const visible = entries.some((entry) => entry.isIntersecting);
+    if (visible && frame === 0) frame = requestAnimationFrame(draw);
+    else if (!visible) stop();
+  }).observe(field);
+
+  // A change to "reduce motion" stops the loop and clears the canvas.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  reduce.addEventListener('change', () => {
+    if (!reduce.matches) return;
+    stop();
+    canvas.remove();
+  });
 }
 
 const field = document.querySelector<HTMLElement>('[data-hero-field]');

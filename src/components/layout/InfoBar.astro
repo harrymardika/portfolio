@@ -13,65 +13,101 @@ import type { Profile } from '@/lib/content';
 interface Props {
   locale: Locale;
   profile: Pick<Profile, 'name' | 'socials' | 'location'>;
+  /** The short strip under the hero: location, clock and social links only. */
+  compact?: boolean;
 }
 
-const { locale, profile } = Astro.props;
+const { locale, profile, compact = false } = Astro.props;
 const t = UI[locale];
 const year = new Date().getUTCFullYear();
 const linkClass =
   'inline-flex min-h-11 items-center text-muted underline decoration-line underline-offset-4 hover:text-fg hover:decoration-current';
 ---
 
-<footer class="mt-24 border-t border-fg">
-  <div class="mx-auto grid max-w-[1120px] gap-3 px-[clamp(16px,4vw,40px)] py-3 font-mono text-label text-muted uppercase">
-    <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
+{compact ? (
+  <div class="border-t border-fg">
+    <div class="mx-auto flex max-w-[1120px] flex-wrap items-center gap-x-6 gap-y-1 px-[clamp(16px,4vw,40px)] py-3 font-mono text-label text-muted uppercase">
       <span class="inline-flex min-h-11 items-center">{profile.location}</span>
       <span
+        aria-hidden="true"
         class="hidden min-h-11 items-center gap-2 text-fg tabular-nums [.js_&]:inline-flex"
         data-clock
         data-timezone="Asia/Jakarta"
       >
-        <span class="sr-only">{t['info.clock']}</span>
-        <span aria-hidden="true">
-          [ <span class="dot inline-block size-1.5 rounded-full bg-accent align-middle"></span>
+        <span>
+          [ <span class="dot inline-block size-1.5 rounded-full bg-accent align-middle"></span>{' '}
           <span data-clock-time>-- : -- : --</span> {t['info.timezone']} ]
         </span>
       </span>
-      <nav aria-label={t['footer.socials']}>
-        <ul class="flex flex-wrap gap-x-5">
-          {profile.socials.map((social) => (
-            <li>
-              <a
-                href={social.url}
-                rel={social.platform === 'email' ? undefined : 'me noopener'}
-                data-outbound={social.platform}
-                aria-label={`${SOCIAL_LABELS[social.platform]}${social.handle ? `: ${social.handle}` : ''}`}
-                class="inline-flex min-h-11 items-center text-fg hover:text-accent"
-              >
-                {SOCIAL_LABELS[social.platform]} +
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <LangSwitch locale={locale} />
-    </div>
-    <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
-      <p class="inline-flex min-h-11 items-center">
-        © {year} {profile.name}
-      </p>
-      <a href={localizePath('/stats/', locale)} class={linkClass}>
-        {t['stats.title']}
-      </a>
-      <a href={localizePath('/cv/', locale)} class={linkClass}>
-        {t['footer.cvVariants']}
-      </a>
-      <a href={localizePath('/messages/', locale)} class={linkClass}>
-        {t['messages.leave']}
-      </a>
+      <ul class="flex flex-wrap gap-x-5">
+        {profile.socials.map((social) => (
+          <li>
+            <a
+              href={social.url}
+              rel={social.platform === 'email' ? undefined : 'me noopener'}
+              data-outbound={social.platform}
+              aria-label={`${SOCIAL_LABELS[social.platform]}${social.handle ? `: ${social.handle}` : ''}`}
+              class="inline-flex min-h-11 items-center text-fg hover:underline"
+            >
+              {SOCIAL_LABELS[social.platform]} +
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   </div>
-</footer>
+) : (
+  <footer class="mt-24 border-t border-fg">
+    <div class="mx-auto grid max-w-[1120px] gap-3 px-[clamp(16px,4vw,40px)] py-3 font-mono text-label text-muted uppercase">
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
+        <span class="inline-flex min-h-11 items-center">{profile.location}</span>
+        <span
+          aria-hidden="true"
+          class="hidden min-h-11 items-center gap-2 text-fg tabular-nums [.js_&]:inline-flex"
+          data-clock
+          data-timezone="Asia/Jakarta"
+        >
+          <span>
+            [ <span class="dot inline-block size-1.5 rounded-full bg-accent align-middle"></span>
+            <span data-clock-time>-- : -- : --</span> {t['info.timezone']} ]
+          </span>
+        </span>
+        <nav aria-label={t['footer.socials']}>
+          <ul class="flex flex-wrap gap-x-5">
+            {profile.socials.map((social) => (
+              <li>
+                <a
+                  href={social.url}
+                  rel={social.platform === 'email' ? undefined : 'me noopener'}
+                  data-outbound={social.platform}
+                  aria-label={`${SOCIAL_LABELS[social.platform]}${social.handle ? `: ${social.handle}` : ''}`}
+                  class="inline-flex min-h-11 items-center text-fg hover:underline"
+                >
+                  {SOCIAL_LABELS[social.platform]} +
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <LangSwitch locale={locale} />
+      </div>
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
+        <p class="inline-flex min-h-11 items-center">
+          © {year} {profile.name}
+        </p>
+        <a href={localizePath('/stats/', locale)} class={linkClass}>
+          {t['stats.title']}
+        </a>
+        <a href={localizePath('/cv/', locale)} class={linkClass}>
+          {t['footer.cvVariants']}
+        </a>
+        <a href={localizePath('/messages/', locale)} class={linkClass}>
+          {t['messages.leave']}
+        </a>
+      </div>
+    </div>
+  </footer>
+)}
 
 <script>
   // Live clock in Jakarta time. Without JS the clock span stays hidden (see the class on it).

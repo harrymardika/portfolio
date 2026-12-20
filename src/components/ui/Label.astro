@@ -6,12 +6,15 @@
 interface Props {
   /** The element to render; a heading level when the label names its section. */
   as?: 'span' | 'p' | 'div' | 'h2' | 'h3';
+  id?: string;
   class?: string;
 }
 
-const { as: Tag = 'span', class: className } = Astro.props;
+const { as: Tag = 'span', id, class: className } = Astro.props;
 ---
 
-<Tag class:list={['font-mono text-label uppercase', className]}>
-  [ <slot /> ]
+<Tag id={id} class:list={['font-mono text-label uppercase', className]}>
+  <span aria-hidden="true">[ </span>
+  <slot />
+  <span aria-hidden="true"> ]</span>
 </Tag>

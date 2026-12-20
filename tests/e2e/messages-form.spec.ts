@@ -6,6 +6,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page, type Request } from '@playwright/test';
 
 import { UI } from '../../src/lib/i18n/ui';
+import { setTheme } from './helpers';
 
 const MESSAGE = 'Harry turned a messy dataset into a model our team actually used every week.';
 
@@ -165,7 +166,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test(`the form and its errors have no serious accessibility violations (${colorScheme})`, async ({
     page,
   }) => {
-    await page.emulateMedia({ colorScheme });
+    await setTheme(page, colorScheme);
     await mockMessages(page, {
       status: 400,
       body: { error: 'invalid', problems: { name: 'too-short', link: 'link', consent: 'consent' } },

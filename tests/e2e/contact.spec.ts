@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 import { PHONE_PATTERN } from '../../src/lib/security/contact';
+import { setTheme } from './helpers';
 
 test('the contact section shows the title, the e-mail address, the PDF buttons and the social profiles', async ({
   page,
@@ -82,7 +83,7 @@ test.describe('without JavaScript', () => {
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`the contact section has no serious accessibility violations (${colorScheme})`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme });
+    await setTheme(page, colorScheme);
     await page.goto('/');
     const results = await new AxeBuilder({ page })
       .include('#contact')

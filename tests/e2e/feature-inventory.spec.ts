@@ -62,7 +62,7 @@ for (const locale of LOCALES) {
           localizePath(page, other),
         );
         // The theme toggle lives in the pill's menu (T18.2).
-        await browser.getByRole('button', { name: 'Menu' }).click();
+        await browser.getByRole('button', { name: t['nav.menu'] }).click();
         await expect(browser.getByRole('button', { name: /theme|tema/i })).toBeVisible();
         await expect(browser.getByRole('button', { name: t['ask.open'] })).toBeVisible();
 
@@ -134,9 +134,16 @@ for (const locale of LOCALES) {
           projects.locator(`a[href="${path(`/projects/${project.slug}/`)}"]`).first(),
         ).toBeVisible();
       }
-      await expect(projects.locator(`a[href="${path('/projects/')}"]`)).toBeVisible();
+      const allProjects = new RegExp(
+        `^${t['home.allProjects'].replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace('\\{count\\}', '\\d+')}$`,
+      );
+      await expect(projects.getByRole('link', { name: allProjects })).toHaveAttribute(
+        'href',
+        path('/projects/'),
+      );
 
       const messages = page.locator('#messages');
+      await expect(messages.getByRole('heading', { name: t['nav.section.words'] })).toBeVisible();
       await expect(messages.getByText('Test Manager')).toBeVisible();
       await expect(messages.getByRole('link', { name: t['messages.leave'] })).toHaveAttribute(
         'href',

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { setTheme } from './helpers';
 
 const rows = '#journey ol > li';
 
@@ -48,7 +49,7 @@ test.describe('without JavaScript', () => {
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`the journey has no serious accessibility violations (${colorScheme})`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme });
+    await setTheme(page, colorScheme);
     await page.goto('/');
     const results = await new AxeBuilder({ page })
       .include('#journey')

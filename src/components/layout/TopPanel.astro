@@ -29,7 +29,7 @@ const avatar = await getImage({
 });
 ---
 
-<div class="fixed top-3 right-4 z-40 hidden w-64 lg:block">
+<aside aria-label={t['panel.getInTouch']} class="fixed top-3 right-4 z-40 hidden w-64 lg:block">
   <a
     href={`${localizePath('/', locale)}#contact`}
     class="flex min-h-11 items-center justify-between gap-3 bg-panel py-1 pr-1 pl-4 font-mono text-label text-panel-fg uppercase transition hover:brightness-110"
@@ -83,7 +83,7 @@ const avatar = await getImage({
       </li>
     </ul>
   </details>
-</div>
+</aside>
 
 <script>
   // Opens the Ask Harry chat through its own toggle, and reveals the buttons only when that toggle exists

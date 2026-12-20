@@ -25,6 +25,7 @@ const [first = profile.name, ...rest] = profile.name.split(' ');
 
 <section
   aria-labelledby="hero-title"
+  data-nav-label={profile.name}
   class="relative flex min-h-[760px] flex-col justify-end overflow-hidden px-5 pb-10 md:min-h-[900px] md:px-10 md:pb-14"
 >
   <div
@@ -37,7 +38,7 @@ const [first = profile.name, ...rest] = profile.name.split(' ');
     aria-hidden="true"
     class="absolute top-[20%] right-[8%] h-[150px] w-[120px] border-[1.5px] border-accent md:top-[24%] md:right-[18%] md:h-[300px] md:w-[240px]"
   >
-    <span class="absolute -top-[1.5px] -left-[1.5px] bg-accent px-2 py-1 font-mono text-label text-bg uppercase">
+    <span class="absolute -top-[1.5px] -left-[1.5px] bg-accent px-2 py-1 font-mono text-label text-on-accent uppercase">
       {t['hero.aksaraLabel']}
     </span>
     <span class="aksara absolute inset-0 flex items-center justify-center text-[120px] leading-none text-fg/20 md:text-[170px]">

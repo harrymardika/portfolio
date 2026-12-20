@@ -1,6 +1,7 @@
 /**
  * Shared e2e helpers.
  */
+import type { Page } from '@playwright/test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -51,4 +52,12 @@ export function cvVariants(): CvVariant[] {
   return parseYamlList(readFileSync(file, 'utf8'), 'variants', { withPosition: true, mayBeEmpty: true }).map(
     (entry) => cvVariantSchema.parse(entry),
   );
+}
+
+/**
+ * Pin the site theme before the page loads. The theme ignores the OS preference since D28 (dark by
+ * default), so `emulateMedia({ colorScheme })` no longer switches it; the stored choice does.
+ */
+export async function setTheme(page: Page, theme: 'light' | 'dark'): Promise<void> {
+  await page.addInitScript((value) => localStorage.setItem('theme', value), theme);
 }

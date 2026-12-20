@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { fill } from '../../src/lib/i18n/format';
 import { UI } from '../../src/lib/i18n/ui';
-import { publishedCaseStudies } from './helpers';
+import { publishedCaseStudies, setTheme } from './helpers';
 
 test('the header links to Projects and marks the current page', async ({ page }) => {
   // The pages are in the pill's menu popover at every width (T18.2).
@@ -102,14 +102,18 @@ test('a card opens its case study, which links back to the list', async ({ page 
   await expect(page).toHaveURL(/\/projects\/$/);
 });
 
-test('a row opens its summary with the ( + ) toggle, without JavaScript', async ({ page }) => {
-  await page.goto('/projects/');
-  const row = page.locator('[data-project]').first();
-  const details = row.locator('details');
-  await expect(details).not.toHaveAttribute('open', '');
-  await row.locator('summary').click();
-  await expect(details).toHaveAttribute('open', '');
-  await expect(details.locator('p').first()).toBeVisible();
+test.describe('the summary toggle without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('a row opens its summary with the ( + ) toggle', async ({ page }) => {
+    await page.goto('/projects/');
+    const row = page.locator('[data-project]').first();
+    const details = row.locator('details');
+    await expect(details).not.toHaveAttribute('open', '');
+    await row.locator('summary').click();
+    await expect(details).toHaveAttribute('open', '');
+    await expect(details.locator('p').first()).toBeVisible();
+  });
 });
 
 test('a case study ends with a link to the next one in the site order, wrapping to the first', async ({
@@ -350,7 +354,7 @@ for (const path of [
 ]) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`${path} has no serious accessibility violations (${colorScheme})`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme });
+      await setTheme(page, colorScheme);
       await page.goto(path);
       const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
       const serious = results.violations

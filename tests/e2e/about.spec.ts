@@ -8,6 +8,7 @@ import { splitExperience } from '../../src/lib/content/experience';
 import { compareRangesDesc } from '../../src/lib/content/ordering';
 import type { Experience } from '../../src/lib/content/schemas';
 import { parseYamlList } from '../../src/lib/content/yaml';
+import { setTheme } from './helpers';
 
 /** The newest professional role in content/, so adding a job does not break the test. */
 function newestProfessionalRole(): string {
@@ -85,7 +86,7 @@ test('the header links to About', async ({ page }) => {
 for (const path of ['/about/', '/id/about/']) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`${path} has no serious accessibility violations (${colorScheme})`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme });
+      await setTheme(page, colorScheme);
       await page.goto(path);
       const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
       const serious = results.violations

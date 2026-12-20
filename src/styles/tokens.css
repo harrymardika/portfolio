@@ -24,6 +24,9 @@
   --chip: #000000;
   --chip-fg: #f3eee4;
   --accent: #ff4d2e;
+  /* The accent as text (large words only) and the text that sits on the accent itself. */
+  --accent-text: #ff4d2e;
+  --on-accent: #17191a;
   color-scheme: dark;
 }
 
@@ -38,6 +41,7 @@
   --panel-fg: #f3eee4;
   --chip: #17191a;
   --chip-fg: #f3eee4;
+  --accent-text: #b02e17;
   color-scheme: light;
 }
 

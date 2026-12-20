@@ -2,18 +2,23 @@
 /**
  * Marquee of organisations (docs/12-v2.md §E2): the names are passed in (unique organisations from
  * experience.yaml), separated by an accent star. The track is doubled and moves by half its width; the
- * second copy is hidden from screen readers. Still for prefers-reduced-motion.
+ * second copy is hidden from screen readers. WCAG 2.2.2: it pauses on hover and while focus is inside,
+ * and a button (JavaScript only) pauses it for good. Still for prefers-reduced-motion.
  */
+import { type Locale, UI } from '@/lib/i18n';
+
 interface Props {
+  locale: Locale;
   /** Visible label for the region, e.g. "Organizations". */
   label: string;
   items: string[];
 }
 
-const { label, items } = Astro.props;
+const { locale, label, items } = Astro.props;
+const t = UI[locale];
 ---
 
-<section aria-label={label} class="overflow-hidden border-y border-line py-5">
+<section aria-label={label} class="marquee relative overflow-hidden border-y border-line py-5">
   <div class="marquee-track flex w-max">
     <ul class="flex shrink-0 items-center">
       {items.map((item) => (
@@ -36,11 +41,39 @@ const { label, items } = Astro.props;
       ))}
     </ul>
   </div>
+  <button
+    type="button"
+    data-marquee-toggle
+    data-pause={t['home.marquee.pause']}
+    data-play={t['home.marquee.play']}
+    aria-pressed="false"
+    class="absolute top-1 right-2 hidden min-h-11 items-center bg-bg px-3 font-mono text-label text-fg uppercase [.js_&]:inline-flex"
+  >
+    {t['home.marquee.pause']}
+  </button>
 </section>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-marquee-toggle]');
+  const root = toggle?.closest<HTMLElement>('.marquee');
+  if (toggle && root) {
+    toggle.addEventListener('click', () => {
+      const paused = root.toggleAttribute('data-paused');
+      toggle.setAttribute('aria-pressed', String(paused));
+      toggle.textContent = paused ? (toggle.dataset['play'] ?? '') : (toggle.dataset['pause'] ?? '');
+    });
+  }
+</script>
 
 <style>
   .marquee-track {
     animation: marquee 40s linear infinite;
+  }
+
+  .marquee:hover .marquee-track,
+  .marquee:focus-within .marquee-track,
+  .marquee[data-paused] .marquee-track {
+    animation-play-state: paused;
   }
 
   @keyframes marquee {
@@ -55,6 +88,9 @@ const { label, items } = Astro.props;
   @media (prefers-reduced-motion: reduce) {
     .marquee-track {
       animation: none;
+    }
+    [data-marquee-toggle] {
+      display: none !important;
     }
   }
 </style>
