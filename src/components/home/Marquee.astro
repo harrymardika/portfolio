@@ -18,7 +18,7 @@ const { locale, label, items } = Astro.props;
 const t = UI[locale];
 ---
 
-<section aria-label={label} class="marquee relative overflow-hidden border-y border-line py-5">
+<section aria-label={label} class="marquee flex flex-col overflow-hidden border-y border-line pt-5 pb-2">
   <div class="marquee-track flex w-max">
     <ul class="flex shrink-0 items-center">
       {items.map((item) => (
@@ -47,7 +47,7 @@ const t = UI[locale];
     data-pause={t['home.marquee.pause']}
     data-play={t['home.marquee.play']}
     aria-pressed="false"
-    class="absolute top-1 right-2 hidden min-h-11 items-center bg-bg px-3 font-mono text-label text-fg uppercase [.js_&]:inline-flex"
+    class="mt-2 mr-2 hidden min-h-11 items-center self-end px-3 font-mono text-label text-muted uppercase hover:text-fg [.js_&]:inline-flex"
   >
     {t['home.marquee.pause']}
   </button>
