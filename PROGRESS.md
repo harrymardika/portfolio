@@ -57,6 +57,9 @@ Tiga gambar per studi kasus (sampul, diagram, hasil), jujur dan dibuat skrip; ti
 - [x] **T17.0e** Profil Google Scholar dan ResearchGate (#36, permintaan pemilik)
   - Kriteria: tautan di kontak, footer, dan `sameAs`; CV hanya menambah Google Scholar; klik keluar tercatat di statistik.
 
+- [x] **T17.0f** Pekerjaan saat ini: AI Product Intern di XLSMART (permintaan pemilik, *independen*)
+  - Kriteria: entri `experience.yaml` (2026-11 s.d. sekarang) tampil paling atas di About dan CV; poin ditulis umum karena perjanjian magang menjaga kerahasiaan produk; CV umum EN/ID tetap 2 halaman; tes urutan pengalaman membaca `content/`, bukan nama peran tetap.
+
 - [ ] **T17.1** Skema dan tampilan gambar proyek
   - Kriteria: field `images` di frontmatter studi kasus (`src`, `alt` EN/ID, `kind`: `cover`/`diagram`/`result`) di skema + Pages CMS; galeri di halaman studi kasus (EN/ID, `loading="lazy"` di luar layar pertama, ukuran tetap tanpa CLS); sampul di daftar Projects; tes: setiap gambar ada filenya dan punya `alt` EN; dua gambar lama (reclaimyt, dompet-juara) dipakai; tes tidak mengasumsikan jumlah proyek.
 - [ ] **T17.2** Skrip `scripts/generate-project-visuals.ts`
@@ -167,6 +170,12 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 ## Log sesi
 
 Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / belum / langkah berikutnya / catatan. Entri terbaru di atas. Simpan sekitar 5 entri terakhir di sini; entri yang lebih lama dipindah ke [`docs/progress-archive.md`](docs/progress-archive.md) agar file ini tetap ringkas.
+
+### 2026-12-20 · Claude Code (Opus) · T17.0f XLSMART + key chatbot di decklify-server
+- **Dikerjakan:** entri XLSMART AI Product Intern (MagangHub Kemnaker, 2026-11 s.d. sekarang) dengan dua poin umum: review produk AI generatif per persona dan benchmark pesaing; uji E2E dan UI/UX, mockup template, sistem rekomendasi fitur. Nama produk, angka internal, dan temuan sengaja tidak ditulis (kerahasiaan perjanjian magang). Tes e2e "experience is newest first" kini menurunkan peran terbaru dari `content/experience.yaml`.
+- **Agar CV umum ID tetap 2 halaman:** Green Leadership Indonesia disembunyikan dari CV (`show_on_cv: false`, keputusan pemilik; tetap di web). CV EN muat tanpa itu; CV ID meluap ±6 baris.
+- **Server:** `ASSISTANT_GEMINI_API_KEY` dan `ASSISTANT_GROQ_API_KEY` disalin langsung dari `mardika-server` ke `/opt/portfolio/.env` di `decklify-server` (nilai tidak pernah tampil), `ASSISTANT_ENABLED=true`, `docker compose up -d assistant`. Health publik `/api/ask/health` → `enabled: true`. Backup `.env` lama: `/opt/portfolio/.env.bak-2026-12-20` (mode 600; hapus bila tidak perlu).
+- **Masih menunggu pemilik (dari D37):** hapus `/opt/portfolio/.env.bak-2026-12-20` setelah chatbot terbukti normal (berisi key asli); `CF_API_TOKEN` + `CF_ZONE_ID`, `MESSAGES_ADMIN_TOKEN` (formulir kesan & pesan masih tertutup di server baru), cron backup statistik, segarkan token tunnel.
 
 ### 2026-12-14 · Claude Code (Sonnet) · T17.0e Google Scholar dan ResearchGate (#36)
 - **Dikerjakan:** dua platform sosial baru (`scholar`, `researchgate`) di `profile.yaml`, skema, ikon, footer, kontak, `sameAs`, statistik klik, Pages CMS; CV menambah hanya Scholar (persetujuan pemilik). Footer kini *wrap* (7 ikon membuat HP 320 px bisa digeser menyamping).

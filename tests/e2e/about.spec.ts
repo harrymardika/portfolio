@@ -1,5 +1,26 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+
+import { splitExperience } from '../../src/lib/content/experience';
+import { compareRangesDesc } from '../../src/lib/content/ordering';
+import type { Experience } from '../../src/lib/content/schemas';
+import { parseYamlList } from '../../src/lib/content/yaml';
+
+/** The newest professional role in content/, so adding a job does not break the test. */
+function newestProfessionalRole(): string {
+  const items = parseYamlList(
+    readFileSync(join(import.meta.dirname, '..', '..', 'content', 'experience.yaml'), 'utf8'),
+    'items',
+  ) as unknown as Experience[];
+  const [newest] = splitExperience(items.filter((item) => item.show_on_web !== false)).professional.sort(
+    compareRangesDesc,
+  );
+  if (!newest) throw new Error('content/experience.yaml has no professional role');
+  return newest.role.en;
+}
 
 test('the About page lists every section in order', async ({ page }) => {
   await page.goto('/about/');
@@ -20,7 +41,7 @@ test('the About page lists every section in order', async ({ page }) => {
 test('experience is newest first and ongoing roles say Present', async ({ page }) => {
   await page.goto('/about/');
   const first = page.locator('#experience li').first();
-  await expect(first.getByRole('heading', { level: 3 })).toHaveText('Founder & CEO');
+  await expect(first.getByRole('heading', { level: 3 })).toHaveText(newestProfessionalRole());
   await expect(first).toContainText('Present');
 });
 

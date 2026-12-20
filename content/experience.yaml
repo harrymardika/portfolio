@@ -3,6 +3,24 @@
 # Corrections approved by the owner on 2026-10-05: see docs/progress-archive.md (2026-10-05).
 
 items:
+  # Internship until 2027-05. Highlights stay general on purpose: the internship agreement keeps
+  # product details, internal numbers, and findings confidential.
+  - id: xlsmart-ai-product-intern
+    organization: XLSMART
+    role: { en: AI Product Intern, id: AI Product Intern }
+    category: work
+    location: Jakarta, Indonesia
+    start: 2026-11
+    end: present
+    tags: [AI Product Management, Product Review, E2E Testing, UI/UX, Competitor Benchmarking, Recommender Systems]
+    highlights:
+      - en: Reviewed a generative AI product feature by feature for several user personas and benchmarked it against competitors to propose improvements.
+        id: "Meninjau produk AI generatif per fitur untuk beberapa persona dan membandingkannya dengan pesaing untuk usulan perbaikan."
+        focus: [product, ai]
+      - en: Ran E2E and UI/UX tests, designed template mockups, and started designing a feature recommendation system.
+        id: "Menjalankan uji E2E dan UI/UX, membuat mockup template, dan mulai merancang sistem rekomendasi fitur."
+        focus: [product, project, ai]
+
   - id: decklify
     organization: Decklify
     role: { en: Founder & CEO, id: Pendiri & CEO }
@@ -224,7 +242,8 @@ items:
     start: 2024-06
     end: 2024-09
     tags: [Leadership, Sustainability]
-    show_on_cv: true
+    # Hidden from the CVs on 2026-12-20 (owner) so the general ID CV stays at 2 pages after XLSMART.
+    show_on_cv: false
     highlights:
       - en: Organized "Eco Warrior", an environmental education event with the Ministry of Environment and Forestry that engaged **40+ children** in sustainability practices.
         id: "Menyelenggarakan \"Eco Warrior\", acara edukasi lingkungan bersama Kementerian Lingkungan Hidup dan Kehutanan yang melibatkan **40+ anak** dalam praktik keberlanjutan."
