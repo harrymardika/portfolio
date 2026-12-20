@@ -11,7 +11,7 @@ test('the home page shows the messages in file order, with the writer and contex
   page,
 }) => {
   await page.goto('/');
-  const section = page.getByRole('region', { name: UI.en['messages.title'] });
+  const section = page.getByRole('region', { name: UI.en['nav.section.words'] });
   await expect(section.locator('blockquote')).toHaveCount(2);
   await expect(section.locator('blockquote').first()).toContainText('shipping a product in 3 months');
   // Role, then relationship, each on its own line (T13.2: no middle-dot joins).
@@ -34,10 +34,16 @@ test('the Indonesian home page translates messages and marks untranslated ones a
   page,
 }) => {
   await page.goto('/id/');
-  const section = page.getByRole('region', { name: UI.id['messages.title'] });
+  const section = page.getByRole('region', { name: UI.id['nav.section.words'] });
   await expect(section.locator('blockquote').first()).toContainText('peluncuran produk dalam 3 bulan');
   await expect(section.locator('blockquote').first()).not.toHaveAttribute('lang', 'en');
   await expect(section.locator('blockquote').nth(1)).toHaveAttribute('lang', 'en');
+});
+
+test('the leave-a-message button opens the form', async ({ page }) => {
+  await page.goto('/');
+  const button = page.locator('#messages').getByRole('link', { name: UI.en['messages.leave'] });
+  await expect(button).toHaveAttribute('href', '/messages/');
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {

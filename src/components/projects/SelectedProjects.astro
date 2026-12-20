@@ -1,211 +1,143 @@
 ---
 /**
- * Home page section with featured projects as index rows (D20) and a link to the full list. Above the
- * rows, the data of the room's sorting line (T13.6): its cards (featured first, then other case
- * studies that belong to a field) and bins (the fields) come from content/; the line itself stands on
- * the room's floor (ADR 0020), so the band takes no space.
+ * Selected work on the home page (docs/12-v2.md §E2, T18.3): the featured case studies as rows. Each row
+ * has the title (a link to the case study), a `( + )` panel with the summary, the first metric and the
+ * year (native <details>, works without JS), up to three tags, and a strip of up to three images on the
+ * right. A link under the list goes to all projects with the total count.
  */
-import ProjectIndex from './ProjectIndex.astro';
-import { itemYear, localize, sortingLine, type Profile, type ProjectItem } from '@/lib/content';
-import { localizePath, type Locale, UI } from '@/lib/i18n';
+import { Image } from 'astro:assets';
+
+import Chip from '@/components/ui/Chip.astro';
+import Label from '@/components/ui/Label.astro';
+import { itemTags, itemYear, localize, localizeNumber, orderedImages, type ProjectItem } from '@/lib/content';
+import { contentImage } from '@/lib/content/media';
+import { fill, localizePath, type Locale, UI } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
-  copy: Profile['projects'];
+  /** Featured items in page order (already limited by the caller). */
   items: ProjectItem[];
-  /** Every project item, for the sorting line. */
-  all?: ProjectItem[];
+  /** Every project, for the link's count. */
+  total: number;
 }
 
-/** Cards on the sorting line: enough to keep it busy, few enough to stay light. */
-const LINE_CARDS = 8;
+const MAX_IMAGES = 3;
+const MAX_TAGS = 3;
 
-const { locale, copy, items, all = [] } = Astro.props;
+const { locale, items, total } = Astro.props;
 const t = UI[locale];
-const caseStudies = all.filter((item) => item.kind === 'local');
-const ordered = [
-  ...caseStudies.filter((item) => item.project.featured),
-  ...caseStudies.filter((item) => !item.project.featured),
-];
-const line = sortingLine(
-  ordered.map((item) => ({ item, tags: item.project.tags })),
-  copy.categories,
-  LINE_CARDS,
-);
-const cards = line.cards.map(({ project: { item }, bin }) => ({
-  title: item.project.title,
-  href: localizePath(`/projects/${item.slug}/`, locale),
-  year: String(itemYear(item)),
-  bin,
-}));
-const bins = line.bins.map((bin) => ({ id: bin.id, label: localize(bin.label, locale) }));
+const rows = items.filter((item): item is Extract<ProjectItem, { kind: 'local' }> => item.kind === 'local');
 ---
 
-{items.length > 0 && (
-  <section
-    id="projects"
-    aria-labelledby="projects-title"
-    class="scroll-mt-20 border-t border-line"
-    data-room-section="projects"
+<section
+  id="work"
+  aria-labelledby="work-title"
+  data-nav-label={t['nav.section.work']}
+  class="mx-auto grid max-w-[1120px] scroll-mt-20 gap-10 px-5 py-20 md:px-10 md:py-28"
+>
+  <div class="grid gap-4">
+    <Label>{t['nav.section.work']}</Label>
+    <h2 id="work-title" class="text-section font-display font-extrabold uppercase after:content-['.']">
+      {t['home.work.title']}
+    </h2>
+  </div>
+
+  <ul class="border-t border-line">
+    {rows.map((item) => {
+      const { project } = item;
+      const title = project.title;
+      const href = localizePath(`/projects/${item.slug}/`, locale);
+      const summary = localize(project.summary, locale);
+      const metric = project.metrics[0];
+      const tags = itemTags(item).slice(0, MAX_TAGS);
+      const images = orderedImages(project).slice(0, MAX_IMAGES);
+      const year = String(itemYear(item));
+      return (
+        <li class="grid gap-6 border-b border-line py-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-12">
+          <div class="grid min-w-0 gap-4">
+            <h3 class="font-display text-[clamp(2rem,4.5vw,3.5rem)] leading-[0.9] font-extrabold break-words uppercase">
+              <a
+                href={href}
+                class="rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-fg"
+              >
+                {title}
+              </a>
+            </h3>
+            <details class="summary-panel">
+              <summary class="inline-flex min-h-11 cursor-pointer items-center font-mono text-label text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg">
+                <span class="sign-open">( + )</span>
+                <span class="sign-close">( − )</span>
+                <span class="sr-only">{fill(t['projects.summaryOf'], { title })}</span>
+              </summary>
+              <div class="grid max-w-[60ch] gap-3 pt-2 pb-2">
+                <p class="text-muted">{summary}</p>
+                {metric && (
+                  <p class="font-display text-[1.75rem] leading-none font-semibold tabular-nums">
+                    {localizeNumber(metric.value, locale)}{' '}
+                    <span class="font-mono text-label text-muted uppercase">
+                      {localize(metric.label, locale)}
+                    </span>
+                  </p>
+                )}
+                <p class="font-mono text-label text-muted">{year}</p>
+              </div>
+            </details>
+            {tags.length > 0 && (
+              <ul class="flex flex-wrap gap-1.5" aria-label={t['projects.tags']}>
+                {tags.map((tag) => (
+                  <li>
+                    <Chip>{tag}</Chip>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          {images.length > 0 && (
+            <ul class="flex min-w-0 gap-2 md:justify-end">
+              {images.map((image) => (
+                <li class="min-w-0">
+                  <Image
+                    src={contentImage(image.src)}
+                    alt={localize(image.alt, locale)}
+                    width={180}
+                    height={120}
+                    loading="lazy"
+                    decoding="async"
+                    class="aspect-[3/2] h-auto w-[30vw] max-w-[180px] border border-line object-cover"
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      );
+    })}
+  </ul>
+
+  <a
+    href={localizePath('/projects/', locale)}
+    class="inline-flex min-h-11 w-max items-center font-mono text-label uppercase underline underline-offset-4 hover:decoration-current"
   >
-    <div class="projects-room mx-auto grid max-w-[1120px] gap-8 px-[clamp(16px,4vw,40px)] py-16 lg:py-24">
-      <div class="flex flex-wrap items-end justify-between gap-4" data-room-copy>
-        <div class="grid max-w-[60ch] gap-3">
-          <h2 id="projects-title" class="text-h2">
-            {t['projects.selected']}
-          </h2>
-          <p class="text-ink-muted">{localize(copy.intro, locale)}</p>
-          <!-- The sorting line's detection log (T14.3), "Title → Field"; visual only, the rows say the same. -->
-          <p class="detection-log font-mono text-sm text-ink-muted" data-detection-log aria-hidden="true"></p>
-        </div>
-        <a
-          href={localizePath('/projects/', locale)}
-          class="font-semibold text-forest-ink underline decoration-line underline-offset-4 hover:decoration-current"
-        >
-          {t['projects.viewAll']}
-        </a>
-      </div>
-      {cards.length > 0 && (
-        <div
-          class="sorting-band"
-          data-room-band
-          data-room-slot="sorting"
-          data-cards={JSON.stringify(cards)}
-          data-bins={JSON.stringify(bins)}
-          aria-hidden="true"
-        ></div>
-      )}
-      <ProjectIndex locale={locale} items={items} />
-    </div>
-  </section>
-)}
+    {fill(t['home.allProjects'], { count: total })}
+  </a>
+</section>
 
 <style>
-  /*
-   * The sorting line stands on the room's floor (ADR 0020), drawn by the camera, not in the page flow:
-   * the band only carries its data (cards, bins, and what is detected).
-   */
-  .sorting-band {
-    height: 0;
+  /* Native disclosure: the summary's own marker is hidden; the sign swaps with the open state. */
+  .summary-panel > summary {
+    list-style: none;
   }
 
-  /*
-   * The projects room (ADR 0020, after the approved preview): the heading and the selected projects
-   * sit on one panel, so the journey thread and the line behind them never cut through the text. On
-   * wide screens the panel stays at the top, three projects to a row, while the camera shows the
-   * sorting line on the floor below it (the rows never cover the line or catch a click meant for its
-   * cards); on phones the line fills the top of the screen and the panel comes below.
-   */
-  :root[data-room-3d] .projects-room {
-    border-radius: 0.875rem;
-    background-color: color-mix(in srgb, var(--surface) 92%, transparent);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-  }
-
-  /*
-   * The detection log only exists with the room. Its line is kept from the first paint and never
-   * wraps, so nothing moves when detections come in.
-   */
-  .detection-log {
+  .summary-panel > summary::-webkit-details-marker {
     display: none;
   }
 
-  :root[data-room-3d] .detection-log {
-    display: block;
-    min-block-size: 1lh;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .sign-close,
+  .summary-panel[open] .sign-open {
+    display: none;
   }
 
-  /* Room for the mark below, on every row so nothing moves when it appears. */
-  :root[data-room-3d] .projects-room :global([data-project]) {
-    padding-inline: 0.625rem;
-    border-radius: 0.5rem;
-    transition: background-color 0.3s ease;
-  }
-
-  /* The project the line's camera is looking at, as in the log. */
-  :root[data-room-3d] .projects-room :global([data-project][data-detected]) {
-    background-color: color-mix(in srgb, var(--amber) 12%, transparent);
-    box-shadow: inset 3px 0 0 var(--amber-deep);
-  }
-
-  /* One panel is enough: the heading's own phone panel steps aside. */
-  :root[data-room-3d] .projects-room [data-room-copy] {
-    padding: 0;
-    background: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-
-  @media (width < 64rem) {
-    :root[data-room-3d] .projects-room {
-      width: auto;
-      margin-inline: clamp(16px, 4vw, 40px);
-      gap: 1.25rem;
-      padding: 1.25rem;
-    }
-  }
-
-  @media (width >= 64rem) {
-    :root[data-room-3d] [data-room-section='projects'] {
-      min-height: 150svh;
-      justify-content: flex-start;
-    }
-
-    :root[data-room-3d] .projects-room {
-      position: sticky;
-      top: 9svh;
-      gap: 1.25rem;
-      padding-block: 1.5rem;
-    }
-
-    :root[data-room-3d] .projects-room :global([data-project-grid]) {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      column-gap: 1.75rem;
-      border-bottom: 0;
-    }
-
-    :root[data-room-3d] .projects-room :global([data-project-grid] > li) {
-      border-bottom: 1px solid var(--line);
-    }
-
-    :root[data-room-3d] .projects-room :global(.project-row) {
-      grid-template-columns: minmax(0, 1fr);
-      padding-block: 0.75rem;
-    }
-
-    :root[data-room-3d] .projects-room :global(.project-row .role) {
-      display: none;
-    }
-
-    :root[data-room-3d] .projects-room :global(.project-row .main > p) {
-      display: -webkit-box;
-      overflow: hidden;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-    }
-
-    :root[data-room-3d] .projects-room :global(.project-row .metric) {
-      text-align: left;
-    }
-  }
-
-  /*
-   * On laptop heights the summaries step aside visually, so the line and its bins stay in view;
-   * screen readers still read them.
-   */
-  @media (width >= 64rem) and (height < 52rem) {
-    :root[data-room-3d] .projects-room :global(.project-row .main > p) {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
+  .summary-panel[open] .sign-close {
+    display: inline;
   }
 </style>
