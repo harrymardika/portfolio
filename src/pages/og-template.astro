@@ -3,14 +3,13 @@
  * Template for the social preview images (1200×630), never shown to visitors.
  * scripts/generate-og.ts opens it in Chromium, fills in each page's title, description, and
  * language through the data-og-* elements, and saves a screenshot to /og/*.jpg.
+ * v2 look (docs/12-v2.md §E2): dark, dot pattern, mono label, display title. Always dark (forceTheme).
  */
-import { Image } from 'astro:assets';
-
+import Label from '@/components/ui/Label.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { localize } from '@/lib/content';
-import { contentImage } from '@/lib/content/media';
 import { getProfile } from '@/lib/content/queries';
-import { LOCALE_TAGS, LOCALES, UI } from '@/lib/i18n';
+import { LOCALE_TAGS, LOCALES } from '@/lib/i18n';
 import { OG_HEIGHT, OG_WIDTH } from '@/lib/seo';
 
 const profile = await getProfile();
@@ -23,37 +22,42 @@ const host = Astro.site.host;
   title="Social preview template"
   noindex
   linkAlternates={false}
-  forceTheme="light"
+  forceTheme="dark"
   track={false}
 >
   <div
-    class="og grid grid-cols-[1fr_auto] items-center gap-16 bg-forest px-[72px] py-[64px] text-on-forest"
+    class="og relative grid grid-rows-[auto_1fr_auto] overflow-hidden bg-bg px-[72px] py-[64px] text-fg"
     style={`width:${OG_WIDTH}px;height:${OG_HEIGHT}px`}
   >
-    <div class="grid h-full grid-rows-[auto_1fr_auto] gap-8">
-      <p class="font-mono text-[22px] tracking-wide text-amber">{host}</p>
-      <div class="grid content-center gap-6">
-        <h1 class="line-clamp-3 text-[64px] leading-[1.05] font-bold text-on-forest" data-og-title>
-          {profile.name}
-        </h1>
-        <p class="line-clamp-3 text-[28px] leading-snug text-on-forest-muted" data-og-description>
-          {localize(profile.tagline, 'en')}
-        </p>
-      </div>
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 bg-[radial-gradient(var(--dot)_1px,transparent_1px)] bg-[length:22px_22px]"
+    ></div>
+    <div class="relative flex items-center gap-4">
+      <Label class="text-[22px] tracking-wide text-fg">{host}</Label>
+      <span aria-hidden="true" class="size-3 rounded-full bg-accent"></span>
+    </div>
+    <div class="relative grid content-center">
+      <h1
+        class="line-clamp-3 font-display text-[92px] leading-[0.9] font-extrabold tracking-[-0.035em] text-fg uppercase"
+        data-og-title
+      >
+        {profile.name}
+      </h1>
+      <p class="mt-7 line-clamp-3 text-[28px] leading-snug text-muted" data-og-description>
+        {localize(profile.tagline, 'en')}
+      </p>
+    </div>
+    <div class="relative">
       {LOCALES.map((locale) => (
-        <p class="text-[24px] font-semibold" data-og-lang={LOCALE_TAGS[locale]} hidden={locale !== 'en'}>
-          {profile.name} <span class="text-amber">·</span> {localize(profile.role, locale)}
+        <p
+          class="font-mono text-[22px] text-muted"
+          data-og-lang={LOCALE_TAGS[locale]}
+          hidden={locale !== 'en'}
+        >
+          {profile.name} <span class="text-accent">·</span> {localize(profile.role, locale)}
         </p>
       ))}
-    </div>
-    <div class="w-[300px] -rotate-3 rounded-[24px] bg-on-forest p-[14px] shadow-2xl">
-      <Image
-        src={contentImage(profile.photo)}
-        alt={`${UI.en['hero.photoAlt']} ${profile.name}`}
-        width={544}
-        class="aspect-[4/5] w-full rounded-[14px] object-cover"
-        loading="eager"
-      />
     </div>
   </div>
 </BaseLayout>
