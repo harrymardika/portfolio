@@ -18,6 +18,8 @@ interface Props {
 
 const { locale, name, photo } = Astro.props;
 const t = UI[locale];
+// The downloads list starts open on the home page only; elsewhere it would sit over the page's own heading.
+const isHome = Astro.url.pathname === localizePath('/', locale);
 const avatar = await getImage({
   src: contentImage(photo),
   width: 72,
@@ -35,7 +37,7 @@ const avatar = await getImage({
     <span>{t['panel.getInTouch']}</span>
     <img src={avatar.src} width="36" height="36" alt="" class="size-9 rounded-full object-cover" />
   </a>
-  <details open class="mt-2 bg-pill text-fg">
+  <details open={isHome} class="mt-2 bg-pill text-fg">
     <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 font-mono text-label uppercase">
       <span>{t['panel.downloads']}</span>
       <span aria-hidden="true" class="marker"></span>

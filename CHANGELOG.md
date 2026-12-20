@@ -6,6 +6,9 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 ## [Unreleased]
 
 ### Added
+- v2 frame: a fixed navigation pill with section labels and a menu, a top-right panel (Get in touch, downloads, Ask Harry, Leave a message), and an info-bar footer with a live Jakarta clock (T18.2).
+- v2 Projects: rows with filter chips and an underline search, and a new case study layout with a facts list, a captioned gallery, and a link to the next project (T18.4).
+- v2 look for About, Statistics, CV, the message pages, and 404 (T18.5).
 - v2 foundation: charcoal/cream tokens with a signal-red accent, Host Grotesk display face (self-hosted), type scale, `Label` and `Chip` components; the site is dark by default for everyone and no longer follows the OS theme (T18.1).
 - Case study images: up to three per project (cover, diagram, result) in the frontmatter and the browser editor; the cover opens the case study page, the other two follow the text, and the Projects cards show a thumbnail. The Reclaimyt and Dompet Juara pictures moved from the text into this field, so the Portfolio PDF shows no Reclaimyt pictures until T17.4 adds images to it (T17.1).
 - Google Scholar and ResearchGate profiles in the contact section, footer, and structured data; the CVs link Google Scholar (T17.0e, #36).

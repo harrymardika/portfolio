@@ -12,7 +12,7 @@ import SkipLink from '@/components/layout/SkipLink.astro';
 import TopPanel from '@/components/layout/TopPanel.astro';
 
 import type { Profile } from '@/lib/content';
-import type { Locale } from '@/lib/i18n';
+import { type Locale, type UiKey, UI } from '@/lib/i18n';
 import type { JsonLd } from '@/lib/seo';
 import type { RoomPoint } from '@/lib/theme';
 
@@ -33,7 +33,19 @@ interface Props {
   profile: Pick<Profile, 'name' | 'socials' | 'location' | 'photo'>;
 }
 
-const { profile, navLabel = profile.name, ...base } = Astro.props;
+const { profile, navLabel: givenLabel, ...base } = Astro.props;
+// Pages other than the home page name themselves in the pill (docs/12-v2.md §E2); the home page's sections
+// set their own labels with data-nav-label.
+const PAGE_LABELS: Record<string, UiKey> = {
+  projects: 'nav.projects',
+  about: 'nav.about',
+  stats: 'stats.title',
+  cv: 'footer.cvVariants',
+  messages: 'messages.title',
+};
+const segment = Astro.url.pathname.replace(/^\/id(?=\/|$)/, '').split('/')[1] ?? '';
+const pageLabel = PAGE_LABELS[segment];
+const navLabel = givenLabel ?? (pageLabel ? UI[base.locale][pageLabel] : profile.name);
 // Built in only once the assistant service runs on the server (T11.6); before that its health check would 404.
 const assistant = import.meta.env.PUBLIC_ASSISTANT_ENABLED === 'true';
 ---

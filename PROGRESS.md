@@ -89,13 +89,13 @@ Aturan untuk semua tugas Fase 18:
   - Kriteria: pratinjau beranda, Projects, dan studi kasus (desktop 1440 dan HP 412, gelap dan terang) berdampingan dengan screenshot lamalama.com; keputusan yang tersisa di `docs/12-v2.md` §E dijawab pemilik (font grotesk berlisensi terbuka, warna aksen, teks navigasi pil, isi marquee, foto di hero, bentuk journey, sisa 3D); hasilnya dicatat sebagai keputusan baru di PROGRESS.
 - [x] **T18.1** Fondasi: token, tipografi, tema
   - Kriteria: token baru (arang, krem, aksen) di `src/styles/tokens.css`, tema gelap bawaan dan terang lewat tombol yang ada tanpa kedip (D28); font di-self-host (Fontsource, alasan di commit); skala tipografi judul raksasa; komponen label `[ ... ]` dan chip tag; `tokens-contrast.test.ts` dan `lint:tokens` diperbarui; `docs/03-design-system.md` ditulis ulang.
-- [ ] **T18.2** Kerangka global: navigasi pil, panel kanan, footer
+- [x] **T18.2** Kerangka global: navigasi pil, panel kanan, footer
   - Kriteria: navigasi pil di tengah dengan teks per bagian (tanpa JS: teks tetap); panel kecil yang bisa dibuka-tutup (Download CV, Portfolio PDF, Tanya Harry, Leave a message) ramah keyboard dan pembaca layar; footer dengan jam live WIB (tanpa JS: tanpa jam), tautan sosial, saklar EN/ID; menu HP; chatbot dan semua tautan footer lama tetap.
 - [ ] **T18.3** Beranda v2 dan pelepasan ruangan 3D
   - Kriteria: hero (H1 nama + pernyataan besar), journey, deretan proyek pilihan dengan chip dan strip gambar Fase 17, marquee, Kind words, kontak; animasi titik canvas 2D setelah LCP (diam untuk reduced motion); ruangan 3D tidak dipasang lagi di beranda; tombol Download CV/Portfolio PDF dan statistik unduhan tetap; LCP < 2,5 s di HP.
-- [ ] **T18.4** Projects dan studi kasus
+- [x] **T18.4** Projects dan studi kasus
   - Kriteria: indeks Projects sebagai deretan baris (judul, chip tag/bidang, `( + )` ringkasan, strip gambar; catatan T15.1: bintang GitHub dan bidang); pencarian, filter, dan `?filter=` tetap; halaman studi kasus dengan galeri gambar besar; e2e memakai `publishedCaseStudies`.
-- [ ] **T18.5** Halaman lain: About, Statistik, `/cv/`, `/messages/*`, 404, OG
+- [~] **T18.5** Halaman lain: About, Statistik, `/cv/`, `/messages/*`, 404, OG (halaman selesai; **gambar OG (`og-template.astro`) belum**, ikut T18.3/T18.7)
   - Kriteria: semua halaman memakai tampilan v2; isi About, Statistik, formulir, dan halaman tinjau tetap; gambar OG dibuat ulang; axe tanpa pelanggaran di kedua tema.
 - [ ] **T18.6** Gerak, aksesibilitas, performa
   - Kriteria: transisi dan hover halus dengan CSS; reduced motion; fokus keyboard terlihat; Lighthouse ≥ 90/95 di semua halaman; JS per halaman dicatat dan dibandingkan dengan 1.6.0.
@@ -181,6 +181,12 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 ## Log sesi
 
 Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / belum / langkah berikutnya / catatan. Entri terbaru di atas. Simpan sekitar 5 entri terakhir di sini; entri yang lebih lama dipindah ke [`docs/progress-archive.md`](docs/progress-archive.md) agar file ini tetap ringkas.
+
+### 2026-12-20 · Claude Code (Sonnet, manajer; 3 pekerja Haiku) · T18.2, T18.4, T18.5 (gelombang 3)
+- **Dikerjakan:** T18.2 navigasi pil tetap (monogram `HM`, label bagian, tombol menu) dengan menu popover di semua lebar, panel kanan atas (Get in touch + Downloads, daftar terbuka hanya di beranda), bilah info sebagai footer (lokasi, jam WIB, sosial, EN/ID); label pil mengikuti `data-nav-label` bagian, halaman lain memakai namanya sendiri. T18.4 daftar Projects berbaris (chip filter, cari bergaris bawah, `( + )` lewat `<details>`) dan studi kasus v2 (`<dl>`, galeri, proyek berikutnya). T18.5 About, Statistik, CV, pesan, 404 bergaya label + judul display. Tiga cabang `wt/*` digabung ke `phase/18`.
+- **Perbaikan setelah gabung:** pengamat `MutationObserver` tombol Ask Harry memantau seluruh pohon `[hidden]` dan menulis `hidden` lagi, sehingga membeku di `/projects/` (filter ikut mengubah `hidden`); kini hanya memantau akar chat dan menulis bila berubah. `Messages.astro` (beranda, milik T18.3) dikembalikan ke markup lama karena ruang 3D masih memakainya. Label jumlah proyek kehilangan spasi.
+- **Tes diubah:** `about`, `projects` (tautan header kini di menu), `i18n` (saklar bahasa terlihat ada di bilah info), `keyboard` (Shift+Tab ke tautan bahasa), `feature-inventory` (tema di menu; judul bagian berbentuk `[ ... ]`), `hero` (tombol unduh dibatasi ke `main`, karena panel punya salinan), ditambah tes tata letak baru dari pekerja.
+- **Catatan:** judul h1–h3 masih `text-forest-ink` (kebiruan di tema terang) sampai T18.6; OG belum dibuat ulang.
 
 ### 2026-12-20 · Claude Code (Sonnet, manajer; Haiku untuk dokumen) · T18.1 fondasi v2
 - **Dikerjakan:** token v2 (`--bg --fg --muted --line --dot --pill --panel --chip --accent`) gelap bawaan + terang di `tokens.css`, token lama ikut gelap bawaan; tema gelap bawaan tanpa mengikuti OS (`effectiveTheme(stored)`, varian `dark:`, `ThemeToggle`, `MobileMenu`); Host Grotesk 5.3.1 (impor + preload, menggantikan preload Young Serif); skala `text-display/section/statement/label`; `Label` dan `Chip` di `src/components/ui/`; `docs/03-design-system.md` ditulis ulang. Halaman cetak tetap Young Serif lewat `--font-print-display`, warna cetak tidak berubah. Latar `body` kini datar `--bg` (gradasi ruangan dihapus).
