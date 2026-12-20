@@ -259,7 +259,7 @@ Semua: tidak berjalan tanpa JS; `prefers-reduced-motion: reduce` → hanya pudar
 
 ## 6. Tugas Fase 19 (rilis 2.1.0)
 
-Cara kerja sama dengan Fase 18 (permintaan pemilik): rencana dan review oleh Opus; satu manajer Sonnet; pekerja Haiku paralel di worktree sendiri dengan **file yang tidak tumpang tindih**; kunci i18n hanya diubah manajer. Semua di branch `phase/19`, merge ke `main` sekali di T19.Z. Setiap gelombang: `bun run verify`, screenshot desktop/HP × gelap/terang dibuka dan dibandingkan dengan screenshot pengamatan lamalama (lokal), review subagent; `/security-review` untuk perubahan CSP/script awal.
+Cara kerja mengikuti `AGENTS.md` §2c (D58): rencana dan review oleh Opus; satu manajer Sonnet; pekerja Haiku paralel di worktree sendiri dengan **file yang tidak tumpang tindih**; kunci i18n hanya diubah manajer. Semua di branch `phase/19`, merge ke `main` sekali di T19.Z. Setiap gelombang: `bun run verify`, screenshot desktop/HP × gelap/terang dibuka dan dibandingkan dengan screenshot pengamatan lamalama (lokal), review subagent; `/security-review` untuk perubahan CSP/script awal.
 
 ### Gelombang 0
 - **T19.0** Tinjauan pemilik atas dokumen ini; jawaban D45–D56 dicatat di PROGRESS; ADR 0025 diubah menjadi *Accepted* (atau disesuaikan). Opsional: pratinjau gerak interaktif (artifact) untuk loader, reveal, acak teks, dan hover sebelum kode ditulis.

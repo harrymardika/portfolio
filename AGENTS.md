@@ -65,6 +65,26 @@ Pemilik menitip update, bug, atau ide lewat formulir **Permintaan / update** (`.
 
 Repo ini **publik**: jangan menyalin data pribadi, nomor HP, dokumen, token, atau hal rahasia ke issue atau komentar. Bila pemilik tidak sengaja menulisnya, minta pemilik menyunting issue itu dan jangan mengutipnya.
 
+## 2c. Pembagian kerja AI: rencana, manajer, pekerja paralel (permintaan pemilik 2026-12-20, D58)
+
+Agar cepat, tugas dikerjakan **paralel oleh subagent**. Model per peran:
+
+| Peran | Model (Claude Code) | Tugasnya |
+|---|---|---|
+| **Perencana** | **Opus** | Rencana dan spesifikasi, pembagian tugas dan file per pekerja, keputusan desain, review akhir sebelum merge ke `main` |
+| **Manajer** | **Sonnet** (satu per fase/gelombang) | Membuat worktree, menulis brief pekerja, menggabungkan hasil, menjalankan `bun run verify`, memperbaiki konflik, memperbarui file bersama |
+| **Pekerja** | **Haiku** (paralel, maks. ±5 sekaligus) | Mengerjakan satu tugas kecil sesuai brief, hanya di file yang ditugaskan |
+
+Aturan:
+1. **Satu pekerja = satu git worktree** dari branch fase: `git worktree add ../portfolio-wt-<id> -b wt/<id> phase/<n>`. Jangan memakai `isolation: "worktree"` bawaan Agent tool, karena worktree itu dibuat dari `origin/main`, bukan dari branch fase.
+2. **File tidak boleh tumpang tindih** antarpekerja. Brief pekerja memuat: ID tugas, kriteria penerimaan, daftar file yang boleh diubah, hal yang dilarang, dan perintah verifikasi.
+3. **File bersama hanya diubah manajer:** `src/lib/i18n/`, `PROGRESS.md`, `CHANGELOG.md`, `docs/`, `package.json`/`bun.lock`, dan tes e2e bersama.
+4. **Pekerja menjalankan `bun run check` dan `bun test`** (tanpa e2e, karena port server pratinjau bentrok); pekerja tidak push dan tidak merge.
+5. **Manajer membaca diff setiap pekerja** (pekerja Haiku sering tidak mengirim laporan akhir), menggabungkan ke branch fase, lalu menjalankan `bun run verify`. Setelah merge, worktree dan branch `wt/*` dihapus.
+6. **Sebelum merge ke `main`:** review oleh Opus (subagent `reviewer` atau `/code-review`), dan `/security-review` bila menyentuh Docker, CI, CSP, atau header keamanan.
+7. **Tugas kecil** (satu perbaikan, ≤ 3 file) boleh langsung dikerjakan sesi utama tanpa manajer dan pekerja.
+8. Agent selain Claude Code memakai pembagian yang sama dengan tingkatan model setara (model terkuat untuk rencana, menengah untuk manajer, ringan untuk pekerja).
+
 ## 3. Aturan keras (jangan dilanggar)
 
 - **Isi website tidak boleh di-hardcode di komponen.** Semua teks profil, pengalaman, proyek, dll. berasal dari `content/`. Teks UI (label tombol, judul bagian) berasal dari `src/lib/i18n/`.

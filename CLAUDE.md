@@ -7,4 +7,4 @@
 - Sebelum menyatakan tugas selesai, jalankan verifikasi dari Definition of Done dan laporkan hasilnya apa adanya.
 - Setelah perubahan UI, jalankan aplikasi dan lihat hasilnya (skill `run`, atau screenshot dengan Playwright), ukuran desktop dan HP.
 - Reviewer: sebelum merge, jalankan subagent `reviewer` (`.claude/agents/reviewer.md`) atau `/code-review`. Untuk perubahan yang menyentuh Docker, CI, atau header keamanan, jalankan juga `/security-review`.
-- Jangan membuat banyak subagent untuk menulis kode secara paralel di file yang sama. Satu sesi utama yang menulis kode; subagent hanya untuk riset atau review.
+- Kerja paralel dengan subagent mengikuti `AGENTS.md` §2c: rencana Opus, manajer Sonnet, pekerja Haiku paralel. Setiap pekerja di git worktree sendiri dan **tidak pernah mengubah file yang sama** dengan pekerja lain.

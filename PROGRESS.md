@@ -180,6 +180,7 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 | D42 | Foto | Hanya avatar kecil di panel kanan atas, bukan foto besar di hero |
 | D43 | Journey v2 | Daftar baris tahun · judul · keterangan |
 | D44 | Sisa 3D | **Tidak ada**; hero = pola titik + kanvas 2D + kotak deteksi aksara ꦲ |
+| D58 | Aturan penggunaan AI (2026-12-20) | Kerja paralel dengan subagent: **rencana Opus, manajer Sonnet, pekerja Haiku**; satu worktree per pekerja, file tidak tumpang tindih, file bersama hanya manajer (`AGENTS.md` §2c) |
 | D57 | Fase 17 dan Fase 19 (2026-12-20) | **Bersamaan**: T17.2 setelah T19.1, T17.3 per batch di gelombang B–C, T17.4 di gelombang C, T17.5 digabung ke T19.Z; rilis gabungan 2.1.0 (tanpa 1.8.0) |
 | D45–D56 | v2.1 (Fase 19) | **Menunggu pemilik**: loader, smooth scroll, transisi halaman, media hero, aksen, font, seksi WHAT I DO, teks pil, Journey, aksara, panel kanan, logo (`docs/13-v2-fidelity.md` §4) |
 | D37 | Pindah server | **`decklify-server`** (berbagi host dengan Decklify), laptop rumah dimatikan; project compose `harry-portfolio` terpisah, port 8082, tunnel Cloudflare sendiri; baris `image prune` di `update.sh` dibiarkan (2026-12-14) |
@@ -214,7 +215,7 @@ Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / be
 - **Dikerjakan:** pengamatan langsung lamalama.com dengan Playwright (beranda, Work, studi kasus, About, menu, hover, scroll, transisi; 1440 dan 412) dan pengukuran situs kita dengan cara yang sama. Rencana di `docs/13-v2-fidelity.md` (pengamatan §1, selisih §2, keputusan D45–D56 §4, spesifikasi §5, 15 tugas dalam 4 gelombang §6), ADR 0025 (usulan). Screenshot pengamatan hanya lokal (`.playwright-mcp/lama/`, di-gitignore).
 - **Temuan utama:** H1 kita 176 px vs 72 px; judul baris proyek 56 px kapital vs 20 px huruf biasa; tidak ada loader, smooth scroll, reveal, acak teks, label kursor, transisi halaman, atau media halftone.
 - **Tambahan pemilik (hari yang sama):** buat logo sederhana seperti lamalama → T19.0b (desain, pratinjau varian) dan T19.1b (logo, favicon, OG), D56, §1.16 dan §5.6. Favicon sekarang ternyata masih hijau-emas sisa v1.
-- **Dijawab pemilik:** Fase 17 dikerjakan bersamaan dengan Fase 19 (D57); penutupannya digabung, rilis 2.1.0.
+- **Dijawab pemilik:** Fase 17 dikerjakan bersamaan dengan Fase 19 (D57); penutupannya digabung, rilis 2.1.0. Aturan penggunaan AI (rencana Opus, manajer Sonnet, pekerja Haiku paralel) dijadikan aturan tetap di `AGENTS.md` §2c (D58).
 - **Berikutnya:** pemilik menjawab D45–D56 dan memilih logo; lalu T19.1.
 
 ### 2026-12-20 · Claude Code (Opus) · T18.8 rilis 2.0.0 tayang
