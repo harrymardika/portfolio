@@ -91,15 +91,15 @@ Aturan untuk semua tugas Fase 18:
   - Kriteria: token baru (arang, krem, aksen) di `src/styles/tokens.css`, tema gelap bawaan dan terang lewat tombol yang ada tanpa kedip (D28); font di-self-host (Fontsource, alasan di commit); skala tipografi judul raksasa; komponen label `[ ... ]` dan chip tag; `tokens-contrast.test.ts` dan `lint:tokens` diperbarui; `docs/03-design-system.md` ditulis ulang.
 - [x] **T18.2** Kerangka global: navigasi pil, panel kanan, footer
   - Kriteria: navigasi pil di tengah dengan teks per bagian (tanpa JS: teks tetap); panel kecil yang bisa dibuka-tutup (Download CV, Portfolio PDF, Tanya Harry, Leave a message) ramah keyboard dan pembaca layar; footer dengan jam live WIB (tanpa JS: tanpa jam), tautan sosial, saklar EN/ID; menu HP; chatbot dan semua tautan footer lama tetap.
-- [ ] **T18.3** Beranda v2 dan pelepasan ruangan 3D
+- [x] **T18.3** Beranda v2 dan pelepasan ruangan 3D
   - Kriteria: hero (H1 nama + pernyataan besar), journey, deretan proyek pilihan dengan chip dan strip gambar Fase 17, marquee, Kind words, kontak; animasi titik canvas 2D setelah LCP (diam untuk reduced motion); ruangan 3D tidak dipasang lagi di beranda; tombol Download CV/Portfolio PDF dan statistik unduhan tetap; LCP < 2,5 s di HP.
 - [x] **T18.4** Projects dan studi kasus
   - Kriteria: indeks Projects sebagai deretan baris (judul, chip tag/bidang, `( + )` ringkasan, strip gambar; catatan T15.1: bintang GitHub dan bidang); pencarian, filter, dan `?filter=` tetap; halaman studi kasus dengan galeri gambar besar; e2e memakai `publishedCaseStudies`.
-- [~] **T18.5** Halaman lain: About, Statistik, `/cv/`, `/messages/*`, 404, OG (halaman selesai; **gambar OG (`og-template.astro`) belum**, ikut T18.3/T18.7)
+- [x] **T18.5** Halaman lain: About, Statistik, `/cv/`, `/messages/*`, 404, OG
   - Kriteria: semua halaman memakai tampilan v2; isi About, Statistik, formulir, dan halaman tinjau tetap; gambar OG dibuat ulang; axe tanpa pelanggaran di kedua tema.
-- [ ] **T18.6** Gerak, aksesibilitas, performa
+- [x] **T18.6** Gerak, aksesibilitas, performa
   - Kriteria: transisi dan hover halus dengan CSS; reduced motion; fokus keyboard terlihat; Lighthouse ≥ 90/95 di semua halaman; JS per halaman dicatat dan dibandingkan dengan 1.6.0.
-- [ ] **T18.7** Hapus kode lama
+- [x] **T18.7** Hapus kode lama
   - Kriteria: `src/scenes/room/`, `earlyMode` dan `html[data-room-3d]` (beserta hash CSP-nya), token `--room-*`/Giok → Nila, dependency `three` dan `@types/three`, tes yang hanya menguji 3D (diganti tes setara bila fiturnya tetap) dihapus; `docs/02-architecture.md` §6 diselaraskan; gambar proyek dibuat ulang dengan token v2 (`generate-project-visuals`).
 
 ---
@@ -181,6 +181,12 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 ## Log sesi
 
 Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / belum / langkah berikutnya / catatan. Entri terbaru di atas. Simpan sekitar 5 entri terakhir di sini; entri yang lebih lama dipindah ke [`docs/progress-archive.md`](docs/progress-archive.md) agar file ini tetap ringkas.
+
+### 2026-12-20 · Claude Code (Sonnet, manajer; 3 pekerja Haiku) · T18.3, T18.5 (OG), T18.6, T18.7 (gelombang 4)
+- **Dikerjakan:** T18.3 beranda v2 (hero titik + kanvas 2D + kotak deteksi `HA · AKSARA`, About dari `profile.summary` dan `stats`, Selected work maks. 4 baris dengan strip gambar, marquee organisasi, Journey berbaris, Kind words, Contact), tanpa field `content/` baru. T18.7 menghapus `src/scenes/`, `src/components/room/`, `three`, hash CSP skrip ruangan awal, dan tes khusus 3D. Kartu OG bergaya v2. T18.6: cincin fokus `--fg`, hover/transisi CSS (mati untuk reduced motion), token lama dihapus kecuali palet cetak, widget Ask Harry dipindah ke token v2, judul `text-fg`, ringkasan About di HP 22 px.
+- **Angka:** Lighthouse HP (median 3 run, tanpa GPU) 100/100/100/100 di semua halaman kecuali `/stats/` best practices 96. JS inline gzip per halaman: beranda ≈ 2,0 KB, `/projects/` ≈ 1,5 KB, `/about/` ≈ 1,3 KB, studi kasus ≈ 1,1 KB; sebelumnya ±158 KB gzip JS 3D di beranda (v1.6.0).
+- **Tes:** `home-room.spec.ts` dan tes 3D dihapus; `feature-inventory`, `deployment`, `hero`, `projects` mengikuti beranda baru; `tokens-contrast.test.ts` ditulis ulang (pasangan v2 + palet cetak).
+- **Catatan:** `generate-project-visuals` tidak ada. Token lama hanya tersisa di `:root[data-print]` untuk PDF.
 
 ### 2026-12-20 · Claude Code (Sonnet, manajer; 3 pekerja Haiku) · T18.2, T18.4, T18.5 (gelombang 3)
 - **Dikerjakan:** T18.2 navigasi pil tetap (monogram `HM`, label bagian, tombol menu) dengan menu popover di semua lebar, panel kanan atas (Get in touch + Downloads, daftar terbuka hanya di beranda), bilah info sebagai footer (lokasi, jam WIB, sosial, EN/ID); label pil mengikuti `data-nav-label` bagian, halaman lain memakai namanya sendiri. T18.4 daftar Projects berbaris (chip filter, cari bergaris bawah, `( + )` lewat `<details>`) dan studi kasus v2 (`<dl>`, galeri, proyek berikutnya). T18.5 About, Statistik, CV, pesan, 404 bergaya label + judul display. Tiga cabang `wt/*` digabung ke `phase/18`.

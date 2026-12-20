@@ -5,7 +5,12 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 
 ## [Unreleased]
 
+### Removed
+- The 3D room, `three`, and its inline CSP hash; the home page no longer ships about 158 KB of 3D JavaScript (T18.7, D44).
+
 ### Added
+- v2 home page: dot-field hero with an aksara detection box, About with stats, selected work rows, an organizations marquee, journey rows, kind words, and a contact section (T18.3).
+- v2 social preview cards (T18.5).
 - v2 frame: a fixed navigation pill with section labels and a menu, a top-right panel (Get in touch, downloads, Ask Harry, Leave a message), and an info-bar footer with a live Jakarta clock (T18.2).
 - v2 Projects: rows with filter chips and an underline search, and a new case study layout with a facts list, a captioned gallery, and a link to the next project (T18.4).
 - v2 look for About, Statistics, CV, the message pages, and 404 (T18.5).
