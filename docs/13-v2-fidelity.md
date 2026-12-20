@@ -1,8 +1,8 @@
 # Rencana Fase 19: v2.1, kesetiaan penuh pada bahasa desain lamalama.com
 
-> **Status: RENCANA, menunggu tinjauan pemilik (T19.0).** Belum ada kode yang diubah. Setelah pemilik menjawab keputusan di §4 (D45–D56), tugas di §6 boleh dikerjakan.
+> **Status: DISETUJUI 2026-12-20.** Pemilik menerima semua usul (★) D45–D56; Fase 17 berjalan bersamaan (D57); aturan kerja AI di `AGENTS.md` §2c (D58). Tugas berikutnya: T19.0b (pratinjau logo), lalu gelombang A.
 > Ditulis 2026-12-20 oleh Claude Code (Opus) setelah mengamati lamalama.com secara langsung (desktop 1440 dan HP 412, beranda, Work, studi kasus, About, menu, hover, scroll, transisi halaman) dan mengukur situs kita dengan cara yang sama.
-> Rilis tujuan: **2.1.0**. ADR terkait: [0025](adr/0025-v2-motion-stack.md) (usulan). Dasar: [ADR 0021](adr/0021-v2-lamalama.md), [`docs/12-v2.md`](12-v2.md) §E2.
+> Rilis tujuan: **2.1.0**. ADR terkait: [0025](adr/0025-v2-motion-stack.md). Dasar: [ADR 0021](adr/0021-v2-lamalama.md), [`docs/12-v2.md`](12-v2.md) §E2.
 
 **Permintaan pemilik (2026-12-20):** "masih ada yang belum sesuai dengan lamalama.com … seperti ukuran font, tampilan loading di awal, efek ketika kursor gerak, efek ketika di-scroll, dan lain-lainnya. Rencanakan dengan detail dan lengkap."
 

@@ -4,6 +4,22 @@
 
 ## Log sesi lama
 
+### 2026-12-20 · Claude Code (Sonnet, manajer; 3 pekerja Haiku) · T18.2, T18.4, T18.5 (gelombang 3)
+- **Dikerjakan:** T18.2 navigasi pil tetap (monogram `HM`, label bagian, tombol menu) dengan menu popover di semua lebar, panel kanan atas (Get in touch + Downloads, daftar terbuka hanya di beranda), bilah info sebagai footer (lokasi, jam WIB, sosial, EN/ID); label pil mengikuti `data-nav-label` bagian, halaman lain memakai namanya sendiri. T18.4 daftar Projects berbaris (chip filter, cari bergaris bawah, `( + )` lewat `<details>`) dan studi kasus v2 (`<dl>`, galeri, proyek berikutnya). T18.5 About, Statistik, CV, pesan, 404 bergaya label + judul display. Tiga cabang `wt/*` digabung ke `phase/18`.
+- **Perbaikan setelah gabung:** pengamat `MutationObserver` tombol Ask Harry memantau seluruh pohon `[hidden]` dan menulis `hidden` lagi, sehingga membeku di `/projects/` (filter ikut mengubah `hidden`); kini hanya memantau akar chat dan menulis bila berubah. `Messages.astro` (beranda, milik T18.3) dikembalikan ke markup lama karena ruang 3D masih memakainya. Label jumlah proyek kehilangan spasi.
+- **Tes diubah:** `about`, `projects` (tautan header kini di menu), `i18n` (saklar bahasa terlihat ada di bilah info), `keyboard` (Shift+Tab ke tautan bahasa), `feature-inventory` (tema di menu; judul bagian berbentuk `[ ... ]`), `hero` (tombol unduh dibatasi ke `main`, karena panel punya salinan), ditambah tes tata letak baru dari pekerja.
+- **Catatan:** judul h1–h3 masih `text-forest-ink` (kebiruan di tema terang) sampai T18.6; OG belum dibuat ulang.
+
+### 2026-12-20 · Claude Code (Sonnet, manajer; Haiku untuk dokumen) · T18.1 fondasi v2
+- **Dikerjakan:** token v2 (`--bg --fg --muted --line --dot --pill --panel --chip --accent`) gelap bawaan + terang di `tokens.css`, token lama ikut gelap bawaan; tema gelap bawaan tanpa mengikuti OS (`effectiveTheme(stored)`, varian `dark:`, `ThemeToggle`, `MobileMenu`); Host Grotesk 5.3.1 (impor + preload, menggantikan preload Young Serif); skala `text-display/section/statement/label`; `Label` dan `Chip` di `src/components/ui/`; `docs/03-design-system.md` ditulis ulang. Halaman cetak tetap Young Serif lewat `--font-print-display`, warna cetak tidak berubah. Latar `body` kini datar `--bg` (gradasi ruangan dihapus).
+- **Temuan:** `--line` baru berupa rgba, dan browser menyerialkannya `#rrggbbaa`; `parseCssColor` (palet adegan 3D) kini menerima hex 8 digit, tanpa itu ruang 3D tidak jalan.
+- **Tes diubah:** `theme.test.ts`, `e2e/theme.spec.ts` (gelap bawaan), `tokens-contrast.test.ts` (pasangan v2, tanpa tes preferensi OS), `scenes/core.test.ts` (hex 8 digit).
+- **Berikutnya:** T18.2 (bingkai), T18.4, T18.5 paralel.
+
+### 2026-12-20 · Claude Code (Opus) · T18.0 pratinjau v2 disetujui
+- **Dikerjakan:** kanvas pratinjau (beranda, Projects, studi kasus; desktop 1440 dan HP 412; Tweaks tema/aksen/font) dari isi asli `content/`; pemilik menyetujui semua usul (D38–D44). Spesifikasi lengkap ditulis di `docs/12-v2.md` §E2; markup pratinjau disalin ke `docs/design/v2-preview/`.
+- **Berikutnya:** T18.1 fondasi (token, Host Grotesk, label/chip, tema gelap bawaan), lalu T18.2/T18.4/T18.5 paralel. Semua di `phase/18`.
+
 ### 2026-12-20 · Claude Code (Opus) · T17.1 skema dan tampilan gambar proyek
 - **Dikerjakan:** field `images` (maks. 3; `src` relatif ke `content/`, `alt` EN wajib, `kind` cover/diagram/result, tiap jenis sekali) menggantikan `cover` yang tidak pernah dipakai; menu Pages CMS. Halaman studi kasus: sampul di atas (eager), diagram dan hasil di bawah teks (lazy), lebar/tinggi tetap dari file (tanpa CLS). Kartu Projects menampilkan sampul atau gambar pertama (dekoratif, `alt` kosong). Tiga gambar lama (reclaimyt desain dan prototipe, dompet-juara dashboard) dipindah dari body EN/ID ke `images`.
 - **Tes:** unit (skema, urutan, thumbnail, file ada), e2e per studi kasus bergambar (alt, ukuran, termuat, lazy, thumbnail; diturunkan dari `content/`), axe untuk satu halaman ID bergambar.
