@@ -1,10 +1,10 @@
 ---
 /**
- * Journey section (docs/03-design-system.md §5). The <ol> is the timeline in every mode; with the
- * room (ADR 0019) a 3D thread runs through a bead beside each card (src/scenes/room/parts/journey.ts)
- * and marks the cards it has reached. The stage height is fixed, so nothing shifts when it starts.
+ * Journey on the home page (docs/12-v2.md §E2, D43): the title, then one row per milestone (year · title ·
+ * subtitle). A milestone with a source opens its story in MilestoneDetail (Popover API, works without JS).
  */
 import MilestoneDetail from './MilestoneDetail.astro';
+import Label from '@/components/ui/Label.astro';
 import { localize, stripEmphasis, type Milestone, type MilestoneSource, type Profile } from '@/lib/content';
 import { type Locale, UI } from '@/lib/i18n';
 
@@ -17,164 +17,55 @@ interface Props {
 const { locale, copy, entries } = Astro.props;
 const t = UI[locale];
 const title = stripEmphasis(localize(copy.title, locale));
+const rowClass =
+  'grid w-full gap-x-8 gap-y-2 border-b border-line py-6 text-left md:grid-cols-[8rem_minmax(0,1fr)_16rem] md:items-baseline md:py-8';
+const yearClass = 'font-mono text-label text-muted tabular-nums';
+const titleClass = 'font-display text-[clamp(1.5rem,3.2vw,2.5rem)] leading-tight font-bold';
+const subtitleClass = 'font-mono text-label text-muted uppercase';
 ---
 
-<section id="journey" aria-labelledby="journey-title" class="scroll-mt-20" data-room-section="journey">
-  <div class="journey-grid mx-auto grid max-w-[1120px] items-center gap-10 px-[clamp(16px,4vw,40px)] py-16 lg:grid-cols-[0.8fr_1.2fr] lg:py-24">
-    <div class="grid min-w-0 gap-4" data-journey-intro data-room-copy>
-      <h2 id="journey-title" class="text-h2">
-        {title}
-      </h2>
-      <p class="max-w-[42ch] text-ink-muted">{localize(copy.intro, locale)}</p>
-    </div>
-
-    <div
-      class="journey-stage relative h-[480px] min-w-0 sm:h-[560px]"
-      data-journey-stage
-      data-count={entries.length}
-    >
-      <ol class="journey-list relative grid h-full content-center gap-5">
-        {entries.map(({ milestone, source }) => {
-          const popoverId = `milestone-${milestone.id}`;
-          const label = (
-            <>
-              <span class="block text-xs font-semibold text-amber-deep tabular-nums">{milestone.year}</span>
-              <span class="block font-semibold text-ink">{localize(milestone.title, locale)}</span>
-              <span class="subtitle block text-xs text-ink-muted">
-                {localize(milestone.subtitle, locale)}
-              </span>
-            </>
-          );
-          return (
-            <li class="milestone" data-milestone data-reached="true">
-              {source ? (
-                <button type="button" popovertarget={popoverId} class="label text-left">
-                  {label}
-                  <span class="sr-only">: {t['journey.openDetail']}</span>
-                </button>
-              ) : (
-                <div class="label">{label}</div>
-              )}
-              {source && (
-                <MilestoneDetail id={popoverId} locale={locale} milestone={milestone} source={source} />
-              )}
-            </li>
-          );
-        })}
-      </ol>
-    </div>
+<section
+  id="journey"
+  aria-labelledby="journey-title"
+  data-nav-label={t['nav.section.journey']}
+  class="mx-auto grid max-w-[1120px] scroll-mt-20 gap-10 px-5 py-20 md:px-10 md:py-28"
+>
+  <div class="grid gap-4">
+    <Label>{t['nav.section.journey']}</Label>
+    <h2 id="journey-title" class="text-section font-display font-extrabold uppercase">
+      {title}
+    </h2>
   </div>
+
+  <ol class="border-t border-line">
+    {entries.map(({ milestone, source }) => {
+      const popoverId = `milestone-${milestone.id}`;
+      const year = milestone.year;
+      const heading = localize(milestone.title, locale);
+      const subtitle = localize(milestone.subtitle, locale);
+      return (
+        <li>
+          {source ? (
+            <button
+              type="button"
+              popovertarget={popoverId}
+              class={`${rowClass} cursor-pointer hover:bg-line focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-fg`}
+            >
+              <span class={yearClass}>{year}</span>
+              <span class={titleClass}>{heading}</span>
+              <span class={subtitleClass}>{subtitle}</span>
+              <span class="sr-only">: {t['journey.openDetail']}</span>
+            </button>
+          ) : (
+            <div class={rowClass}>
+              <span class={yearClass}>{year}</span>
+              <span class={titleClass}>{heading}</span>
+              <span class={subtitleClass}>{subtitle}</span>
+            </div>
+          )}
+          {source && <MilestoneDetail id={popoverId} locale={locale} milestone={milestone} source={source} />}
+        </li>
+      );
+    })}
+  </ol>
 </section>
-
-<style>
-  .label {
-    display: block;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--surface);
-    padding: 0.5rem 0.75rem;
-    line-height: 1.35;
-    box-shadow: 0 8px 18px -12px color-mix(in srgb, var(--forest) 50%, transparent);
-    transition: opacity 300ms ease;
-  }
-
-  button.label {
-    cursor: pointer;
-  }
-
-  button.label:hover {
-    border-color: var(--amber-deep);
-  }
-
-  /* Timeline (fallback): a vertical line with a dot per milestone. */
-  .journey-list {
-    padding-left: 1.75rem;
-  }
-
-  .journey-list::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 0.5rem;
-    width: 2px;
-    height: calc(100% - 9rem);
-    transform: translateY(-50%);
-    background: var(--forest);
-    opacity: 0.35;
-  }
-
-  .milestone {
-    position: relative;
-  }
-
-  .milestone::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: -1.6rem;
-    width: 0.85rem;
-    height: 0.85rem;
-    border: 3px solid var(--forest);
-    border-radius: 999px;
-    background: var(--amber);
-    transform: translateY(-50%);
-  }
-
-  /*
-   * With the room (ADR 0019) the 3D thread and its beads take the place of the line and the dots;
-   * the cards stay where they are. Not reached yet: dashed card without shadow. It keeps its
-   * surface so the thread behind it never runs through the text (on phones it crosses the first card).
-   */
-  .journey-stage[data-room-ready] .journey-list::before,
-  .journey-stage[data-room-ready] .milestone::before {
-    display: none;
-  }
-
-  .journey-stage[data-room-ready] .milestone[data-reached='false'] .label {
-    border-style: dashed;
-    box-shadow: none;
-  }
-
-  /*
-   * The full-screen room (ADR 0020): the camera travels down the 3D thread while this tall section
-   * scrolls by. The heading and the milestones form one column on the left (sticky on wide screens);
-   * the thread is drawn beside it, so the timeline's own line and dots step aside.
-   */
-  :root[data-room-3d] [data-room-section='journey'] {
-    min-height: 260svh;
-    justify-content: flex-start;
-  }
-
-  :root[data-room-3d] .journey-grid {
-    grid-template-columns: minmax(0, 31rem);
-    align-items: start;
-    gap: 1.5rem;
-  }
-
-  :root[data-room-3d] .journey-stage {
-    height: auto;
-  }
-
-  :root[data-room-3d] .journey-list {
-    gap: 0.5rem;
-  }
-
-  :root[data-room-3d] .journey-list::before,
-  :root[data-room-3d] .milestone::before {
-    display: none;
-  }
-
-  /* Sticky only where the whole column fits on the screen (not on laptop heights like 720 px). */
-  @media (width >= 64rem) and (height >= 52rem) {
-    :root[data-room-3d] .journey-grid {
-      position: sticky;
-      top: 12svh;
-    }
-  }
-
-  @media (width < 64rem) {
-    :root[data-room-3d] [data-room-section='journey'] {
-      padding-top: 48svh;
-    }
-  }
-</style>

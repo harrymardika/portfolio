@@ -1,68 +1,72 @@
 ---
 /**
- * Home hero (docs/03-design-system.md §5): the owner's name as H1 (D19), role and city, headline and
- * tagline, the two PDF downloads, the highlights with their context, and the two prints (photo and
- * aksara sheet). Content comes from profile.yaml; the 3D prints belong to the room (HomeRoom.astro).
+ * Home hero (docs/12-v2.md §E2, D42, D44): a dot field, a detection box around the Javanese letter
+ * (ꦲ, the owner's aksara), the role and the name as H1 at the bottom left, and the tagline at the bottom
+ * right. The dot field's canvas is added by hero-dots.ts only with JavaScript and without reduced motion.
+ * Texts come from profile.yaml and src/lib/i18n/.
  */
-import HeroPrints from './HeroPrints.astro';
-import DownloadIcon from '@/components/ui/DownloadIcon.astro';
-import { localize, localizeNumber, stripEmphasis, type Profile } from '@/lib/content';
-import { downloadPath } from '@/lib/downloads';
-import { fill, type Locale, UI } from '@/lib/i18n';
+import '@fontsource/noto-sans-javanese/javanese-400.css';
+import Label from '@/components/ui/Label.astro';
+import { localize, type Profile } from '@/lib/content';
+import { type Locale, UI } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
-  profile: Profile;
+  profile: Pick<Profile, 'name' | 'role' | 'tagline'>;
 }
 
 const { locale, profile } = Astro.props;
 const t = UI[locale];
 const role = localize(profile.role, locale);
-const headline = stripEmphasis(localize(profile.headline, locale));
-const city = profile.location.split(',')[0] ?? profile.location;
-const roleLine = fill(t['hero.roleIn'], { role, city });
+const tagline = localize(profile.tagline, locale);
+// The H1 is two lines: first name, then the rest of the name.
+const [first = profile.name, ...rest] = profile.name.split(' ');
 ---
 
-<section aria-labelledby="hero-title" data-room-section="hero">
-  <div class="mx-auto grid max-w-[1120px] items-center gap-10 px-[clamp(16px,4vw,40px)] py-14 lg:grid-cols-[1.05fr_1fr] lg:py-20">
-    <div class="grid min-w-0 gap-6" data-room-copy>
-      <p class="text-ink-muted">{roleLine}</p>
-      <h1 id="hero-title" class="text-name">
-        {profile.name}
+<section
+  aria-labelledby="hero-title"
+  class="relative flex min-h-[760px] flex-col justify-end overflow-hidden px-5 pb-10 md:min-h-[900px] md:px-10 md:pb-14"
+>
+  <div
+    aria-hidden="true"
+    class="absolute inset-0 bg-[radial-gradient(var(--dot)_1.2px,transparent_1.4px)] bg-[length:22px_22px]"
+  ></div>
+  <div data-hero-field aria-hidden="true" class="pointer-events-none absolute inset-0 text-accent"></div>
+
+  <div
+    aria-hidden="true"
+    class="absolute top-[20%] right-[8%] h-[150px] w-[120px] border-[1.5px] border-accent md:top-[24%] md:right-[18%] md:h-[300px] md:w-[240px]"
+  >
+    <span class="absolute -top-[1.5px] -left-[1.5px] bg-accent px-2 py-1 font-mono text-label text-bg uppercase">
+      {t['hero.aksaraLabel']}
+    </span>
+    <span class="aksara absolute inset-0 flex items-center justify-center text-[120px] leading-none text-fg/20 md:text-[170px]">
+      ꦲ
+    </span>
+  </div>
+
+  <div class="relative flex flex-col gap-10 md:flex-row md:items-end md:justify-between md:gap-12">
+    <div class="grid min-w-0 gap-6">
+      <Label>{role}</Label>
+      <h1 id="hero-title" class="name text-display font-display uppercase">
+        <span class="block">{first}</span> <span class="block">{rest.join(' ')}</span>
       </h1>
-      <p class="max-w-[30ch] font-display text-h3 text-forest-ink">{headline}</p>
-      <p class="max-w-[42ch] text-base text-ink sm:text-lg">{localize(profile.tagline, locale)}</p>
-      <div class="flex flex-wrap gap-3">
-        <a
-          href={downloadPath(profile.name, 'cv', locale)}
-          download
-          data-download="cv"
-          class="inline-flex min-h-11 items-center gap-2 rounded-full bg-amber px-5 font-semibold text-forest transition hover:brightness-105"
-        >
-          <DownloadIcon />
-          {t['download.cv']}
-        </a>
-        <a
-          href={downloadPath(profile.name, 'portfolio', locale)}
-          download
-          data-download="portfolio"
-          class="inline-flex min-h-11 items-center gap-2 rounded-full border border-ink/40 px-5 font-semibold text-ink transition hover:bg-surface"
-        >
-          <DownloadIcon />
-          {t['download.portfolio']}
-        </a>
-      </div>
-      <dl class="grid max-w-[46ch] border-t border-line" aria-label={t['hero.statsLabel']}>
-        {profile.stats.map((stat) => (
-          <div class="grid grid-cols-[5rem_minmax(0,1fr)] items-baseline gap-3 border-b border-line py-2 text-sm">
-            <dt class="text-base font-semibold text-amber-deep tabular-nums">
-              {localizeNumber(stat.value, locale)}
-            </dt>
-            <dd class="text-ink-muted">{localize(stat.label, locale)}</dd>
-          </div>
-        ))}
-      </dl>
     </div>
-    <HeroPrints locale={locale} name={profile.name} photo={profile.photo} />
+    <p class="max-w-[400px] text-[22px] leading-snug text-fg md:text-right">{tagline}</p>
   </div>
 </section>
+
+<script>
+  import '@/components/home/hero-dots';
+</script>
+
+<style>
+  .aksara {
+    font-family: 'Noto Sans Javanese', serif;
+  }
+
+  /* The full stop after the name is decoration, so it stays out of the heading's text. */
+  .name > span:last-child::after {
+    content: '.';
+  }
+</style>
