@@ -60,6 +60,9 @@ Tiga gambar per studi kasus (sampul, diagram, hasil), jujur dan dibuat skrip; ti
 - [x] **T17.0f** Pekerjaan saat ini: AI Product Intern di XLSMART (permintaan pemilik, *independen*)
   - Kriteria: entri `experience.yaml` (2026-11 s.d. sekarang) tampil paling atas di About dan CV; poin ditulis umum karena perjanjian magang menjaga kerahasiaan produk; CV umum EN/ID tetap 2 halaman; tes urutan pengalaman membaca `content/`, bukan nama peran tetap.
 
+- [x] **T17.0g** Nama resmi XLSMART dan poin CV yang lebih rapi (#38, permintaan pemilik, *independen*)
+  - Kriteria: `organization` = "PT XLSMART Telecom Sejahtera Tbk" (pilihan pemilik: nama resmi di semua tempat); poin ditulis ulang menjadi 3 hanya dari fakta yang sudah ada (tanpa info rahasia atau rekaan), tiap poin bisa berdiri sendiri di varian CV; CV EN/ID dan 7 varian tetap ≤ 2 halaman (`pdf.spec.ts`).
+
 - [ ] **T17.1** Skema dan tampilan gambar proyek
   - Kriteria: field `images` di frontmatter studi kasus (`src`, `alt` EN/ID, `kind`: `cover`/`diagram`/`result`) di skema + Pages CMS; galeri di halaman studi kasus (EN/ID, `loading="lazy"` di luar layar pertama, ukuran tetap tanpa CLS); sampul di daftar Projects; tes: setiap gambar ada filenya dan punya `alt` EN; dua gambar lama (reclaimyt, dompet-juara) dipakai; tes tidak mengasumsikan jumlah proyek.
 - [ ] **T17.2** Skrip `scripts/generate-project-visuals.ts`
@@ -171,11 +174,16 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 
 Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / belum / langkah berikutnya / catatan. Entri terbaru di atas. Simpan sekitar 5 entri terakhir di sini; entri yang lebih lama dipindah ke [`docs/progress-archive.md`](docs/progress-archive.md) agar file ini tetap ringkas.
 
+### 2026-12-20 · Claude Code (Opus) · T17.0g XLSMART (#38) dan workflow Kind words (#39)
+- **#38:** nama organisasi menjadi "PT XLSMART Telecom Sejahtera Tbk"; poin XLSMART ditulis ulang menjadi 3 (review per persona → usulan perbaikan; benchmark pesaing; uji E2E/UI-UX, mockup, sistem rekomendasi fitur) dari fakta yang sama, tanpa info baru.
+- **#39:** workflow Kind words gagal sejak 2026-11-27 karena `GET /api/messages/approved` menjawab 404: layanan pesan mati selama `MESSAGES_ADMIN_TOKEN` belum ada di server (pindah ke decklify-server, D37). Token sudah dipasang pemilik; dijalankan manual 2026-12-20 mode `publish` dan `notify`, keduanya sukses. Tanpa perubahan kode.
+- **Berikutnya:** T17.1 (pilihan pemilik: sebelum Fase 18), lalu T18.0 pratinjau v2.
+
 ### 2026-12-20 · Claude Code (Opus) · T17.0f XLSMART + key chatbot di decklify-server
 - **Dikerjakan:** entri XLSMART AI Product Intern (MagangHub Kemnaker, 2026-11 s.d. sekarang) dengan dua poin umum: review produk AI generatif per persona dan benchmark pesaing; uji E2E dan UI/UX, mockup template, sistem rekomendasi fitur. Nama produk, angka internal, dan temuan sengaja tidak ditulis (kerahasiaan perjanjian magang). Tes e2e "experience is newest first" kini menurunkan peran terbaru dari `content/experience.yaml`.
 - **Agar CV umum ID tetap 2 halaman:** Green Leadership Indonesia disembunyikan dari CV (`show_on_cv: false`, keputusan pemilik; tetap di web). CV EN muat tanpa itu; CV ID meluap ±6 baris.
 - **Server:** `ASSISTANT_GEMINI_API_KEY` dan `ASSISTANT_GROQ_API_KEY` disalin langsung dari `mardika-server` ke `/opt/portfolio/.env` di `decklify-server` (nilai tidak pernah tampil), `ASSISTANT_ENABLED=true`, `docker compose up -d assistant`. Health publik `/api/ask/health` → `enabled: true`. Backup `.env` lama: `/opt/portfolio/.env.bak-2026-12-20` (mode 600; hapus bila tidak perlu).
-- **Masih menunggu pemilik (dari D37):** hapus `/opt/portfolio/.env.bak-2026-12-20` setelah chatbot terbukti normal (berisi key asli); `CF_API_TOKEN` + `CF_ZONE_ID`, `MESSAGES_ADMIN_TOKEN` (formulir kesan & pesan masih tertutup di server baru), cron backup statistik, segarkan token tunnel.
+- **Masih menunggu pemilik (dari D37):** hapus `/opt/portfolio/.env.bak-2026-12-20` setelah chatbot terbukti normal (berisi key asli); `CF_API_TOKEN` + `CF_ZONE_ID`, ~~`MESSAGES_ADMIN_TOKEN`~~ (sudah, lihat #39), cron backup statistik, segarkan token tunnel.
 
 ### 2026-12-14 · Claude Code (Sonnet) · T17.0e Google Scholar dan ResearchGate (#36)
 - **Dikerjakan:** dua platform sosial baru (`scholar`, `researchgate`) di `profile.yaml`, skema, ikon, footer, kontak, `sameAs`, statistik klik, Pages CMS; CV menambah hanya Scholar (persetujuan pemilik). Footer kini *wrap* (7 ikon membuat HP 320 px bisa digeser menyamping).

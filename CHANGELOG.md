@@ -10,6 +10,7 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 - Current role: AI Product Intern at XLSMART (since 2026-11), on the About page and every CV (T17.0f).
 
 ### Changed
+- The XLSMART role uses the company's legal name, PT XLSMART Telecom Sejahtera Tbk, and three clearer highlights written from the same facts (T17.0g, #38).
 - Green Leadership Indonesia is hidden from the CVs (still on the website) so the general Indonesian CV stays at two pages (T17.0f).
 - Deployment moved to `decklify-server`, a shared Docker host: separate compose project `harry-portfolio` in `/opt/portfolio`, web on `127.0.0.1:8082`, its own Cloudflare Tunnel as a container (`compose.override.yml`, server-only). No code change; `docs/07` and `docs/10` updated (D37).
 - Housekeeping: the finished task lists of Phases 0–16 and older session logs moved from `PROGRESS.md` to `docs/progress-archive.md` (442 → ±190 lines); the 14 merged `drafts/case-study-*` branches were deleted from GitHub.

@@ -6,19 +6,23 @@ items:
   # Internship until 2027-05. Highlights stay general on purpose: the internship agreement keeps
   # product details, internal numbers, and findings confidential.
   - id: xlsmart-ai-product-intern
-    organization: XLSMART
+    organization: PT XLSMART Telecom Sejahtera Tbk
     role: { en: AI Product Intern, id: AI Product Intern }
     category: work
     location: Jakarta, Indonesia
     start: 2026-11
     end: present
     tags: [AI Product Management, Product Review, E2E Testing, UI/UX, Competitor Benchmarking, Recommender Systems]
+    # Rewritten 2026-12-20 (#38) from the same facts as before; nothing new or confidential added.
     highlights:
-      - en: Reviewed a generative AI product feature by feature for several user personas and benchmarked it against competitors to propose improvements.
-        id: "Meninjau produk AI generatif per fitur untuk beberapa persona dan membandingkannya dengan pesaing untuk usulan perbaikan."
+      - en: Reviewed a generative AI product feature by feature from the perspective of several user personas and turned the findings into improvement proposals.
+        id: "Meninjau produk AI generatif per fitur dari sudut pandang beberapa persona dan menyusun usulan perbaikan."
         focus: [product, ai]
-      - en: Ran E2E and UI/UX tests, designed template mockups, and started designing a feature recommendation system.
-        id: "Menjalankan uji E2E dan UI/UX, membuat mockup template, dan mulai merancang sistem rekomendasi fitur."
+      - en: Benchmarked the product against competitors to find opportunities for improvement.
+        id: "Membandingkan produk dengan para pesaing untuk menemukan peluang perbaikan."
+        focus: [product, data]
+      - en: Ran end-to-end (E2E) and UI/UX tests, designed template mockups, and started designing a feature recommendation system.
+        id: "Menjalankan uji E2E dan UI/UX, merancang mockup template, dan mulai merancang sistem rekomendasi fitur."
         focus: [product, project, ai]
 
   - id: decklify
