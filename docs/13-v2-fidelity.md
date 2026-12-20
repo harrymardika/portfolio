@@ -1,6 +1,6 @@
 # Rencana Fase 19: v2.1, kesetiaan penuh pada bahasa desain lamalama.com
 
-> **Status: RENCANA, menunggu tinjauan pemilik (T19.0).** Belum ada kode yang diubah. Setelah pemilik menjawab keputusan di §4, tugas di §6 boleh dikerjakan.
+> **Status: RENCANA, menunggu tinjauan pemilik (T19.0).** Belum ada kode yang diubah. Setelah pemilik menjawab keputusan di §4 (D45–D56), tugas di §6 boleh dikerjakan.
 > Ditulis 2026-12-20 oleh Claude Code (Opus) setelah mengamati lamalama.com secara langsung (desktop 1440 dan HP 412, beranda, Work, studi kasus, About, menu, hover, scroll, transisi halaman) dan mengukur situs kita dengan cara yang sama.
 > Rilis tujuan: **2.1.0**. ADR terkait: [0025](adr/0025-v2-motion-stack.md) (usulan). Dasar: [ADR 0021](adr/0021-v2-lamalama.md), [`docs/12-v2.md`](12-v2.md) §E2.
 
@@ -113,6 +113,12 @@ Hero: potret selayar dirender sebagai **titik/ASCII**, bilah info yang teksnya m
 ### 1.15 HP (412 px)
 H1 40 px; pil hampir penuh; panel kanan disembunyikan; hero halftone; baris proyek bertumpuk (nama + `( + )` di satu baris, chip di bawah, strip media yang bisa digeser 128×160); kolom layanan jadi kartu bergaris yang digeser horizontal; tombol "WORK ( + )" selebar layar; bilah info 2 item.
 
+### 1.16 Logo
+- **Tanda piksel satu warna, tanpa teks.** Logo lamalama adalah inisial yang disusun dari kotak-kotak persegi (±24×22 px di pil, krem di atas hitam): batang tegak, satu tangga kotak kecil, tanpa lengkung, tanpa gradasi, tanpa *anti-aliasing*. Nama "LAMA LAMA" tidak ditulis di samping logo; nama hanya muncul di label `[ WE ARE LAMA LAMA ]`.
+- **Logo yang sama adalah "sistem":** grid kotaknya dipakai di loader (kotak-kotak abu yang membentuk lalu melarutkan tanda), di pil (kanvas 36×36 yang berubah menjadi ikon lain per seksi: wajah, hati, dsb.), dan di transisi halaman. Karena semuanya kotak di grid yang sama, perubahan bentuk terlihat seperti piksel yang berpindah.
+- Sederhana sehingga tetap terbaca di ukuran favicon 16 px.
+- **Situs kita sekarang:** pil memakai teks "HM" dengan font biasa; `public/favicon.svg` masih **sisa v1** (kotak hijau Giok #173D32, huruf "HM" Georgia emas #F2B134) dan tidak cocok lagi dengan tampilan v2.
+
 ---
 
 ## 2. Selisih dengan situs kita (2.0.0)
@@ -130,6 +136,7 @@ H1 40 px; pil hampir penuh; panel kanan disembunyikan; hero halftone; baris proy
 | Reveal teks | tidak ada | per baris + acak mono | **Tinggi** |
 | Kursor | tidak ada | label kursor + gangguan halftone | **Tinggi** (diminta) |
 | Hover tombol | opasitas/garis | isi krem + teks acak | Sedang |
+| Logo | teks "HM" (font biasa) di pil; favicon hijau-emas sisa v1 | tanda piksel satu warna yang juga menjadi loader, ikon pil, dan transisi | **Tinggi** (diminta) |
 | Pil | teks "HM", latar padat | logo piksel berganti per seksi, blur 4 px, teks jenaka diacak | Sedang |
 | Menu | popover sederhana | pil memanjang, garis tergambar, CTA krem, latar blur | Sedang |
 | Panel kanan | Get in touch + `<details>` Downloads | kartu-kartu terpisah, terbuka di puncak, menutup saat scroll, kartu video | Sedang |
@@ -169,10 +176,18 @@ Jawab cukup dengan nomor dan pilihan, mis. "D45 A, D46 A, …". **Usul** ditanda
 | **D51** | Seksi baru "WHAT I DO." di beranda | **A★** ya: tiga kolom dari `skills.yaml` (mis. `[ AI & ML ]`, `[ PRODUCT ]`, `[ WEB & DEVOPS ]`), chip tautan ke filter Projects, pernyataan 32 px (teks baru EN/ID ditulis agent dari fakta yang ada, disetujui pemilik); **B** tidak |
 | **D52** | Teks pil per seksi | **A★** jenaka tetapi profesional, mis. `[ HELLO, I'M HARRY ]` → `[ THINGS I SHIPPED ]` → `[ HOW I WORK ]` → `[ PLACES I LEARNED ]` → `[ NICE THINGS PEOPLE SAID ]` → `[ SAY HI ]` (pemilik boleh mengubah); **B** tetap faktual seperti sekarang |
 | **D53** | Journey di beranda | **A★** tetap di beranda, gaya baris "core value" lamalama (label `[ 2024 ]`, judul 40 px, teks kanan, garis tergambar); **B** pindah ke About saja |
-| **D54** | Aksara ꦲ | **A★** jadi motif piksel: logo pil berbentuk ꦲ/HM berpiksel yang berganti per seksi, dan bentuk di grid piksel loader; kotak deteksi merah dihapus; **B** tetap kotak deteksi |
+| **D54** | Aksara ꦲ | **A★** jadi salah satu bentuk piksel yang muncul di pil/loader (logonya sendiri diputuskan di D56); kotak deteksi merah dihapus; **B** tetap kotak deteksi |
 | **D55** | Panel kanan | **A★** kartu `GET IN TOUCH` + kartu yang terbuka di puncak `[ THIS IS ME ( − ) ]` (potret halftone bergerak), menutup saat scroll menjadi `THIS IS ME ( + )`, `DOWNLOAD CV ( + )`, `PORTFOLIO PDF ( + )`, `ASK HARRY ( + )`; **B** tetap Downloads seperti sekarang |
+| **D56** | Logo baru (§5.6) | **A★** monogram piksel **HM** di grid 8×8 (dua huruf menyatu, satu "langkah" kotak sebagai ciri); **B** aksara **ꦲ** berpiksel (paling khas, tetapi kurang terbaca bagi orang asing); **C** satu huruf **H** berpiksel + satu kotak lepas (paling sederhana); **D** tetap teks "HM". Pemilik memilih dari pratinjau T19.0b (3–4 varian, dilihat di 16/32/48/200 px, gelap/terang, di pil, dan animasi loader). |
 
-**Juga perlu jawaban:** apakah Fase 17 (gambar proyek, T17.2–T17.5) dikerjakan **bersamaan** dengan Fase 19 (usul ★: ya, T17.2–T17.3 dijalankan sebagai gelombang paralel karena strip media lamalama bergantung pada gambar proyek), atau sesudahnya.
+**Catatan D56:** logo **tidak boleh** berupa "LL" atau mirip tanda lamalama; yang ditiru hanya caranya (kotak di grid, satu warna, tanpa teks). Reviewer membandingkan keduanya berdampingan sebelum logo dipakai.
+
+**D57 (dijawab pemilik 2026-12-20): Fase 17 (gambar proyek) dikerjakan bersamaan dengan Fase 19.** Pembagiannya:
+- T17.2 (skrip gambar) di gelombang B, **setelah T19.1**, karena warna gambar diambil dari token yang berubah di T19.1. Contoh 2 proyek ditinjau pemilik sebelum T17.3.
+- T17.3 (isi gambar semua studi kasus) berjalan per batch ±7 proyek dari gelombang B sampai C, tiap batch ditinjau pemilik. Baris proyek, galeri, dan studi kasus (T19.6–T19.8) dibuat agar tetap rapi tanpa gambar, lalu terisi saat batch masuk.
+- T17.4 (Portfolio PDF bergambar) di gelombang C, setelah T17.3 selesai.
+- T17.5 (penutupan Fase 17) digabung ke T19.Z: **tidak ada rilis 1.8.0 terpisah**; isi Fase 17 ikut rilis **2.1.0**.
+- Gambar sampul T17.3 juga menjadi bahan hero halftone (T19.5) dan strip media.
 
 ---
 
@@ -228,6 +243,18 @@ Modul baru `src/lib/motion/` (TypeScript, tanpa library kecuali Lenis bila D46 =
 | `data-media` | blok abu → pudar masuk | |
 Semua: tidak berjalan tanpa JS; `prefers-reduced-motion: reduce` → hanya pudar 150 ms atau langsung tampil; tidak ada teks yang `opacity: 0` sebelum JS memastikan bisa menganimasikannya (kelas `.motion-ready` di `<html>` ditambahkan oleh script awal yang sama dengan tema, hash CSP diperbarui).
 
+### 5.6 Logo (D56)
+- **Konstruksi:** grid **8×8** modul persegi (pada 16 px tiap modul tepat 2 px, jadi favicon tetap tajam), tanpa lengkung, tanpa gradasi; satu warna `--fg` (krem di gelap, arang di terang); jarak aman 1 modul di sekeliling. SVG memakai `shape-rendering="crispEdges"`.
+- **Satu sumber:** bentuk disimpan sebagai data grid di `src/lib/brand/logo.ts` (mis. `["11000011", …]`). Dari data itu dibuat semua turunan, jadi tidak ada salinan yang bisa berbeda:
+  - komponen `Logo.astro` (SVG inline, `aria-hidden`; tautan pil punya `aria-label` "Harry Mardika, beranda");
+  - `scripts/generate-brand.ts` (memakai `sharp` yang sudah ada): `public/favicon.svg` (warna ikut `prefers-color-scheme` di dalam SVG), `favicon-32.png`, `apple-touch-icon.png` 180 px (tanda krem di latar `#1A1C1C`), dan ikon untuk `site.webmanifest` bila ada;
+  - bingkai awal ikon pil (`src/lib/pixel-icons.ts`) dan bentuk di grid loader (T19.3, T19.4);
+  - templat OG (`og-template.astro`): tanda + nama.
+- **Logotype (tanda + nama):** "HARRY MARDIKA" Host Grotesk 700 kapital, −0,02em, hanya di footer/bilah info dan OG; pil hanya menampilkan tanda, seperti lamalama.
+- **Gerak:** di loader kotak muncul satu per satu dalam urutan acak (±600 ms) membentuk tanda, lalu larut; di pil tanda berubah menjadi ikon per seksi dengan kotak yang berpindah/memudar (±400 ms); saat pil disorot kotak teracak sebentar. Reduced motion: tanda diam.
+- **Tidak berubah:** halaman cetak dan PDF CV/Portfolio tetap seperti sekarang (aturan Fase 18), kecuali pemilik meminta logo di PDF (tugas terpisah).
+- **Dokumentasi:** bagian "Logo" di `docs/03-design-system.md` (grid, ukuran minimum 16 px, jarak aman, warna, larangan: jangan diputar, diberi gradasi, atau dibuat garis luar).
+
 ---
 
 ## 6. Tugas Fase 19 (rilis 2.1.0)
@@ -235,13 +262,18 @@ Semua: tidak berjalan tanpa JS; `prefers-reduced-motion: reduce` → hanya pudar
 Cara kerja sama dengan Fase 18 (permintaan pemilik): rencana dan review oleh Opus; satu manajer Sonnet; pekerja Haiku paralel di worktree sendiri dengan **file yang tidak tumpang tindih**; kunci i18n hanya diubah manajer. Semua di branch `phase/19`, merge ke `main` sekali di T19.Z. Setiap gelombang: `bun run verify`, screenshot desktop/HP × gelap/terang dibuka dan dibandingkan dengan screenshot pengamatan lamalama (lokal), review subagent; `/security-review` untuk perubahan CSP/script awal.
 
 ### Gelombang 0
-- **T19.0** Tinjauan pemilik atas dokumen ini; jawaban D45–D55 dicatat di PROGRESS; ADR 0025 diubah menjadi *Accepted* (atau disesuaikan). Opsional: pratinjau gerak interaktif (artifact) untuk loader, reveal, acak teks, dan hover sebelum kode ditulis.
+- **T19.0** Tinjauan pemilik atas dokumen ini; jawaban D45–D56 dicatat di PROGRESS; ADR 0025 diubah menjadi *Accepted* (atau disesuaikan). Opsional: pratinjau gerak interaktif (artifact) untuk loader, reveal, acak teks, dan hover sebelum kode ditulis.
+- **T19.0b** Desain logo (D56): pratinjau (artifact) berisi 3–4 varian tanda piksel di grid 8×8, masing-masing ditampilkan di 16/32/48/200 px, gelap dan terang, di dalam pil, sebagai favicon di tab browser tiruan, dan animasi bangun di loader; berdampingan dengan tanda lamalama hanya untuk memastikan **tidak mirip**. Pemilik memilih satu (boleh minta revisi); grid terpilih dicatat di PROGRESS.
 
 ### Gelombang A (berurutan, fondasi)
 - **T19.1** Token, grid, tipografi, font
   - Kriteria: §5.1–5.3 diterapkan; font teks Host Grotesk; Sometype Mono via Fontsource bila D50 = A (alasan di commit); semua judul pakai skala baru (H1 hero 72 px, judul seksi 80 px, nama proyek 20 px); merah sesuai D49; tes kontras diperbarui; `docs/03-design-system.md` diperbarui.
   - File: `tokens.css`, `global.css`, `BaseLayout.astro` (preload font), `package.json`, `tests/unit/tokens-contrast.test.ts`, `docs/03`.
   - Risiko: semua halaman berubah ukuran → banyak screenshot dan e2e selector teks perlu dicek.
+- **T19.1b** Logo dan favicon (setelah T19.0b; sebelum gelombang B karena loader dan pil memakainya)
+  - Kriteria: §5.6; `Logo.astro` menggantikan teks "HM" di pil; favicon v1 hijau-emas diganti; PNG 32 dan 180 px dibuat skrip; tautan ikon di `BaseLayout.astro`; logotype di bilah info dan OG; unit test grid (8×8, hanya 0/1, tidak ada kotak lepas yang hilang di 16 px) dan e2e (favicon dan apple-touch-icon 200, pil punya nama aksesibel); `docs/03` bagian Logo.
+  - File: `src/lib/brand/logo.ts`, `src/components/ui/Logo.astro`, `scripts/generate-brand.ts`, `public/favicon.svg`, `public/favicon-32.png`, `public/apple-touch-icon.png`, `src/layouts/BaseLayout.astro`, `src/components/layout/Header.astro` (hanya tanda), `src/pages/og-template.astro`, `tests/unit/brand.test.ts`, `docs/03`.
+  - Risiko: cache favicon browser/Cloudflare lama → nama file baru atau `?v=` pada tautan ikon; purge Cloudflare setelah deploy.
 - **T19.2** Inti gerak `src/lib/motion/` + komponen dasar
   - Kriteria: §5.5 (`reveal`, `scramble`, `draw`, `media`), `Button`, `MediaFrame`, `Chip` link; Lenis bila D46 = A (desktop + mouse saja; anchor, skip link, `scroll-padding` dan fokus tetap benar; `data-lenis-prevent` untuk area yang digeser horizontal); `.motion-ready`; unit test untuk pemecah baris dan acak teks (deterministik dengan seed), e2e: tanpa JS semua teks terlihat, reduced motion tanpa animasi.
   - File: `src/lib/motion/*`, `src/components/ui/{Button,MediaFrame,Chip}.astro`, `tests/unit/motion/*`, `tests/e2e/motion.spec.ts`.
@@ -263,7 +295,7 @@ Cara kerja sama dengan Fase 18 (permintaan pemilik): rencana dan review oleh Opu
   - Kanvas hero selayar (2D, bukan WebGL): grid titik (sel 6–8 px) yang ukurannya mengikuti luminans; bergantian antar-bingkai tiap ±5 s dengan transisi **scanline/glitch** (pita horizontal bergeser + kuantisasi); **gangguan di sekitar kursor** (titik membesar/menyebar dalam radius 120 px); saat di-scroll keluar, titik di tepi bawah memudar acak (dissolve); hanya berjalan saat terlihat (IntersectionObserver), 30 fps, berhenti untuk reduced motion (gambar diam), tanpa JS = gambar halftone statis (PNG yang dibuat skrip yang sama, `<img>` biasa).
   - Tata letak hero: H1 72 px tiga baris kiri bawah, paragraf 20 px kanan bawah, label `[ … ]`, bilah info di bawah.
   - File: `scripts/generate-halftone.ts`, `src/assets/halftone/*`, `src/components/hero/*`, `src/components/home/hero-dots.ts` (diganti `halftone.ts`), `tests/unit/halftone.test.ts`, `hero.spec.ts`.
-- **(Bila disetujui) Pekerja 4 · T17.2–T17.3** gambar proyek (Fase 17) sesuai `docs/12-v2.md` §D, karena strip media bergantung padanya.
+- **Pekerja 4 · T17.2, lalu T17.3 per batch** gambar proyek (Fase 17, D57) sesuai `docs/12-v2.md` §D; dimulai setelah T19.1 (token baru). File: `scripts/generate-project-visuals.ts`, template Astro untuk gambar, `content/media/projects/<slug>/*`, frontmatter `images` di studi kasus, tes gambar.
 
 ### Gelombang C (paralel, setelah B)
 - **Pekerja 1 · T19.6 Beranda**
@@ -282,6 +314,7 @@ Cara kerja sama dengan Fase 18 (permintaan pemilik): rencana dan review oleh Opu
 - **Pekerja 3 · T19.8 Studi kasus**
   - `↖ BACK TO WORK` (Button `dark`, fixed kiri atas, desktop); judul 80 px; garis; tombol tautan proyek di kanan; deskripsi 16 px kolom kiri; fakta ROLE/YEAR/RESULT/STACK sebagai baris mono kecil; galeri **dua kolom** `MediaFrame` (gap 24 px); isi Markdown dengan judul 32 px; `[ NEXT PROJECT ]` judul 80 px.
   - File: `src/pages/[...locale]/projects/[slug].astro`, `src/components/projects/ProjectFigure.astro`.
+- **Pekerja 5 · T17.3 (batch berikutnya) dan T17.4** Portfolio PDF bergambar (D57), setelah semua batch T17.3; file: `src/components/print/PortfolioDocument.astro`, `docs/09-pdf-generation.md`, tes PDF. CV PDF tetap tanpa gambar.
 - **Pekerja 4 · T19.9 About dan halaman lain**
   - About: hero potret halftone (dari T19.5) + bilah info; pengalaman/pendidikan/penghargaan sebagai baris "core value" (label, judul 40–72 px kiri, teks kanan, garis tergambar).
   - Statistik, `/cv/`, `/messages/*`, 404: skala baru, `Button`, reveal.
@@ -290,18 +323,19 @@ Cara kerja sama dengan Fase 18 (permintaan pemilik): rencana dan review oleh Opu
 ### Gelombang D (manajer)
 - **T19.10** HP dan tablet: §1.15 di semua halaman (412, 768, 1024): pil hampir penuh, panel ke menu, strip/galeri bisa digeser, kolom layanan jadi kartu geser, tombol lengket selebar layar, tidak ada gulir menyamping.
 - **T19.11** QA dan performa: axe tanpa pelanggaran di kedua tema; tanpa JS; reduced motion; keyboard penuh (menu, baris yang terbuka, galeri); Lighthouse semua halaman (HP) ≥ 90/95; LCP/CLS; anggaran JS (§3.5) dicatat; uji Firefox (tanpa View Transitions) dan Safari (bila tersedia); `/security-review` (script awal, CSP, loader).
-- **T19.Z** Penutupan Fase 19 (AGENTS.md §2a), rilis **2.1.0**: review subagent seluruh fase, screenshot berdampingan dengan lamalama (lokal, tidak di-commit), merge `phase/19` → `main`, deploy, tag `v2.1.0`, cek live, laporan ke pemilik.
+- **T19.Z** Penutupan Fase 19 **dan Fase 17** (AGENTS.md §2a; T17.5 digabung di sini, D57), rilis **2.1.0**: review subagent seluruh fase, screenshot berdampingan dengan lamalama (lokal, tidak di-commit), merge `phase/19` → `main`, deploy, tag `v2.1.0`, cek live, laporan ke pemilik.
 
 ### Ringkasan kepemilikan file per gelombang
 | Gelombang | Pekerja | File utama (tidak tumpang tindih) |
 |---|---|---|
-| A | manajer | `tokens.css`, `global.css`, `BaseLayout.astro`, `package.json`, `src/lib/motion/`, `src/components/ui/` |
+| A | manajer | `tokens.css`, `global.css`, `BaseLayout.astro`, `package.json`, `src/lib/motion/`, `src/components/ui/`, `src/lib/brand/`, `scripts/generate-brand.ts`, `public/favicon*`, `public/apple-touch-icon.png`, `og-template.astro` |
 | B | 1 | `layout/Loader*`, `styles/transitions.css`, skrip mask |
 | B | 2 | `components/layout/*` (kecuali Loader), `lib/pixel-icons.ts` |
 | B | 3 | `components/hero/*`, `components/home/halftone.ts`, skrip halftone, `assets/halftone/` |
 | C | 1 | `index.astro`, `components/home/*` (kecuali halftone), `projects/{SelectedProjects,WorkRow}`, `journey/*`, `contact/*`, `messages/Messages.astro`, `profile.yaml` |
 | C | 2 | `projects/index.astro`, `projects/{ProjectFilter,ProjectIndex,ProjectRow}` |
 | C | 3 | `projects/[slug].astro`, `projects/ProjectFigure.astro` |
+| B–C | 4/5 | Fase 17: `scripts/generate-project-visuals.ts`, `content/media/projects/`, frontmatter `images`, `PortfolioDocument.astro`, `docs/09` |
 | C | 4 | `about.astro`, `about/*`, `stats*`, `cv.astro`, `messages/*.astro` (halaman), `404.astro` |
 | semua | manajer | `src/lib/i18n/ui.ts`, tes bersama, `PROGRESS.md`, `CHANGELOG.md`, `docs/` |
 
@@ -326,4 +360,4 @@ Cara kerja sama dengan Fase 18 (permintaan pemilik): rencana dan review oleh Opu
 | Pekerja Haiku tidak mengirim laporan | Manajer membaca diff tiap pekerja (pengalaman Fase 18) |
 
 ## 9. Urutan dan perkiraan
-T19.0 (pemilik) → A (T19.1, T19.2) → B (T19.3, T19.4, T19.5 [+ T17.2–T17.3]) paralel → C (T19.6–T19.9) paralel → D (T19.10, T19.11) → T19.Z. Perkiraan kerja agent: gelombang A ±1 sesi, B ±1–2 sesi, C ±2 sesi, D + penutupan ±1 sesi.
+T19.0 + T19.0b (pemilik memilih logo) → A (T19.1, T19.1b, T19.2) → B (T19.3, T19.4, T19.5, T17.2 + batch pertama T17.3) paralel → C (T19.6–T19.9, batch T17.3 berikutnya, T17.4) paralel → D (T19.10, T19.11) → T19.Z. Perkiraan kerja agent: gelombang A ±1 sesi, B ±1–2 sesi, C ±2 sesi, D + penutupan ±1 sesi.

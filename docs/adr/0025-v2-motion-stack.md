@@ -1,6 +1,6 @@
 # 0025 · v2.1: gerak ala lamalama tanpa framework animasi
 
-- **Status:** Proposed (menunggu jawaban pemilik atas D45–D55 di [`docs/13-v2-fidelity.md`](../13-v2-fidelity.md) §4)
+- **Status:** Proposed (menunggu jawaban pemilik atas D45–D56 di [`docs/13-v2-fidelity.md`](../13-v2-fidelity.md) §4)
 - **Tanggal:** 2026-12-20
 - **Melengkapi:** [0021](0021-v2-lamalama.md) (bahasa desain lamalama). [0007](0007-threejs-progressive-enhancement.md) tetap berlaku: isi selalu HTML dan lengkap tanpa JS.
 

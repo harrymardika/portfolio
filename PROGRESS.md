@@ -3,7 +3,7 @@
 > Satu-satunya sumber kebenaran tentang status proyek. **Perbarui setiap kali menyelesaikan atau menghentikan tugas.**
 > Legenda: `[ ]` belum · `[~]` sedang dikerjakan (tulis siapa) · `[x]` selesai · `[!]` terblokir (tulis alasannya)
 
-**Terakhir diperbarui:** 2026-12-20 · **Fase aktif:** Fase 19 (v2.1, kesetiaan pada lamalama.com) · **Tugas berikutnya:** T19.0 (pemilik menjawab D45–D55 di `docs/13-v2-fidelity.md` §4); Fase 17 menunggu keputusan dijalankan bersamaan
+**Terakhir diperbarui:** 2026-12-20 · **Fase aktif:** Fase 19 (v2.1, kesetiaan pada lamalama.com) · **Tugas berikutnya:** T19.0 (pemilik menjawab D45–D56 di `docs/13-v2-fidelity.md` §4); Fase 17 dikerjakan bersamaan dengan Fase 19 (D57)
 
 ## Ringkasan
 
@@ -26,7 +26,7 @@
 | 14 | Beranda "full 3D" persis artifact: ruangan selayar penuh, kamera bergerak (§H2, D22) | ✅ Selesai 2026-10-13 (rilis 1.6.0) |
 | 15 | ~~Halaman lain (Projects, About, Statistik, 404) dalam ruang 3D yang sama (§H)~~ | ❌ Dibatalkan 2026-10-28 (D23, digantikan versi 2) |
 | 16 | Perbaikan dan konten: deploy, Kind words, PIMNAS dan Decklify, evaluasi CV per posisi, tracker issue, AI editor Kind words (`docs/12-v2.md` §A–C2) | ✅ Selesai 2026-10-30 (rilis 1.6.1 dan 1.7.0) |
-| 17 | Gambar proyek (3 per proyek) dan Portfolio PDF bergambar (`docs/12-v2.md` §D) | Belum (rilis 1.8.0) |
+| 17 | Gambar proyek (3 per proyek) dan Portfolio PDF bergambar (`docs/12-v2.md` §D) | Berjalan bersamaan dengan Fase 19 (D57); tidak ada rilis 1.8.0 terpisah, ikut rilis 2.1.0 |
 | 18 | **Versi 2**: tampilan ala lamalama.com, ruangan 3D diganti (`docs/12-v2.md` §E, ADR 0021) | ✅ Selesai, rilis **2.0.0** tayang 2026-12-20 (PR #40, tag `v2.0.0`) |
 | 19 | **v2.1**: kesetiaan penuh pada lamalama.com: skala huruf, loader, kursor, gerak saat scroll, transisi halaman, halftone (`docs/13-v2-fidelity.md`, ADR 0025 usulan) | Rencana, menunggu tinjauan pemilik (rilis 2.1.0) |
 
@@ -74,7 +74,7 @@ Tiga gambar per studi kasus (sampul, diagram, hasil), jujur dan dibuat skrip; ti
   - Kriteria: setiap proyek di Portfolio PDF EN/ID menampilkan sampul dan gambar hasil (diagram bila muat); ukuran PDF wajar (target dicatat di `docs/09-pdf-generation.md`); CV PDF dan tujuh varian tetap tanpa gambar (ATS); tes PDF diperbarui.
 
 ---
-- [ ] **T17.5** Penutupan Fase 17 (AGENTS.md §2a), rilis 1.8.0
+- [ ] **T17.5** Penutupan Fase 17 (AGENTS.md §2a), **digabung ke T19.Z, rilis 2.1.0** (D57; semula 1.8.0)
   - Kriteria: seperti T13.7; `docs/04-content-guide.md` menjelaskan `images` dan `visuals.yaml`; laporan ke pemilik.
 
 ## Fase 18: Versi 2, tampilan ala lamalama.com (`docs/12-v2.md` §E; ADR 0021; D23, D28)
@@ -111,8 +111,10 @@ Aturan untuk semua tugas Fase 18:
 
 Rencana lengkap, hasil pengamatan, spesifikasi, dan pembagian file per pekerja ada di `docs/13-v2-fidelity.md`. Aturan Fase 18 tetap berlaku (fitur lama tidak hilang, utuh tanpa JS, reduced motion, Lighthouse ≥ 90/95, kontras, PDF tidak berubah, hanya bahasa desain yang ditiru, cara kerja Opus/Sonnet/Haiku). Branch `phase/19`, merge ke `main` sekali di T19.Z.
 
-- [ ] **T19.0** Tinjauan pemilik: jawab D45–D55 (§4), apakah Fase 17 berjalan bersamaan; ADR 0025 jadi *Accepted*
+- [ ] **T19.0** Tinjauan pemilik: jawab D45–D56 (§4) (Fase 17 bersamaan: sudah dijawab, D57); ADR 0025 jadi *Accepted*
+- [ ] **T19.0b** Desain logo sederhana ala lamalama (tanda piksel satu warna di grid 8×8, bukan "LL"): pratinjau 3–4 varian, pemilik memilih (D56, permintaan pemilik 2026-12-20)
 - [ ] **T19.1** Token, grid 12/6 kolom, skala huruf baru (H1 72 px, judul seksi 80 px, nama proyek 20 px, teks 16/1,4, label mono 10 px), font, aksen (§5.1–5.3)
+- [ ] **T19.1b** Logo dan favicon: `Logo.astro` di pil, favicon v1 hijau-emas diganti, PNG 32/180 px dari satu data grid, logotype di bilah info dan OG (§5.6)
 - [ ] **T19.2** Inti gerak `src/lib/motion/` (reveal per baris, acak teks mono, garis tergambar, media), `Button`, `MediaFrame`, smooth scroll (§5.4–5.5)
 - [ ] **T19.3** Loader (persen + grid piksel, sekali per sesi) dan transisi halaman dither (gelombang B, pekerja 1)
 - [ ] **T19.4** Pil (blur, logo piksel per seksi, teks diacak), menu yang memanjang dari pil, panel kanan yang menutup saat scroll, label kursor, bilah info (gelombang B, pekerja 2)
@@ -123,7 +125,9 @@ Rencana lengkap, hasil pengamatan, spesifikasi, dan pembagian file per pekerja a
 - [ ] **T19.9** About (potret halftone, baris "core value") dan halaman lain (gelombang C, pekerja 4)
 - [ ] **T19.10** HP dan tablet (412, 768, 1024)
 - [ ] **T19.11** QA: axe, tanpa JS, reduced motion, keyboard, Lighthouse, anggaran JS, Firefox/Safari, `/security-review`
-- [ ] **T19.Z** Penutupan Fase 19 (AGENTS.md §2a), rilis **2.1.0**
+- [ ] **T19.Z** Penutupan Fase 19 dan Fase 17 (AGENTS.md §2a; termasuk T17.5), rilis **2.1.0**
+
+**Fase 17 berjalan bersamaan (D57):** T17.2 di gelombang B setelah T19.1 (token baru), T17.3 per batch di gelombang B–C dengan tinjauan pemilik tiap batch, T17.4 di gelombang C, T17.5 digabung ke T19.Z.
 
 Kriteria penerimaan, file yang terdampak, dan risiko tiap tugas: `docs/13-v2-fidelity.md` §6–8.
 
@@ -176,7 +180,8 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 | D42 | Foto | Hanya avatar kecil di panel kanan atas, bukan foto besar di hero |
 | D43 | Journey v2 | Daftar baris tahun · judul · keterangan |
 | D44 | Sisa 3D | **Tidak ada**; hero = pola titik + kanvas 2D + kotak deteksi aksara ꦲ |
-| D45–D55 | v2.1 (Fase 19) | **Menunggu pemilik**: loader, smooth scroll, transisi halaman, media hero, aksen, font, seksi WHAT I DO, teks pil, Journey, aksara, panel kanan (`docs/13-v2-fidelity.md` §4) |
+| D57 | Fase 17 dan Fase 19 (2026-12-20) | **Bersamaan**: T17.2 setelah T19.1, T17.3 per batch di gelombang B–C, T17.4 di gelombang C, T17.5 digabung ke T19.Z; rilis gabungan 2.1.0 (tanpa 1.8.0) |
+| D45–D56 | v2.1 (Fase 19) | **Menunggu pemilik**: loader, smooth scroll, transisi halaman, media hero, aksen, font, seksi WHAT I DO, teks pil, Journey, aksara, panel kanan, logo (`docs/13-v2-fidelity.md` §4) |
 | D37 | Pindah server | **`decklify-server`** (berbagi host dengan Decklify), laptop rumah dimatikan; project compose `harry-portfolio` terpisah, port 8082, tunnel Cloudflare sendiri; baris `image prune` di `update.sh` dibiarkan (2026-12-14) |
 
 **Dijawab pemilik 2026-10-10 sebelum pergi** (Fase 13 dikerjakan tanpa pemilik):
@@ -206,9 +211,11 @@ Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / be
 
 ### 2026-12-20 · Claude Code (Opus) · T19.0 rencana Fase 19 (v2.1)
 - **Permintaan pemilik:** situs belum sesuai lamalama.com (ukuran huruf, loader, efek kursor, efek scroll); minta rencana lanjutan yang detail, belum dikerjakan.
-- **Dikerjakan:** pengamatan langsung lamalama.com dengan Playwright (beranda, Work, studi kasus, About, menu, hover, scroll, transisi; 1440 dan 412) dan pengukuran situs kita dengan cara yang sama. Rencana di `docs/13-v2-fidelity.md` (pengamatan §1, selisih §2, keputusan D45–D55 §4, spesifikasi §5, 13 tugas dalam 4 gelombang §6), ADR 0025 (usulan). Screenshot pengamatan hanya lokal (`.playwright-mcp/lama/`, di-gitignore).
+- **Dikerjakan:** pengamatan langsung lamalama.com dengan Playwright (beranda, Work, studi kasus, About, menu, hover, scroll, transisi; 1440 dan 412) dan pengukuran situs kita dengan cara yang sama. Rencana di `docs/13-v2-fidelity.md` (pengamatan §1, selisih §2, keputusan D45–D56 §4, spesifikasi §5, 15 tugas dalam 4 gelombang §6), ADR 0025 (usulan). Screenshot pengamatan hanya lokal (`.playwright-mcp/lama/`, di-gitignore).
 - **Temuan utama:** H1 kita 176 px vs 72 px; judul baris proyek 56 px kapital vs 20 px huruf biasa; tidak ada loader, smooth scroll, reveal, acak teks, label kursor, transisi halaman, atau media halftone.
-- **Berikutnya:** pemilik menjawab D45–D55; lalu T19.1.
+- **Tambahan pemilik (hari yang sama):** buat logo sederhana seperti lamalama → T19.0b (desain, pratinjau varian) dan T19.1b (logo, favicon, OG), D56, §1.16 dan §5.6. Favicon sekarang ternyata masih hijau-emas sisa v1.
+- **Dijawab pemilik:** Fase 17 dikerjakan bersamaan dengan Fase 19 (D57); penutupannya digabung, rilis 2.1.0.
+- **Berikutnya:** pemilik menjawab D45–D56 dan memilih logo; lalu T19.1.
 
 ### 2026-12-20 · Claude Code (Opus) · T18.8 rilis 2.0.0 tayang
 - **Dikerjakan:** review subagent seluruh fase (1 blocker: kontras aksen di tema terang, karena tes axe "terang" ternyata menguji tema gelap; plus 11 perbaikan) dan `/security-review` (tanpa temuan); semua diperbaiki di `a9b9706`/`1796ba6`. PR #40 di-merge (`1539371`), tag `v2.0.0`, deploy sukses, situs live dicek (halaman EN/ID, Projects, studi kasus, About, Statistik, CV, pesan, PDF, `/api/health`, OG, CSP baru `worker-src 'none'`). Setelah cek live: kotak aksara ꦲ di HP dirapikan (huruf keluar kotak) dan digeser agar tidak tertutup panel Downloads di 1440 px.
