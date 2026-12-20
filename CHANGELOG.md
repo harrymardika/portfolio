@@ -5,6 +5,10 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-20
+
+Version 2: a new look inspired by lamalama.com, case study images, and no 3D.
+
 ### Removed
 - The 3D room, `three`, and its inline CSP hash; the home page no longer ships about 158 KB of 3D JavaScript (T18.7, D44).
 

@@ -3,7 +3,7 @@
 > Satu-satunya sumber kebenaran tentang status proyek. **Perbarui setiap kali menyelesaikan atau menghentikan tugas.**
 > Legenda: `[ ]` belum · `[~]` sedang dikerjakan (tulis siapa) · `[x]` selesai · `[!]` terblokir (tulis alasannya)
 
-**Terakhir diperbarui:** 2026-12-20 · **Fase aktif:** Fase 17 (gambar proyek) dan Fase 18 (v2) · **Tugas berikutnya:** T18.1 di branch `phase/18` (T18.0 disetujui; T17.2–T17.5 menyusul)
+**Terakhir diperbarui:** 2026-12-20 · **Fase aktif:** penutupan Fase 18 (T18.8, rilis 2.0.0) · **Tugas berikutnya:** review, merge `phase/18` ke `main`, lalu T17.2–T17.5 (gambar proyek)
 
 ## Ringkasan
 
@@ -27,7 +27,7 @@
 | 15 | ~~Halaman lain (Projects, About, Statistik, 404) dalam ruang 3D yang sama (§H)~~ | ❌ Dibatalkan 2026-10-28 (D23, digantikan versi 2) |
 | 16 | Perbaikan dan konten: deploy, Kind words, PIMNAS dan Decklify, evaluasi CV per posisi, tracker issue, AI editor Kind words (`docs/12-v2.md` §A–C2) | ✅ Selesai 2026-10-30 (rilis 1.6.1 dan 1.7.0) |
 | 17 | Gambar proyek (3 per proyek) dan Portfolio PDF bergambar (`docs/12-v2.md` §D) | Belum (rilis 1.8.0) |
-| 18 | **Versi 2**: tampilan ala lamalama.com, ruangan 3D diganti (`docs/12-v2.md` §E, ADR 0021) | Belum (rilis 2.0.0) |
+| 18 | **Versi 2**: tampilan ala lamalama.com, ruangan 3D diganti (`docs/12-v2.md` §E, ADR 0021) | ✅ Selesai di branch `phase/18` (rilis 2.0.0; menunggu T18.8: review dan merge) |
 
 Progres keseluruhan: **Fase 0–14 dan 16 selesai (Fase 15 dibatalkan); situs online sejak 2026-10-06, chatbot dan formulir kesan & pesan sejak 2026-10-09, tampilan Giok → Nila sejak 2026-10-10, beranda "full 3D" sejak 2026-10-13, Decklify lengkap, CV per posisi dengan proyek pilihan, tracker permintaan, dan AI editor Kind words sejak 2026-10-30 (rilis 1.7.0). Berikutnya Fase 17–18 (versi 2): `docs/12-v2.md`**
 
@@ -103,7 +103,7 @@ Aturan untuk semua tugas Fase 18:
   - Kriteria: `src/scenes/room/`, `earlyMode` dan `html[data-room-3d]` (beserta hash CSP-nya), token `--room-*`/Giok → Nila, dependency `three` dan `@types/three`, tes yang hanya menguji 3D (diganti tes setara bila fiturnya tetap) dihapus; `docs/02-architecture.md` §6 diselaraskan; gambar proyek dibuat ulang dengan token v2 (`generate-project-visuals`).
 
 ---
-- [ ] **T18.8** Penutupan Fase 18 (AGENTS.md §2a), rilis **2.0.0**
+- [~] **T18.8** (Claude Code (Opus)) Penutupan Fase 18 (AGENTS.md §2a), rilis **2.0.0**
   - Kriteria: seperti T13.7; review subagent dan `/security-review` seluruh fase; screenshot berdampingan dengan lamalama.com (desktop/HP × gelap/terang); merge `phase/18` → `main`, deploy, tag `v2.0.0`, cek live; laporan ke pemilik.
 
 ## Keputusan pemilik
@@ -182,6 +182,12 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 
 Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / belum / langkah berikutnya / catatan. Entri terbaru di atas. Simpan sekitar 5 entri terakhir di sini; entri yang lebih lama dipindah ke [`docs/progress-archive.md`](docs/progress-archive.md) agar file ini tetap ringkas.
 
+### 2026-12-20 · Claude Code (Sonnet, manajer) · T18.8 penutupan Fase 18 · ringkasan fase
+- **Dibangun:** versi 2 situs: token arang/krem dengan satu aksen merah sinyal, Host Grotesk + IBM Plex Mono, tema gelap bawaan (T18.1); navigasi pil, panel kanan atas, bilah info (T18.2); beranda baru dengan hero pola titik, About, Selected work bergambar, marquee, Journey berbaris, Kind words, Contact (T18.3); Projects berbaris dan studi kasus baru (T18.4); About, Statistik, CV, pesan, 404, dan kartu OG (T18.5); fokus, hover, token lama dihapus (T18.6); ruangan 3D, `three`, dan kodenya dihapus (T18.7). Lighthouse HP 100 di semua halaman (stats: best practices 96); JS beranda ±2 KB gzip, dari ±158 KB.
+- **Keputusan pemilik:** D38–D44 (arah v2, Host Grotesk, aksen merah sinyal, navigasi pil dan marquee, avatar kecil di panel, Journey berbaris, tanpa 3D).
+- **Sisa untuk pemilik:** Fase 17: gambar untuk semua studi kasus (T17.2–T17.3) dan Portfolio PDF bergambar (T17.4), lalu rilis 1.8.0 (T17.5). Kartu OG v2 selesai. Setelah review, merge `phase/18` ke `main` dan deploy 2.0.0; cek situs live (EN/ID, PDF, statistik).
+- **Catatan:** `docs/02-architecture.md` §6 sudah menggambarkan beranda tanpa 3D; ADR lama tidak diubah.
+
 ### 2026-12-20 · Claude Code (Sonnet, manajer; 3 pekerja Haiku) · T18.3, T18.5 (OG), T18.6, T18.7 (gelombang 4)
 - **Dikerjakan:** T18.3 beranda v2 (hero titik + kanvas 2D + kotak deteksi `HA · AKSARA`, About dari `profile.summary` dan `stats`, Selected work maks. 4 baris dengan strip gambar, marquee organisasi, Journey berbaris, Kind words, Contact), tanpa field `content/` baru. T18.7 menghapus `src/scenes/`, `src/components/room/`, `three`, hash CSP skrip ruangan awal, dan tes khusus 3D. Kartu OG bergaya v2. T18.6: cincin fokus `--fg`, hover/transisi CSS (mati untuk reduced motion), token lama dihapus kecuali palet cetak, widget Ask Harry dipindah ke token v2, judul `text-fg`, ringkasan About di HP 22 px.
 - **Angka:** Lighthouse HP (median 3 run, tanpa GPU) 100/100/100/100 di semua halaman kecuali `/stats/` best practices 96. JS inline gzip per halaman: beranda ≈ 2,0 KB, `/projects/` ≈ 1,5 KB, `/about/` ≈ 1,3 KB, studi kasus ≈ 1,1 KB; sebelumnya ±158 KB gzip JS 3D di beranda (v1.6.0).
@@ -203,55 +209,3 @@ Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / be
 ### 2026-12-20 · Claude Code (Opus) · T18.0 pratinjau v2 disetujui
 - **Dikerjakan:** kanvas pratinjau (beranda, Projects, studi kasus; desktop 1440 dan HP 412; Tweaks tema/aksen/font) dari isi asli `content/`; pemilik menyetujui semua usul (D38–D44). Spesifikasi lengkap ditulis di `docs/12-v2.md` §E2; markup pratinjau disalin ke `docs/design/v2-preview/`.
 - **Berikutnya:** T18.1 fondasi (token, Host Grotesk, label/chip, tema gelap bawaan), lalu T18.2/T18.4/T18.5 paralel. Semua di `phase/18`.
-
-### 2026-12-20 · Claude Code (Opus) · T17.1 skema dan tampilan gambar proyek
-- **Dikerjakan:** field `images` (maks. 3; `src` relatif ke `content/`, `alt` EN wajib, `kind` cover/diagram/result, tiap jenis sekali) menggantikan `cover` yang tidak pernah dipakai; menu Pages CMS. Halaman studi kasus: sampul di atas (eager), diagram dan hasil di bawah teks (lazy), lebar/tinggi tetap dari file (tanpa CLS). Kartu Projects menampilkan sampul atau gambar pertama (dekoratif, `alt` kosong). Tiga gambar lama (reclaimyt desain dan prototipe, dompet-juara dashboard) dipindah dari body EN/ID ke `images`.
-- **Tes:** unit (skema, urutan, thumbnail, file ada), e2e per studi kasus bergambar (alt, ukuran, termuat, lazy, thumbnail; diturunkan dari `content/`), axe untuk satu halaman ID bergambar.
-- **Catatan:** Portfolio PDF kini tanpa dua gambar reclaimyt (sebelumnya ikut dari body tanpa gaya); T17.4 menambahkan gambar ke PDF dengan rapi.
-- **Berikutnya:** T18.0 pratinjau v2 (pilihan pemilik: T17.1 dulu, lalu Fase 18; T17.2–T17.5 menyusul).
-
-### 2026-12-20 · Claude Code (Opus) · T17.0g XLSMART (#38) dan workflow Kind words (#39)
-- **#38:** nama organisasi menjadi "PT XLSMART Telecom Sejahtera Tbk"; poin XLSMART ditulis ulang menjadi 3 (review per persona → usulan perbaikan; benchmark pesaing; uji E2E/UI-UX, mockup, sistem rekomendasi fitur) dari fakta yang sama, tanpa info baru.
-- **#39:** workflow Kind words gagal sejak 2026-11-27 karena `GET /api/messages/approved` menjawab 404: layanan pesan mati selama `MESSAGES_ADMIN_TOKEN` belum ada di server (pindah ke decklify-server, D37). Token sudah dipasang pemilik; dijalankan manual 2026-12-20 mode `publish` dan `notify`, keduanya sukses. Tanpa perubahan kode.
-- **Berikutnya:** T17.1 (pilihan pemilik: sebelum Fase 18), lalu T18.0 pratinjau v2.
-
-### 2026-12-20 · Claude Code (Opus) · T17.0f XLSMART + key chatbot di decklify-server
-- **Dikerjakan:** entri XLSMART AI Product Intern (MagangHub Kemnaker, 2026-11 s.d. sekarang) dengan dua poin umum: review produk AI generatif per persona dan benchmark pesaing; uji E2E dan UI/UX, mockup template, sistem rekomendasi fitur. Nama produk, angka internal, dan temuan sengaja tidak ditulis (kerahasiaan perjanjian magang). Tes e2e "experience is newest first" kini menurunkan peran terbaru dari `content/experience.yaml`.
-- **Agar CV umum ID tetap 2 halaman:** Green Leadership Indonesia disembunyikan dari CV (`show_on_cv: false`, keputusan pemilik; tetap di web). CV EN muat tanpa itu; CV ID meluap ±6 baris.
-- **Server:** `ASSISTANT_GEMINI_API_KEY` dan `ASSISTANT_GROQ_API_KEY` disalin langsung dari `mardika-server` ke `/opt/portfolio/.env` di `decklify-server` (nilai tidak pernah tampil), `ASSISTANT_ENABLED=true`, `docker compose up -d assistant`. Health publik `/api/ask/health` → `enabled: true`. Backup `.env` lama: `/opt/portfolio/.env.bak-2026-12-20` (mode 600; hapus bila tidak perlu).
-- **Masih menunggu pemilik (dari D37):** hapus `/opt/portfolio/.env.bak-2026-12-20` setelah chatbot terbukti normal (berisi key asli); `CF_API_TOKEN` + `CF_ZONE_ID`, ~~`MESSAGES_ADMIN_TOKEN`~~ (sudah, lihat #39), cron backup statistik, segarkan token tunnel.
-
-### 2026-12-14 · Claude Code (Sonnet) · T17.0e Google Scholar dan ResearchGate (#36)
-- **Dikerjakan:** dua platform sosial baru (`scholar`, `researchgate`) di `profile.yaml`, skema, ikon, footer, kontak, `sameAs`, statistik klik, Pages CMS; CV menambah hanya Scholar (persetujuan pemilik). Footer kini *wrap* (7 ikon membuat HP 320 px bisa digeser menyamping).
-- **Catatan:** halaman 1 CV ID sangat pas: satu baris tambahan mendorong Sertifikasi ke halaman 3. Karena itu tautan Scholar menempel di baris Publikasi, bukan di kepala CV.
-
-### 2026-12-14 · Claude Code (Sonnet) · pindah deploy ke decklify-server (D37)
-- **Dikerjakan:** stack `harry-portfolio` (web, stats, assistant, cloudflared) dipasang di `/opt/portfolio` pada `decklify-server`, terpisah dari 8 container Decklify yang tidak tersentuh; `WEB_PORT=8082`; tunnel Cloudflare baru (`compose.override.yml` hanya di server, token di `.env`); `portfolio-update.timer` aktif (putaran pertama sukses). `https://harry.mardika.my.id/` kembali 200. Dokumen diperbarui: `docs/10` §1 dan §5.2/§6.3, `docs/07` (catatan server). Deploy yang merah sejak Desember diperbaiki (tes e2e masih menuntut sertifikat Alibaba yang sudah kedaluwarsa; `e458722`).
-- **Belum (menunggu pemilik):** `CF_API_TOKEN` + `CF_ZONE_ID` di `.env` (cache Cloudflare belum otomatis dihapus tiap deploy); backup statistik harian (cron); segarkan token tunnel (sempat tampil di chat); chatbot masih mati (belum ada key).
-- **Catatan:** file di repo (compose, `update.sh`) tidak berubah dan disalin apa adanya ke server. Saat menyalin versi baru, `compose.override.yml` dan `.env` di server harus tetap ada (jangan ikut tertimpa). Route tunnel harus `http://web:8080`; `localhost:8080` salah untuk `cloudflared` di container (error 1033/502).
-
-### 2026-11-10 · Claude Code (Opus) · rapikan repo (permintaan pemilik)
-- **Dikerjakan:** daftar tugas Fase 0–16 dan log lama dipindah ke `docs/progress-archive.md` (`PROGRESS.md` 442 → ±190 baris); 14 branch `drafts/case-study-*` yang sudah di-merge dihapus dari GitHub (aman: proyek yang sudah punya studi kasus tidak didraf ulang); tes format angka memakai `js-yaml` (paket `yaml` tidak tercantum di `package.json`); cache lokal (±105 MB: `.lighthouseci`, `.playwright-mcp`, `dist*`, `build-meta*`, `test-results`) dihapus.
-- **Diperiksa, tidak dibuang:** `knip` tidak menemukan dependency yang tak terpakai; dua "file tak terpakai" (`scripts/precompress.ts`, `scripts/serve-build.ts`) ternyata dipakai Dockerfile dan Lighthouse; ekspor yang hanya dipakai di file sendiri dibiarkan. Kode 3D (`src/scenes/`) baru dibuang di Fase 18 (ADR 0021).
-
-### 2026-11-09 · Claude Code (Opus) · T17.0b–c publikasi, BNSP, Penulisan Ilmiah (rilis 1.7.2)
-- **Dikerjakan:** `content/publications.yaml` + skema (`status` published/accepted/submitted, DOI tanpa resolver), Pages CMS, bagian Publikasi di About, CV umum + 7 varian, halaman profil Portfolio PDF, chatbot; studi kasus `aksara-jawa-yolo` EN/ID menautkan DOI. BNSP Associate Data Scientist (2026-07 s.d. 2029-07, nomor sertifikat) di Sertifikasi dan ringkasan varian AI/ML + Data Scientist. PI sebagai poin Pendidikan (judul lengkap di studi kasus Chatbot RAG). CV: baris "Transcript and diploma available on request" di gelar ber-IPK.
-- **Agar CV umum tetap 2 halaman:** poin skripsi dan PI satu baris; penghargaan MAPRES dan Best Student IDCamp disembunyikan dari CV saja (`show_on_cv: false`, sudah tertulis di Pendidikan/Pelatihan; tetap di web); entri CV boleh berlanjut ke halaman berikut di antara poin (judul tetap menempel poin pertama); jarak antarentri sedikit dirapatkan; label situs di kontak CV hanya domain. Semua 16 PDF CV 2 halaman.
-- **Lainnya:** pemeriksa format angka (D16) kini mengabaikan URL (DOI bukan angka desimal). Dokumen pribadi (NPM, tempat/tanggal lahir, nomor ijazah, scan ijazah/transkrip) tidak masuk repo.
-- **Menunggu pemilik:** setelah naskah PI dikirim ke jurnal, pindahkan ke `publications.yaml` dengan `status: submitted` (lewat CMS menu Publikasi atau minta agent).
-
-### 2026-11-09 · Claude Code (Opus) · T17.0 hotfix deploy (rilis 1.7.1)
-- **Penyebab:** 14 draf studi kasus di-merge pemilik (PR #18–#33); versi ringkas pengetahuan chatbot naik ke ±5.107 token (> 5.000), jadi setiap Deploy sejak 2026-11-04 berhenti di langkah `knowledge`.
-- **Perbaikan:** field `brief` (hanya versi ringkas); studi kasus yang tidak `featured` cukup judul, tahun, tag (ADR 0024). Hasil build data asli: ringkas ±4.103/5.000, lengkap ±25.132/30.000 token. `bun run verify` lulus.
-- **Permintaan pemilik yang sama:** publikasi JSCE, sertifikat BNSP, Penulisan Ilmiah, saran ijazah/transkrip → T17.0b–c. Keputusan: D33–D36.
-
-### 2026-10-30 · Claude Code (Opus) · T16.6 penutupan Fase 16 (rilis 1.7.0) · ringkasan fase
-- **Yang dibangun:** deploy jalan lagi (tes `appendEntry` tidak bergantung pada `content/`; batas pengetahuan chatbot diatur ulang, ADR 0022); Kind words pertama tayang dengan terjemahan benar; Decklify ditulis lengkap dari dokumen PKM-K sesuai peran pemilik (D31) dan Finalis PIMNAS 2026, dana Rp8.125.000; evaluasi semua CV per posisi (`docs/cv-evaluation.md`): bagian proyek pilihan, ringkasan per posisi, tanda hubung ATS; tracker permintaan di GitHub Issues (`AGENTS.md` §2b, dipakai pemilik di #35); AI editor Kind words (ADR 0023).
-- **Keputusan pemilik:** D26, D29–D32; batas chatbot (isi studi kasus EN, 30 ribu token); bagian proyek untuk varian yang cocok; alat data tetap dicantumkan; frasa "100% spent and reported" dan "from 38 respondents" dihapus dari CV.
-- **Pelajaran:** `bun run verify` memakai data GitHub tiruan, jadi batas pengetahuan chatbot hanya teruji di build Docker; cek dengan `bun run build` (data asli) bila studi kasus atau repo bertambah (`docs/12-v2.md`, tabel risiko).
-- **Sisa untuk pemilik:** tinjau draf studi kasus yang masih terbuka (termasuk yang bisa menjadi bukti alat data untuk CV Data Engineer/Analyst); saran isi lama di `docs/cv-evaluation.md` §6; nomor HP tetap di luar PDF publik. Hasil PIMNAS (2–7 November): bila ada medali, buat issue di tracker.
-- **Rapikan:** branch remote yang sudah di-merge dihapus (7 draf studi kasus, `kind-words/queue`); tidak ada TODO tersisa; log lama dipindah ke `docs/progress-archive.md`.
-
-### 2026-10-30 · Claude Code (Opus) · T16.5 lanjutan: tinjauan HR blok Decklify
-- **Permintaan pemilik:** hapus "(100% spent and reported)" dan "from 38 respondents", lalu nilai CV sebagai HR. Pemilik juga memutuskan alat data (SQL, Spark, Airflow, BigQuery, BI) tetap dicantumkan.
-- **Dikerjakan:** blok Decklify ditulis ulang menjadi 5 poin (satu gagasan per poin, tim dan PIMNAS di depan, biaya tetap dibulatkan); ringkasan varian Data Analyst, Product Manager, Project Manager disesuaikan; penilaian dan saran berikutnya di `docs/cv-evaluation.md` §6. Semua 16 PDF tetap 2 halaman. Issue #35 (percobaan pemilik) ditriase dan ditutup.

@@ -3,7 +3,7 @@
 Website portfolio pribadi **Harry Mardika** (AI Product Manager; Founder, Decklify), dwibahasa, dengan CV dan Portfolio PDF yang dibuat otomatis, di-host sendiri di server rumah.
 
 - **Live:** https://harry.mardika.my.id (Indonesia: https://harry.mardika.my.id/id/)
-- **Status:** online sejak 2026-10-06. Fase 0–14 dan 16 selesai: chatbot "Tanya Harry" dan formulir kesan & pesan tayang 2026-10-09, tampilan Giok → Nila 2026-10-10 (rilis 1.5.0), beranda "full 3D" 2026-10-13 (rilis 1.6.0), lalu perbaikan dan konten 2026-10-30 (rilis 1.7.0: Decklify lengkap, CV per posisi dengan proyek pilihan, tracker permintaan di GitHub Issues, AI editor Kind words). Berikutnya versi 2 (gambar proyek, tampilan ala lamalama.com): rencana di [`docs/12-v2.md`](docs/12-v2.md). Detail di [`PROGRESS.md`](PROGRESS.md).
+- **Status:** online sejak 2026-10-06. Fase 0–14, 16, dan 18 selesai: chatbot "Tanya Harry" dan formulir kesan & pesan (2026-10-09), CV per posisi dan perbaikan konten (rilis 1.7.x), lalu **versi 2** (rilis 2.0.0, 2026-12-20): tampilan arang dan krem ala lamalama.com, Host Grotesk, tema gelap bawaan, gambar proyek, tanpa 3D. Sisa pekerjaan: gambar untuk semua studi kasus dan Portfolio PDF bergambar (Fase 17, T17.2–T17.5). Rencana di [`docs/12-v2.md`](docs/12-v2.md); detail di [`PROGRESS.md`](PROGRESS.md).
 - **Dokumentasi:** [`docs/`](docs/README.md). Untuk pemilik, mulai dari **[panduan operasional](docs/10-operations.md)**.
 
 ## Fitur
@@ -14,7 +14,7 @@ Website portfolio pribadi **Harry Mardika** (AI Product Manager; Founder, Deckli
 | Satu sumber data | Semua isi (profil, pengalaman, proyek, dll.) ada di [`content/`](content/). Website, CV, dan Portfolio PDF membaca data yang sama. |
 | CV & Portfolio PDF | Dibuat otomatis setiap build (EN dan ID). CV ramah ATS, maks. 2 halaman, tanpa nomor HP. Ditambah 7 CV per posisi (AI/ML, Data Scientist, Data Engineer, Data Analyst, Product Manager, Project Manager, Management Trainee) di `/cv/` (tautan "Resumes" di footer) |
 | Kesan & pesan | Pesan dari orang yang pernah bekerja dengan Harry di beranda (`content/messages.yaml`). Pengunjung bisa menulis lewat formulir `/messages/`; tidak ada yang tampil sebelum pemilik menyetujuinya di halaman privat, lalu pesan masuk lewat Pull Request yang disiapkan AI editor: bahasa tulisan, terjemahan, saran, dan tanda ([ADR 0017](docs/adr/0017-kind-words-form.md), [ADR 0023](docs/adr/0023-kind-words-ai-editor.md)) |
-| Tampilan | Warna "Giok → Nila" ([ADR 0018](docs/adr/0018-giok-nila-room.md)): halaman sebagai ruangan yang berubah pelan dari hijau giok ke biru nila saat scroll, tema terang dan gelap; kontras teks dicek otomatis di setiap titik gradasi |
+| Tampilan | Versi 2 ([ADR 0021](docs/adr/0021-v2-lamalama.md), [`docs/03-design-system.md`](docs/03-design-system.md)): arang dan krem dengan satu aksen merah sinyal, judul Host Grotesk huruf besar, label mono `[ ... ]`, navigasi pil, tema gelap bawaan (terang lewat tombol), kontras teks dicek otomatis di kedua tema |
 | 3D | Tidak ada sejak v2 (D44): Three.js dan ruangan 3D dihapus. Animasi di beranda hanya pola titik kecil di hero (canvas 2D) dan CSS; tanpa JS, isinya tetap lengkap. |
 | Edit dari browser | [Pages CMS](https://app.pagescms.org): setiap simpan menjadi commit dan tayang otomatis ([ADR 0011](docs/adr/0011-pages-cms.md)) |
 | Proyek dari GitHub | Repo yang dipilih di `content/github.yaml` atau ber-topic `portfolio` tampil otomatis, diperbarui tiap 6 jam |
