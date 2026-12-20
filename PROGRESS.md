@@ -3,7 +3,7 @@
 > Satu-satunya sumber kebenaran tentang status proyek. **Perbarui setiap kali menyelesaikan atau menghentikan tugas.**
 > Legenda: `[ ]` belum · `[~]` sedang dikerjakan (tulis siapa) · `[x]` selesai · `[!]` terblokir (tulis alasannya)
 
-**Terakhir diperbarui:** 2026-12-20 · **Fase aktif:** penutupan Fase 18 (T18.8, rilis 2.0.0) · **Tugas berikutnya:** review, merge `phase/18` ke `main`, lalu T17.2–T17.5 (gambar proyek)
+**Terakhir diperbarui:** 2026-12-20 · **Fase aktif:** Fase 17 (gambar proyek) · **Tugas berikutnya:** T17.2 (Fase 18 / 2.0.0 sudah tayang 2026-12-20)
 
 ## Ringkasan
 
@@ -27,7 +27,7 @@
 | 15 | ~~Halaman lain (Projects, About, Statistik, 404) dalam ruang 3D yang sama (§H)~~ | ❌ Dibatalkan 2026-10-28 (D23, digantikan versi 2) |
 | 16 | Perbaikan dan konten: deploy, Kind words, PIMNAS dan Decklify, evaluasi CV per posisi, tracker issue, AI editor Kind words (`docs/12-v2.md` §A–C2) | ✅ Selesai 2026-10-30 (rilis 1.6.1 dan 1.7.0) |
 | 17 | Gambar proyek (3 per proyek) dan Portfolio PDF bergambar (`docs/12-v2.md` §D) | Belum (rilis 1.8.0) |
-| 18 | **Versi 2**: tampilan ala lamalama.com, ruangan 3D diganti (`docs/12-v2.md` §E, ADR 0021) | ✅ Selesai di branch `phase/18` (rilis 2.0.0; menunggu T18.8: review dan merge) |
+| 18 | **Versi 2**: tampilan ala lamalama.com, ruangan 3D diganti (`docs/12-v2.md` §E, ADR 0021) | ✅ Selesai, rilis **2.0.0** tayang 2026-12-20 (PR #40, tag `v2.0.0`) |
 
 Progres keseluruhan: **Fase 0–14 dan 16 selesai (Fase 15 dibatalkan); situs online sejak 2026-10-06, chatbot dan formulir kesan & pesan sejak 2026-10-09, tampilan Giok → Nila sejak 2026-10-10, beranda "full 3D" sejak 2026-10-13, Decklify lengkap, CV per posisi dengan proyek pilihan, tracker permintaan, dan AI editor Kind words sejak 2026-10-30 (rilis 1.7.0). Berikutnya Fase 17–18 (versi 2): `docs/12-v2.md`**
 
@@ -103,7 +103,7 @@ Aturan untuk semua tugas Fase 18:
   - Kriteria: `src/scenes/room/`, `earlyMode` dan `html[data-room-3d]` (beserta hash CSP-nya), token `--room-*`/Giok → Nila, dependency `three` dan `@types/three`, tes yang hanya menguji 3D (diganti tes setara bila fiturnya tetap) dihapus; `docs/02-architecture.md` §6 diselaraskan; gambar proyek dibuat ulang dengan token v2 (`generate-project-visuals`).
 
 ---
-- [~] **T18.8** (Claude Code (Opus)) Penutupan Fase 18 (AGENTS.md §2a), rilis **2.0.0**
+- [x] **T18.8** Penutupan Fase 18 (AGENTS.md §2a), rilis **2.0.0**
   - Kriteria: seperti T13.7; review subagent dan `/security-review` seluruh fase; screenshot berdampingan dengan lamalama.com (desktop/HP × gelap/terang); merge `phase/18` → `main`, deploy, tag `v2.0.0`, cek live; laporan ke pemilik.
 
 ## Keputusan pemilik
@@ -181,6 +181,11 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 ## Log sesi
 
 Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / belum / langkah berikutnya / catatan. Entri terbaru di atas. Simpan sekitar 5 entri terakhir di sini; entri yang lebih lama dipindah ke [`docs/progress-archive.md`](docs/progress-archive.md) agar file ini tetap ringkas.
+
+### 2026-12-20 · Claude Code (Opus) · T18.8 rilis 2.0.0 tayang
+- **Dikerjakan:** review subagent seluruh fase (1 blocker: kontras aksen di tema terang, karena tes axe "terang" ternyata menguji tema gelap; plus 11 perbaikan) dan `/security-review` (tanpa temuan); semua diperbaiki di `a9b9706`/`1796ba6`. PR #40 di-merge (`1539371`), tag `v2.0.0`, deploy sukses, situs live dicek (halaman EN/ID, Projects, studi kasus, About, Statistik, CV, pesan, PDF, `/api/health`, OG, CSP baru `worker-src 'none'`). Setelah cek live: kotak aksara ꦲ di HP dirapikan (huruf keluar kotak) dan digeser agar tidak tertutup panel Downloads di 1440 px.
+- **Cara kerja:** rencana dan review Opus; manajer Sonnet; pekerja Haiku per gelombang di worktree terpisah (file tidak tumpang tindih). Pekerja Haiku sering tidak mengirim laporan akhir, jadi manajer membaca diff-nya.
+- **Berikutnya:** T17.2 (skrip gambar proyek), lalu T17.3–T17.5.
 
 ### 2026-12-20 · Claude Code (Sonnet, manajer) · T18.8 penutupan Fase 18 · ringkasan fase
 - **Dibangun:** versi 2 situs: token arang/krem dengan satu aksen merah sinyal, Host Grotesk + IBM Plex Mono, tema gelap bawaan (T18.1); navigasi pil, panel kanan atas, bilah info (T18.2); beranda baru dengan hero pola titik, About, Selected work bergambar, marquee, Journey berbaris, Kind words, Contact (T18.3); Projects berbaris dan studi kasus baru (T18.4); About, Statistik, CV, pesan, 404, dan kartu OG (T18.5); fokus, hover, token lama dihapus (T18.6); ruangan 3D, `three`, dan kodenya dihapus (T18.7). Lighthouse HP 100 di semua halaman (stats: best practices 96); JS beranda ±2 KB gzip, dari ±158 KB.

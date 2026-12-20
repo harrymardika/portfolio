@@ -5,6 +5,9 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 
 ## [Unreleased]
 
+### Fixed
+- The aksara detection box on the home page: the letter no longer spills out of the box on phones, and the box no longer sits under the Downloads panel at 1440 px.
+
 ## [2.0.0] - 2026-12-20
 
 Version 2: a new look inspired by lamalama.com, case study images, and no 3D.
