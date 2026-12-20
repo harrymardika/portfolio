@@ -47,7 +47,9 @@ test.describe('desktop keyboard', () => {
     await page.keyboard.press('Space');
     await expect(toggle).not.toHaveAttribute('aria-pressed', before ?? '');
 
-    await tabTo(page, page.locator('#mobile-menu a[hreflang="id"]'));
+    // The language links come just before the toggle in the menu.
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.locator('#mobile-menu a[hreflang="id"]')).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/\/id\/$/);
   });

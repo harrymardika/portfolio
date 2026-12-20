@@ -25,35 +25,32 @@ const details = (item: Message): LocalizedText[] =>
 <section
   id="messages"
   aria-labelledby="messages-title"
-  class="scroll-mt-28 border-t border-line"
+  class="scroll-mt-20 border-t border-line"
   data-room-section="messages"
 >
-  <div class="messages-room mx-auto grid max-w-[1120px] gap-12 px-5 py-24 md:px-10">
+  <div class="messages-room mx-auto grid max-w-[1120px] gap-8 px-[clamp(16px,4vw,40px)] py-16 lg:py-24">
     <!-- Heading and invitation together, so the room's copy panel (ADR 0020) never covers the notes. -->
     <div class="grid gap-6" data-room-copy>
-      <h2
-        id="messages-title"
-        class="font-display text-section uppercase after:text-accent after:content-['.']"
-      >
+      <h2 id="messages-title" class="text-h2">
         {t['messages.title']}
       </h2>
-      <p class="flex flex-wrap items-center gap-x-4 gap-y-3 text-muted">
+      <p class="flex flex-wrap items-center gap-x-4 gap-y-2 text-ink-muted">
         {t['messages.invite'].replaceAll('{name}', ownerName)}
         <a
           href={localizePath('/messages/', locale)}
-          class="inline-flex min-h-11 items-center border border-fg px-5 font-mono text-sm tracking-[0.08em] text-fg uppercase transition-colors hover:bg-fg hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
+          class="inline-flex min-h-11 items-center rounded-full border border-line px-5 font-semibold text-forest-ink transition-colors hover:bg-surface"
         >
           {t['messages.leave']}
         </a>
       </p>
     </div>
     {items.length > 0 && (
-      <ul class="notes grid border-t border-line md:grid-cols-2 md:gap-x-10" data-room-slot="notes">
+      <ul class="notes grid gap-5 md:grid-cols-2" data-room-slot="notes">
         {items.map((item) => (
-          <li class="border-b border-line">
-            <figure class="grid h-full content-between gap-5 py-8 m-0">
+          <li>
+            <figure class="grid h-full content-between gap-5 rounded-xl border border-line bg-surface p-6">
               <blockquote
-                class="text-[clamp(1.25rem,2.4vw,1.75rem)] leading-snug text-fg"
+                class="text-lg leading-relaxed text-ink"
                 lang={isFallback(item.message, locale) ? 'en' : undefined}
               >
                 <p>“{localize(item.message, locale)}”</p>
@@ -64,15 +61,15 @@ const details = (item: Message): LocalizedText[] =>
                     href={item.link}
                     rel="nofollow ugc"
                     aria-label={`${t['messages.profile']} ${item.name}`}
-                    class="w-max font-mono text-label uppercase text-fg underline underline-offset-4"
+                    class="w-max font-semibold text-forest-ink underline underline-offset-4"
                   >
                     {item.name} ↗
                   </a>
                 ) : (
-                  <span class="font-mono text-label uppercase text-fg">{item.name}</span>
+                  <span class="font-semibold text-ink">{item.name}</span>
                 )}
                 {details(item).map((text) => (
-                  <span class="text-muted" lang={isFallback(text, locale) ? 'en' : undefined}>
+                  <span class="text-ink-muted" lang={isFallback(text, locale) ? 'en' : undefined}>
                     {localize(text, locale)}
                   </span>
                 ))}
@@ -84,3 +81,19 @@ const details = (item: Message): LocalizedText[] =>
     )}
   </div>
 </section>
+
+<style>
+  /*
+   * The room (ADR 0020): on wide screens the heading, the invitation, and the messages form one column
+   * on the left, the paper notes stand on the floor to its right.
+   */
+  @media (width >= 64rem) {
+    :root[data-room-3d] .messages-room {
+      grid-template-columns: minmax(0, 31rem);
+    }
+
+    :root[data-room-3d] .notes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

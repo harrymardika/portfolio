@@ -92,7 +92,8 @@ const avatar = await getImage({
     const root = askRoot();
     const ready = Boolean(root && !root.hidden && root.querySelector('[data-ask-toggle]'));
     for (const button of document.querySelectorAll<HTMLButtonElement>('[data-ask-open]')) {
-      button.hidden = !ready;
+      // Only write on a change: a write that changes nothing still queues a mutation record.
+      if (button.hidden === ready) button.hidden = !ready;
     }
   }
 
@@ -105,12 +106,11 @@ const avatar = await getImage({
   }
 
   syncAskButtons();
-  // The chat root gets its `hidden` attribute removed by a script after the health check; watch for that.
-  new MutationObserver(syncAskButtons).observe(document.body, {
-    attributes: true,
-    attributeFilter: ['hidden'],
-    subtree: true,
-  });
+  // The chat root gets its `hidden` attribute removed by a script after the health check; watch that element
+  // only (a subtree watch would also fire for every other `hidden` change on the page, such as the filters).
+  const chatRoot = askRoot();
+  if (chatRoot)
+    new MutationObserver(syncAskButtons).observe(chatRoot, { attributes: true, attributeFilter: ['hidden'] });
 </script>
 
 <style>

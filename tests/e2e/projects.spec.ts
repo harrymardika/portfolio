@@ -5,10 +5,10 @@ import { fill } from '../../src/lib/i18n/format';
 import { UI } from '../../src/lib/i18n/ui';
 import { publishedCaseStudies } from './helpers';
 
-test('the header links to Projects and marks the current page', async ({ page, isMobile }) => {
-  // On phones the primary links live in the menu popover (T2.8).
+test('the header links to Projects and marks the current page', async ({ page }) => {
+  // The pages are in the pill's menu popover at every width (T18.2).
   const mainNav = async () => {
-    if (isMobile) await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('button', { name: 'Menu' }).click();
     return page.getByRole('navigation', { name: 'Main' });
   };
   await page.goto('/');

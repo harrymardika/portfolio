@@ -25,7 +25,7 @@ test('switching language keeps the visitor on the same page', async ({ page }) =
   ] as const) {
     await page.goto(from);
     const target = to.startsWith('/id/') ? 'id' : 'en';
-    await page.locator(`a[hreflang="${target}"]`).click();
+    await page.locator(`footer a[hreflang="${target}"]`).click();
     await expect(page).toHaveURL(new RegExp(`${to}$`));
     await expect(page.locator('html')).toHaveAttribute('lang', target === 'id' ? 'id-ID' : 'en-US');
   }
@@ -33,11 +33,11 @@ test('switching language keeps the visitor on the same page', async ({ page }) =
 
 test('the language switch moves between locales and marks the current one', async ({ page }) => {
   await page.goto('/');
-  await page.locator('a[hreflang="id"]').click();
+  await page.locator('footer a[hreflang="id"]').click();
   await expect(page).toHaveURL(/\/id\/$/);
-  await expect(page.locator('a[hreflang="id"]')).toHaveAttribute('aria-current', 'true');
+  await expect(page.locator('footer a[hreflang="id"]')).toHaveAttribute('aria-current', 'true');
 
-  await page.locator('a[hreflang="en"]').click();
+  await page.locator('footer a[hreflang="en"]').click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
 });

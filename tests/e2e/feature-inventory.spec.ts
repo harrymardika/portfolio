@@ -34,21 +34,14 @@ const SOCIAL_NAMES = {
   researchgate: 'ResearchGate',
 };
 
-const isMobile = () => test.info().project.name === 'mobile';
-
 /** The assistant service does not run under `astro preview`; pretend it is on. */
 async function assistantOn(page: Page): Promise<void> {
   await page.route('**/api/ask/health', (route) => route.fulfill({ json: { ok: true, enabled: true } }));
 }
 
-/** Primary navigation links, opening the phone menu first when there is one. */
-async function primaryNav(page: Page, locale: Locale) {
-  const t = UI[locale];
-  if (isMobile()) {
-    await page.getByRole('button', { name: t['nav.menu'] }).click();
-    return page.locator('#mobile-menu');
-  }
-  return page.getByRole('navigation', { name: t['nav.primary'] });
+/** Primary navigation links: they live in the pill's menu at every width (T18.2), which the caller has opened. */
+function primaryNav(page: Page) {
+  return page.locator('#mobile-menu');
 }
 
 for (const locale of LOCALES) {
@@ -68,6 +61,8 @@ for (const locale of LOCALES) {
           'href',
           localizePath(page, other),
         );
+        // The theme toggle lives in the pill's menu (T18.2).
+        await browser.getByRole('button', { name: 'Menu' }).click();
         await expect(browser.getByRole('button', { name: /theme|tema/i })).toBeVisible();
         await expect(browser.getByRole('button', { name: t['ask.open'] })).toBeVisible();
 
@@ -92,7 +87,7 @@ for (const locale of LOCALES) {
         await expect(browser.locator('link[rel="alternate"][hreflang]')).not.toHaveCount(0);
         await expect(browser.locator('meta[property="og:image"]')).toHaveCount(1);
 
-        const nav = await primaryNav(browser, locale);
+        const nav = primaryNav(browser);
         await expect(nav.getByRole('link', { name: t['nav.projects'] })).toHaveAttribute(
           'href',
           path('/projects/'),
@@ -213,7 +208,10 @@ for (const locale of LOCALES) {
         'about.certifications',
         'about.skills',
       ] as const) {
-        await expect(page.getByRole('heading', { name: t[key], exact: true })).toBeVisible();
+        // Section headings are v2 labels: "[ Experience ]".
+        await expect(
+          page.getByRole('heading', { name: new RegExp(`^\\[\\s*${t[key]}\\s*\\]$`) }),
+        ).toBeVisible();
       }
     });
 

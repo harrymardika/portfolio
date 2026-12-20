@@ -74,10 +74,10 @@ test('Indonesian page shows translated headings, highlights, and skills', async 
   await expect(page.locator('#experience li[lang="en"]')).toHaveCount(0);
 });
 
-test('the header links to About', async ({ page, isMobile }) => {
+test('the header links to About', async ({ page }) => {
   await page.goto('/');
-  // On phones the primary links live in the menu popover (T2.8).
-  if (isMobile) await page.getByRole('button', { name: 'Menu' }).click();
+  // The pages are in the pill's menu popover at every width (T18.2).
+  await page.getByRole('button', { name: 'Menu' }).click();
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'About' }).click();
   await expect(page).toHaveURL(/\/about\/$/);
 });

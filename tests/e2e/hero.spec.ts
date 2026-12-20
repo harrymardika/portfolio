@@ -32,7 +32,7 @@ test('the hero is translated on /id/', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Harry Mardika');
   await expect(page.getByText('AI Product Manager di Jakarta')).toBeVisible();
   await expect(page.getByText('Mari membangun sesuatu yang bermanfaat.', { exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Unduh CV' })).toHaveAttribute(
+  await expect(page.locator('main').getByRole('link', { name: 'Unduh CV' })).toHaveAttribute(
     'href',
     '/downloads/Harry-Mardika-CV-ID.pdf',
   );
@@ -149,7 +149,7 @@ test('the hero download starts a real file download', async ({ page, isMobile })
   await page.goto('/');
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('link', { name: 'Download CV' }).click(),
+    page.locator('main').getByRole('link', { name: 'Download CV' }).click(),
   ]);
   expect(download.suggestedFilename()).toBe('Harry-Mardika-CV-EN.pdf');
 });
