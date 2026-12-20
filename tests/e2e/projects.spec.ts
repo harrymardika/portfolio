@@ -95,6 +95,35 @@ test('a card opens its case study, which links back to the list', async ({ page 
   await expect(page).toHaveURL(/\/projects\/$/);
 });
 
+test('a row opens its summary with the ( + ) toggle, without JavaScript', async ({ page }) => {
+  await page.goto('/projects/');
+  const row = page.locator('[data-project]').first();
+  const details = row.locator('details');
+  await expect(details).not.toHaveAttribute('open', '');
+  await row.locator('summary').click();
+  await expect(details).toHaveAttribute('open', '');
+  await expect(details.locator('p').first()).toBeVisible();
+});
+
+test('a case study ends with a link to the next one in the site order, wrapping to the first', async ({
+  page,
+}) => {
+  const studies = publishedCaseStudies();
+  test.skip(studies.length < 2, 'needs two case studies to have a next one');
+  const [first, second] = studies;
+  await page.goto(`/projects/${first?.slug ?? ''}/`);
+  await expect(page.getByRole('link', { name: /Next project/ })).toHaveAttribute(
+    'href',
+    `/projects/${second?.slug ?? ''}/`,
+  );
+  const last = studies[studies.length - 1];
+  await page.goto(`/projects/${last?.slug ?? ''}/`);
+  await expect(page.getByRole('link', { name: /Next project/ })).toHaveAttribute(
+    'href',
+    `/projects/${first?.slug ?? ''}/`,
+  );
+});
+
 test('Indonesian case studies show the Indonesian body when it exists', async ({ page }) => {
   const translated = publishedCaseStudies().find((project) => project.translated);
   test.skip(!translated, 'no case study has an Indonesian body');

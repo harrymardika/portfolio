@@ -1,13 +1,15 @@
 ---
 /**
- * One case study image (T17.1, D25). Width and height come from the file, so the page does not shift
- * while it loads; responsive widths stay within the original size.
+ * One case study image (T17.1, D25; v2 layout T18.4). Width and height come from the file, so the page
+ * does not shift while it loads; responsive widths stay within the original size. A gallery picture
+ * (diagram or result) gets its kind as a mono caption, `[ DIAGRAM ]` or `[ RESULT ]`.
  */
 import { Image } from 'astro:assets';
 
+import Label from '@/components/ui/Label.astro';
 import { localize, type ProjectImage } from '@/lib/content';
 import { contentImage } from '@/lib/content/media';
-import type { Locale } from '@/lib/i18n';
+import { type Locale, UI } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -17,20 +19,35 @@ interface Props {
 }
 
 const { locale, image, eager = false } = Astro.props;
+const t = UI[locale];
 const source = contentImage(image.src);
 // Sharp for 2x screens: the original width stands in for 1520 when the file is smaller.
 const widths = [...new Set([480, 760, 1520].map((width) => Math.min(width, source.width)))];
+// The cover opens the page without a caption; diagrams and results are labelled by kind.
+const caption =
+  image.kind === 'diagram'
+    ? t['projects.kind.diagram']
+    : image.kind === 'result'
+      ? t['projects.kind.result']
+      : undefined;
 ---
 
-<figure class="overflow-hidden rounded-xl border border-line bg-surface" data-project-image={image.kind}>
-  <Image
-    src={source}
-    alt={localize(image.alt, locale)}
-    widths={widths}
-    sizes="(min-width: 800px) 760px, 100vw"
-    loading={eager ? 'eager' : 'lazy'}
-    fetchpriority={eager ? 'high' : undefined}
-    decoding="async"
-    class="block h-auto w-full"
-  />
+<figure class="grid gap-3" data-project-image={image.kind}>
+  <div class="overflow-hidden border border-line bg-surface">
+    <Image
+      src={source}
+      alt={localize(image.alt, locale)}
+      widths={widths}
+      sizes="(min-width: 1120px) 1120px, 100vw"
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
+      decoding="async"
+      class="block h-auto w-full"
+    />
+  </div>
+  {caption && (
+    <figcaption>
+      <Label>{caption}</Label>
+    </figcaption>
+  )}
 </figure>
