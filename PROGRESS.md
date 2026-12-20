@@ -3,7 +3,7 @@
 > Satu-satunya sumber kebenaran tentang status proyek. **Perbarui setiap kali menyelesaikan atau menghentikan tugas.**
 > Legenda: `[ ]` belum · `[~]` sedang dikerjakan (tulis siapa) · `[x]` selesai · `[!]` terblokir (tulis alasannya)
 
-**Terakhir diperbarui:** 2026-12-20 · **Fase aktif:** Fase 17 (gambar proyek) dan Fase 18 (v2) · **Tugas berikutnya:** T18.0 (pratinjau v2; pemilik memilih Fase 18 setelah T17.1, T17.2–T17.5 menyusul)
+**Terakhir diperbarui:** 2026-12-20 · **Fase aktif:** Fase 17 (gambar proyek) dan Fase 18 (v2) · **Tugas berikutnya:** T18.1 di branch `phase/18` (T18.0 disetujui; T17.2–T17.5 menyusul)
 
 ## Ringkasan
 
@@ -83,8 +83,9 @@ Aturan untuk semua tugas Fase 18:
 - Situs utuh tanpa JS; reduced motion dihormati; Lighthouse ≥ 90/95; kontras ≥ 4,5:1 di kedua tema; halaman cetak dan PDF tidak berubah.
 - Hanya bahasa desain lamalama yang ditiru; logo, foto, teks, dan aset mereka tidak dipakai.
 - Semua tugas di branch `phase/18`, merge ke `main` sekali di T18.8 (situs live tidak pernah setengah jadi). Setiap tugas tampilan dicek di desktop dan HP, gelap dan terang.
+- **Cara kerja (permintaan pemilik 2026-12-20):** rencana dan review oleh Opus; satu agent manajer (Sonnet) membagi tugas, menggabungkan, dan menjalankan `bun run verify`; pekerja paralel (Haiku) masing-masing di git worktree sendiri dengan **file yang tidak tumpang tindih**; kunci teks UI (`src/lib/i18n/`) hanya diubah manajer. Spesifikasi: `docs/12-v2.md` §E2.
 
-- [ ] **T18.0** Pratinjau desain v2 untuk disetujui pemilik (sebelum kode tampilan)
+- [x] **T18.0** Pratinjau desain v2 untuk disetujui pemilik (sebelum kode tampilan): https://claude.ai/artifact/Hg54NKQQXvVmtDhsiLq5iM, disetujui 2026-12-20 (D38–D44); spesifikasi di `docs/12-v2.md` §E2
   - Kriteria: pratinjau beranda, Projects, dan studi kasus (desktop 1440 dan HP 412, gelap dan terang) berdampingan dengan screenshot lamalama.com; keputusan yang tersisa di `docs/12-v2.md` §E dijawab pemilik (font grotesk berlisensi terbuka, warna aksen, teks navigasi pil, isi marquee, foto di hero, bentuk journey, sisa 3D); hasilnya dicatat sebagai keputusan baru di PROGRESS.
 - [ ] **T18.1** Fondasi: token, tipografi, tema
   - Kriteria: token baru (arang, krem, aksen) di `src/styles/tokens.css`, tema gelap bawaan dan terang lewat tombol yang ada tanpa kedip (D28); font di-self-host (Fontsource, alasan di commit); skala tipografi judul raksasa; komponen label `[ ... ]` dan chip tag; `tokens-contrast.test.ts` dan `lint:tokens` diperbarui; `docs/03-design-system.md` ditulis ulang.
@@ -147,6 +148,13 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 | D34 | Penulisan Ilmiah (PI) | Masih proses dikirim ke jurnal: **poin di Pendidikan** sekarang; pindah ke Publikasi berstatus `submitted` setelah dikirim, lalu `published` + DOI setelah terbit (saran agent, 2026-11-09) |
 | D35 | Ijazah dan transkrip | **Tidak diunggah**; CV menulis IPK + "Transcript and diploma available on request" (2026-11-09) |
 | D36 | Sertifikat BNSP | **Nomor sertifikat ditampilkan** sebagai credential ID; disebut di ringkasan varian Data Scientist dan AI/ML (2026-11-09) |
+| D38 | Arah v2 (2026-12-20) | Pemilik: "terapkan asal sesuai dan mirip dengan lamalama.com"; semua usul pratinjau T18.0 diterima (D39–D44) |
+| D39 | Font v2 | Judul **Host Grotesk** (Fontsource, OFL); label **IBM Plex Mono** (sudah ada); font print tetap |
+| D40 | Aksen v2 | **Merah sinyal `#FF4D2E`**, dekorasi saja (titik jam, ✦, kotak deteksi), bukan teks kecil |
+| D41 | Navigasi pil dan marquee | Label per bagian `[ HARRY MARDIKA ]` → `[ SELECTED WORK ]` → `[ JOURNEY ]` → `[ KIND WORDS ]` → `[ GET IN TOUCH ]`; marquee = organisasi dari `experience.yaml` |
+| D42 | Foto | Hanya avatar kecil di panel kanan atas, bukan foto besar di hero |
+| D43 | Journey v2 | Daftar baris tahun · judul · keterangan |
+| D44 | Sisa 3D | **Tidak ada**; hero = pola titik + kanvas 2D + kotak deteksi aksara ꦲ |
 | D37 | Pindah server | **`decklify-server`** (berbagi host dengan Decklify), laptop rumah dimatikan; project compose `harry-portfolio` terpisah, port 8082, tunnel Cloudflare sendiri; baris `image prune` di `update.sh` dibiarkan (2026-12-14) |
 
 **Dijawab pemilik 2026-10-10 sebelum pergi** (Fase 13 dikerjakan tanpa pemilik):
@@ -173,6 +181,10 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 ## Log sesi
 
 Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / belum / langkah berikutnya / catatan. Entri terbaru di atas. Simpan sekitar 5 entri terakhir di sini; entri yang lebih lama dipindah ke [`docs/progress-archive.md`](docs/progress-archive.md) agar file ini tetap ringkas.
+
+### 2026-12-20 · Claude Code (Opus) · T18.0 pratinjau v2 disetujui
+- **Dikerjakan:** kanvas pratinjau (beranda, Projects, studi kasus; desktop 1440 dan HP 412; Tweaks tema/aksen/font) dari isi asli `content/`; pemilik menyetujui semua usul (D38–D44). Spesifikasi lengkap ditulis di `docs/12-v2.md` §E2; markup pratinjau disalin ke `docs/design/v2-preview/`.
+- **Berikutnya:** T18.1 fondasi (token, Host Grotesk, label/chip, tema gelap bawaan), lalu T18.2/T18.4/T18.5 paralel. Semua di `phase/18`.
 
 ### 2026-12-20 · Claude Code (Opus) · T17.1 skema dan tampilan gambar proyek
 - **Dikerjakan:** field `images` (maks. 3; `src` relatif ke `content/`, `alt` EN wajib, `kind` cover/diagram/result, tiap jenis sekali) menggantikan `cover` yang tidak pernah dipakai; menu Pages CMS. Halaman studi kasus: sampul di atas (eager), diagram dan hasil di bawah teks (lazy), lebar/tinggi tetap dari file (tanpa CLS). Kartu Projects menampilkan sampul atau gambar pertama (dekoratif, `alt` kosong). Tiga gambar lama (reclaimyt desain dan prototipe, dompet-juara dashboard) dipindah dari body EN/ID ke `images`.

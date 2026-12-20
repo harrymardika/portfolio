@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Projects v2 on a phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;700;800&amp;family=Inter+Tight:wght@400;500;700;800&amp;family=Archivo:wght@400;500;700;800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 412px">
+  <dc-import name="Projects" dark="{{dark}}" accent="{{accent}}" font="{{font}}" hint-size="412px,3500px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":true,"section":"Tema"},"accent":{"editor":"color","default":"#FF4D2E","options":["#FF4D2E","#3FD0A4","#F5C542"],"section":"Tema"},"font":{"editor":"enum","default":"Host Grotesk","options":["Host Grotesk","Inter Tight","Archivo"],"section":"Tema"},"$preview":{"width":412,"height":3500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      dark: this.props.dark ?? true,
+      accent: this.props.accent ?? '#FF4D2E',
+      font: this.props.font ?? 'Host Grotesk',
+    };
+  }
+}
+</script>
+</body>
+</html>
