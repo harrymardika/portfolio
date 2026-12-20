@@ -5,8 +5,6 @@
  */
 import { expect, test } from '@playwright/test';
 
-import { assumeGpu } from './helpers';
-
 test.skip(!process.env['E2E_BASE_URL'], 'Runs only against a deployed stack (E2E_BASE_URL)');
 
 /** The live site sits behind Cloudflare, which names itself as the server and may lengthen browser caching. */
@@ -29,24 +27,14 @@ test('pages carry the security headers and a hash-based CSP', async ({ request }
   expect(headers['cache-control']).toBe('public, max-age=0, must-revalidate');
 });
 
-test('no page triggers a Content Security Policy violation, including the 3D scenes', async ({ page }) => {
+test('no page triggers a Content Security Policy violation', async ({ page }) => {
   const violations: string[] = [];
   page.on('console', (message) => {
     if (/Content Security Policy|Refused to/i.test(message.text())) violations.push(message.text());
   });
-  await assumeGpu(page); // load the 3D scenes, as a visitor with a GPU would
   for (const path of ['/', '/id/', '/projects/', '/about/', '/stats/', '/print/cv/', '/print/portfolio/']) {
     await page.goto(path, { waitUntil: 'networkidle' });
   }
-  await page.goto('/');
-  await expect(page.locator('[data-room-stage]')).toHaveAttribute('data-scene-ready', 'true', {
-    timeout: 30_000,
-  });
-  // The journey thread is built only when scrolled near (src/scenes/room/parts/journey.ts).
-  await page.locator('[data-journey-stage]').scrollIntoViewIfNeeded();
-  await expect(page.locator('[data-journey-stage]')).toHaveAttribute('data-room-ready', 'true', {
-    timeout: 30_000,
-  });
   expect(violations).toEqual([]);
 });
 

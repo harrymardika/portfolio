@@ -70,8 +70,15 @@ test('a project split across repositories shows as one card linked to its first 
 
 test('GitHub repos stay off the home page, which shows featured case studies only', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#projects [data-project-kind="github"]')).toHaveCount(0);
-  await expect(page.locator('#projects [data-project-kind="local"]')).toHaveCount(3);
+  await expect(page.locator('#work [data-project-kind="github"]')).toHaveCount(0);
+  // Featured case studies only, at most four (T18.3).
+  const featured = publishedCaseStudies()
+    .filter((project) => project.featured)
+    .slice(0, 4);
+  await expect(page.locator('#work > ul > li')).toHaveCount(featured.length);
+  for (const project of featured) {
+    await expect(page.locator(`#work a[href="/projects/${project.slug}/"]`).first()).toBeVisible();
+  }
 });
 
 test('GitHub cards are translated on /id/ @fixture', async ({ page }) => {
@@ -148,9 +155,13 @@ test('the Indonesian Decklify case study is translated, with its header and link
 
 test('the home page shows selected projects with a link to all projects', async ({ page }) => {
   await page.goto('/');
-  const section = page.locator('#projects');
-  await expect(section.locator('[data-project]')).toHaveCount(3);
-  await section.getByRole('link', { name: /View all projects/ }).click();
+  const section = page.locator('#work');
+  await expect(section.locator('> ul > li')).toHaveCount(
+    publishedCaseStudies()
+      .filter((project) => project.featured)
+      .slice(0, 4).length,
+  );
+  await section.getByRole('link', { name: /^All projects \( \d+ \)/ }).click();
   await expect(page).toHaveURL(/\/projects\/$/);
 });
 

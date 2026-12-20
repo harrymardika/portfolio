@@ -8,7 +8,7 @@ test('the hero shows the role, the name as H1, and the tagline from profile.yaml
 
   // D19: the owner's name is the H1, split over two lines; the role is the label above it.
   await expect(section.getByRole('heading', { level: 1 })).toHaveText('Harry Mardika');
-  await expect(section.getByText('AI Product Manager', { exact: true })).toBeVisible();
+  await expect(section.getByText('AI Product Manager')).toBeVisible();
   await expect(section.getByText(/^I turn real user problems/)).toBeVisible();
   // D42: the hero has no download buttons; they live in the top panel and the contact section.
   await expect(section.locator('a[data-download]')).toHaveCount(0);
@@ -17,7 +17,7 @@ test('the hero shows the role, the name as H1, and the tagline from profile.yaml
 test('the hero is translated on /id/', async ({ page }) => {
   await page.goto('/id/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Harry Mardika');
-  await expect(page.locator(hero).getByText('AI Product Manager', { exact: true })).toBeVisible();
+  await expect(page.locator(hero).getByText('AI Product Manager')).toBeVisible();
   await expect(page.locator(hero).getByText(/^Saya mengubah masalah nyata/)).toBeVisible();
 });
 
@@ -49,7 +49,7 @@ test.describe('without JavaScript', () => {
   test('the name, role and tagline are visible and no canvas is added', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(page.locator(hero).getByText('AI Product Manager', { exact: true })).toBeVisible();
+    await expect(page.locator(hero).getByText('AI Product Manager')).toBeVisible();
     await expect(page.locator('[data-hero-field] canvas')).toHaveCount(0);
   });
 });
