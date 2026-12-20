@@ -156,7 +156,7 @@ Repo ini publik: jangan menulis nomor HP, dokumen pribadi, token, atau password 
   `scp <user>@<server>:/opt/portfolio/backups/stats-<tanggal>.sqlite ~/Backups/`
 
 **Per kuartal (±1 jam, di laptop, satu branch)**
-- [ ] Dependency: `bun outdated`, lalu `bun update` → `bun run verify`. Major version (Astro, Three.js, Tailwind) dikerjakan sebagai tugas tersendiri; baca catatan rilisnya.
+- [ ] Dependency: `bun outdated`, lalu `bun update` → `bun run verify`. Major version (Astro, Tailwind) dikerjakan sebagai tugas tersendiri; baca catatan rilisnya.
 - [ ] Versi image di `docker/Dockerfile` (`BUN_VERSION`, `NODE_VERSION`, `CADDY_VERSION`) dan `bun-version` di `.github/workflows/ci.yml` + `case-study-drafts.yml` (naikkan bersamaan), serta action di `.github/workflows/` (yang di-pin ke SHA di `case-study-drafts.yml`).
 - [ ] Model AI masih tersedia: `GEMINI_MODEL`/`ASSISTANT_GEMINI_MODEL`/`GROQ_MODEL` di `src/lib/ai/providers.ts` (ADR 0013, 0015). Cek log run *Case study drafts* terakhir.
 - [ ] Kesehatan baterai/daya laptop server (situs pernah mati karena daya terputus atau hang; penyebab pasti tidak diketahui).

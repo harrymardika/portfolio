@@ -7,13 +7,12 @@
  */
 import '@/styles/global.css';
 import StatsBeacon from '@/components/layout/StatsBeacon.astro';
-import { earlyRoomScript } from '@/scenes/core/early';
 // The display face (Host Grotesk, D39) of the hero, the section titles and every heading, fetched early
 // so it is there before the first paint instead of swapping in later and rewrapping the big titles.
 import hostGrotesk from '@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2?url';
 import { alternates, DEFAULT_LOCALE, LOCALE_TAGS, LOCALES, type Locale } from '@/lib/i18n';
 import { DEFAULT_OG_IMAGE, type JsonLd, OG_HEIGHT, OG_WIDTH, ogImagePath, serializeJsonLd } from '@/lib/seo';
-import { type RoomPoint, THEME_STORAGE_KEY, type Theme } from '@/lib/theme';
+import { THEME_STORAGE_KEY, type Theme } from '@/lib/theme';
 
 interface Props {
   locale: Locale;
@@ -29,12 +28,8 @@ interface Props {
   track?: boolean;
   /** Structured data for search engines (src/lib/seo/json-ld.ts). */
   jsonLd?: JsonLd[];
-  /** The page's point in the room gradient (docs/03-design-system.md §2). */
-  room?: RoomPoint;
   /** Print view: plain paper and the original palette, so the PDFs never change. */
   print?: boolean;
-  /** Take the 3D decision before the first paint (ADR 0020), for pages laid out as a full-screen room. */
-  earlyRoom?: boolean;
 }
 
 const {
@@ -46,9 +41,7 @@ const {
   forceTheme,
   track = true,
   jsonLd = [],
-  room = 'mid',
   print = false,
-  earlyRoom = false,
 } = Astro.props;
 const paths = alternates(Astro.url.pathname);
 const absolute = (path: string): string => new URL(path, Astro.site).href;
@@ -74,12 +67,6 @@ const ogImage = absolute(linkAlternates && !noindex ? ogImagePath(Astro.url.path
             /* Storage blocked: stay on the default (dark). */
           }
         </script>
-      </>
-    )}
-    {earlyRoom && (
-      <>
-        <!-- Runs before first paint: marks the root when the 3D room will run, so its layout never jumps. -->
-        <script is:inline set:html={earlyRoomScript()} />
       </>
     )}
     {!print && <link rel="preload" href={hostGrotesk} as="font" type="font/woff2" crossorigin />}
@@ -115,7 +102,7 @@ const ogImage = absolute(linkAlternates && !noindex ? ogImagePath(Astro.url.path
       <script type="application/ld+json" is:inline set:html={serializeJsonLd(data)} />
     ))}
   </head>
-  <body data-room={room}>
+  <body>
     <slot />
     {track && <StatsBeacon />}
   </body>
