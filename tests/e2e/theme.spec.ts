@@ -22,6 +22,8 @@ test('the toggle switches to light and the choice survives a reload without a fl
   await page.goto('/');
   expect(await bodyBackground(page)).toBe(DARK_BG);
 
+  // v2 (T18.2): the toggle lives in the menu, so open it first.
+  await page.getByRole('button', { name: 'Menu' }).click();
   const toggle = page.locator('[data-theme-toggle]');
   await expect(toggle).toBeVisible();
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
