@@ -1,4 +1,5 @@
 ---
+import Label from '@/components/ui/Label.astro';
 /**
  * The owner's private review queue for "Kind words" (T12.3, ADR 0017). Not linked anywhere, kept out of
  * search engines and robots, and not counted in the site statistics. Useless without the owner token.
@@ -28,10 +29,15 @@ const intro = t['messages.review.intro'].replaceAll('{name}', profile.name);
   noindex
   track={false}
 >
-  <div class="mx-auto grid max-w-[760px] gap-8 px-[clamp(16px,4vw,40px)] py-16">
-    <header class="grid gap-4">
-      <h1 class="text-h2">{t['messages.review.title']}</h1>
-      <p class="text-lg text-ink-muted">{intro}</p>
+  <div class="mx-auto grid max-w-[760px] gap-12 px-5 pt-20 pb-24 md:px-10">
+    <header class="grid gap-6">
+      <Label as="p" class="text-muted">
+        {profile.name}
+      </Label>
+      <h1 class="font-display text-section uppercase after:text-accent after:content-['.']">
+        {t['messages.review.title']}
+      </h1>
+      <p class="text-[22px] leading-snug text-muted">{intro}</p>
     </header>
     <MessageReview locale={locale} />
   </div>

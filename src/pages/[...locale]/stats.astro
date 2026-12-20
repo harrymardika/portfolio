@@ -1,4 +1,5 @@
 ---
+import Label from '@/components/ui/Label.astro';
 /**
  * Site statistics and live server status (FR-12, FR-14). Linked from the footer, not the main menu:
  * it is for the curious, not part of the first impression. Every text is UI copy (`stats.*`).
@@ -27,12 +28,15 @@ const profile = await getProfile();
   profile={profile}
   room="bottom"
 >
-  <div class="mx-auto grid max-w-[880px] gap-10 px-[clamp(16px,4vw,40px)] py-16">
-    <header class="grid max-w-[65ch] gap-4">
-      <h1 id="stats-title" class="text-h2">
+  <div class="mx-auto grid max-w-[1120px] gap-16 px-5 pt-20 pb-24 md:px-10">
+    <header class="grid max-w-[65ch] gap-6">
+      <Label as="p" class="text-muted">
+        {profile.name}
+      </Label>
+      <h1 id="stats-title" class="font-display text-section uppercase after:text-accent after:content-['.']">
         {t['stats.title']}
       </h1>
-      <p class="text-lg text-ink-muted">{t['stats.intro']}</p>
+      <p class="text-[22px] leading-snug text-muted">{t['stats.intro']}</p>
       <ServerStatus locale={locale} />
     </header>
 

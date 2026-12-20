@@ -1,4 +1,5 @@
 ---
+import Label from '@/components/ui/Label.astro';
 /**
  * CVs by role (T10.2, D10): every CV variant PDF in both languages, linked from the footer at the
  * owner's request. noindex so search results keep the main positioning; downloads are counted like the
@@ -36,65 +37,61 @@ const rows = variants.map((variant) => ({
   profile={profile}
   noindex
 >
-  <div class="mx-auto grid max-w-[860px] gap-6 px-[clamp(16px,4vw,40px)] py-16">
-    <h1 class="text-h2">{t['cvVariants.title']}</h1>
-    <p class="text-ink-muted">{t['cvVariants.intro']}</p>
-    <p>
-      <a
-        href={downloadPath(profile.name, 'cv', locale)}
-        download
-        data-download="cv"
-        class="inline-flex min-h-11 items-center font-semibold text-forest-ink underline underline-offset-4"
-      >
-        {fill(t['cvVariants.main'], { role: localize(profile.role, locale) })}
-      </a>
-    </p>
+  <div class="mx-auto grid max-w-[1120px] gap-16 px-5 pt-20 pb-24 md:px-10">
+    <header class="grid gap-6">
+      <Label as="p" class="text-muted">
+        {profile.name}
+      </Label>
+      <h1 class="font-display text-section uppercase after:text-accent after:content-['.']">
+        {t['cvVariants.title']}
+      </h1>
+      <p class="max-w-[46ch] text-[22px] leading-snug text-muted">{t['cvVariants.intro']}</p>
+      <p>
+        <a
+          href={downloadPath(profile.name, 'cv', locale)}
+          download
+          data-download="cv"
+          class="inline-flex min-h-11 items-center bg-fg px-5 font-mono text-sm tracking-[0.08em] text-bg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
+        >
+          {fill(t['cvVariants.main'], { role: localize(profile.role, locale) })} ↓
+        </a>
+      </p>
+    </header>
     {rows.length === 0 ? (
-      <p>{t['cvVariants.empty']}</p>
+      <p class="text-muted">{t['cvVariants.empty']}</p>
     ) : (
-      <div class="overflow-x-auto">
-        <table class="w-full border-collapse text-left text-sm">
-          <thead>
-            <tr class="border-b border-line">
-              <th scope="col" class="py-2 pr-4">
-                {t['cvVariants.variant']}
-              </th>
-              <th scope="col" class="py-2 pr-4">
-                {t['cvVariants.role']}
-              </th>
-              <th scope="col" class="py-2">
-                {t['cvVariants.files']}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ variant, files }) => (
-              <tr class="border-b border-line">
-                <th scope="row" class="py-3 pr-4 font-semibold">
-                  {localize(variant.name, locale)}
-                </th>
-                <td class="py-3 pr-4 text-ink-muted">{localize(variant.role, locale)}</td>
-                <td class="py-3">
-                  <span class="flex gap-3">
-                    {files.map((file) => (
-                      <a
-                        href={file.href}
-                        hreflang={file.lang}
-                        download
-                        data-download="cv"
-                        class="inline-flex min-h-11 items-center font-semibold text-forest-ink underline underline-offset-4"
-                        aria-label={`${localize(variant.name, locale)} ${t['cvVariants.files']} ${file.label}`}
-                      >
-                        {file.label}
-                      </a>
-                    ))}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ul class="grid border-t border-line">
+        {rows.map(({ variant, files }) => (
+          <li
+            class="grid gap-4 border-b border-line py-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-10"
+            data-cv-variant
+          >
+            <div class="grid gap-1.5">
+              <h2 class="font-sans text-xl font-semibold text-fg">{localize(variant.name, locale)}</h2>
+              <p class="text-muted">
+                <span class="font-mono text-label uppercase">{t['cvVariants.role']}:</span>{' '}
+                {localize(variant.role, locale)}
+              </p>
+            </div>
+            <ul class="flex flex-wrap gap-3" aria-label={t['cvVariants.files']}>
+              {files.map((file) => (
+                <li>
+                  <a
+                    href={file.href}
+                    hreflang={file.lang}
+                    download
+                    data-download="cv"
+                    class="inline-flex min-h-11 min-w-11 items-center justify-center border border-fg px-4 font-mono text-sm tracking-[0.08em] text-fg uppercase hover:bg-fg hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
+                    aria-label={`${localize(variant.name, locale)} ${t['cvVariants.files']} ${file.label}`}
+                  >
+                    {file.label} ↓
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
     )}
   </div>
 </PageLayout>

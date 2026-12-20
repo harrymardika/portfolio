@@ -14,27 +14,19 @@ const t = UI[locale];
 ---
 
 <p
-  class="inline-flex max-w-full items-center gap-2 justify-self-start rounded-full border border-line bg-surface px-3 py-1.5 text-sm"
+  class="group inline-flex max-w-full items-center gap-3 justify-self-start border border-line bg-pill px-4 py-2.5 font-mono text-label uppercase"
   data-server-status="checking"
   data-label-online={t['status.online']}
   data-label-offline={t['status.offline']}
   role="status"
 >
-  <span class="dot size-2 shrink-0 rounded-full bg-line" aria-hidden="true"></span>
-  <span class="font-semibold whitespace-nowrap">{t['status.label']}:</span>
+  <span
+    class="dot size-2 shrink-0 bg-muted group-data-[server-status=online]:bg-fg group-data-[server-status=offline]:bg-accent"
+    aria-hidden="true"
+  ></span>
+  <span class="whitespace-nowrap">{t['status.label']}:</span>
   <span data-status-text>{t['status.checking']}</span>
 </p>
-
-<style>
-  [data-server-status='online'] .dot {
-    background: var(--success);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 30%, transparent);
-  }
-
-  [data-server-status='offline'] .dot {
-    background: var(--amber);
-  }
-</style>
 
 <script>
   for (const badge of document.querySelectorAll<HTMLElement>('[data-server-status]')) {
