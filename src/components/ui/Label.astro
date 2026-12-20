@@ -1,0 +1,17 @@
+---
+/**
+ * Section label in the v2 style: `[ TEXT ]` in mono capitals (docs/12-v2.md §E2).
+ * The text comes from the caller (UI strings in src/lib/i18n/ or content/); this holds none.
+ */
+interface Props {
+  /** The element to render; a heading level when the label names its section. */
+  as?: 'span' | 'p' | 'div' | 'h2' | 'h3';
+  class?: string;
+}
+
+const { as: Tag = 'span', class: className } = Astro.props;
+---
+
+<Tag class:list={['font-mono text-label uppercase', className]}>
+  [ <slot /> ]
+</Tag>

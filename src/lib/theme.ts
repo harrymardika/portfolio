@@ -1,6 +1,6 @@
 /**
  * Light/dark theme choice (docs/03-design-system.md §2).
- * No stored choice means "follow the OS"; a click stores an explicit choice.
+ * Dark is the default for everyone (D28); a click on the toggle stores an explicit choice.
  */
 export type Theme = 'light' | 'dark';
 
@@ -17,10 +17,9 @@ export function isTheme(value: unknown): value is Theme {
   return value === 'light' || value === 'dark';
 }
 
-/** The theme actually shown: the stored choice, otherwise the OS preference. */
-export function effectiveTheme(stored: unknown, prefersDark: boolean): Theme {
-  if (isTheme(stored)) return stored;
-  return prefersDark ? 'dark' : 'light';
+/** The theme actually shown: the stored choice, otherwise dark (the OS preference is not consulted). */
+export function effectiveTheme(stored: unknown): Theme {
+  return isTheme(stored) ? stored : 'dark';
 }
 
 /** The theme a toggle click switches to. */

@@ -93,16 +93,9 @@ const id = 'mobile-menu';
     color: var(--on-forest);
   }
 
-  /* Dark theme: amber like the active language pill, since forest blends into the dark surface. */
-  :global([data-theme='dark']) .mobile-menu a[aria-current='page'] {
+  /* Dark theme (the default): amber like the active language pill, since forest blends into the dark surface. */
+  :global(:root:not([data-theme='light'])) .mobile-menu a[aria-current='page'] {
     background: var(--amber);
     color: var(--forest);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .mobile-menu a[aria-current='page'] {
-      background: var(--amber);
-      color: var(--forest);
-    }
   }
 </style>

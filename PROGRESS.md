@@ -87,7 +87,7 @@ Aturan untuk semua tugas Fase 18:
 
 - [x] **T18.0** Pratinjau desain v2 untuk disetujui pemilik (sebelum kode tampilan): https://claude.ai/artifact/Hg54NKQQXvVmtDhsiLq5iM, disetujui 2026-12-20 (D38–D44); spesifikasi di `docs/12-v2.md` §E2
   - Kriteria: pratinjau beranda, Projects, dan studi kasus (desktop 1440 dan HP 412, gelap dan terang) berdampingan dengan screenshot lamalama.com; keputusan yang tersisa di `docs/12-v2.md` §E dijawab pemilik (font grotesk berlisensi terbuka, warna aksen, teks navigasi pil, isi marquee, foto di hero, bentuk journey, sisa 3D); hasilnya dicatat sebagai keputusan baru di PROGRESS.
-- [ ] **T18.1** Fondasi: token, tipografi, tema
+- [x] **T18.1** Fondasi: token, tipografi, tema
   - Kriteria: token baru (arang, krem, aksen) di `src/styles/tokens.css`, tema gelap bawaan dan terang lewat tombol yang ada tanpa kedip (D28); font di-self-host (Fontsource, alasan di commit); skala tipografi judul raksasa; komponen label `[ ... ]` dan chip tag; `tokens-contrast.test.ts` dan `lint:tokens` diperbarui; `docs/03-design-system.md` ditulis ulang.
 - [ ] **T18.2** Kerangka global: navigasi pil, panel kanan, footer
   - Kriteria: navigasi pil di tengah dengan teks per bagian (tanpa JS: teks tetap); panel kecil yang bisa dibuka-tutup (Download CV, Portfolio PDF, Tanya Harry, Leave a message) ramah keyboard dan pembaca layar; footer dengan jam live WIB (tanpa JS: tanpa jam), tautan sosial, saklar EN/ID; menu HP; chatbot dan semua tautan footer lama tetap.
@@ -181,6 +181,12 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 ## Log sesi
 
 Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / belum / langkah berikutnya / catatan. Entri terbaru di atas. Simpan sekitar 5 entri terakhir di sini; entri yang lebih lama dipindah ke [`docs/progress-archive.md`](docs/progress-archive.md) agar file ini tetap ringkas.
+
+### 2026-12-20 · Claude Code (Sonnet, manajer; Haiku untuk dokumen) · T18.1 fondasi v2
+- **Dikerjakan:** token v2 (`--bg --fg --muted --line --dot --pill --panel --chip --accent`) gelap bawaan + terang di `tokens.css`, token lama ikut gelap bawaan; tema gelap bawaan tanpa mengikuti OS (`effectiveTheme(stored)`, varian `dark:`, `ThemeToggle`, `MobileMenu`); Host Grotesk 5.3.1 (impor + preload, menggantikan preload Young Serif); skala `text-display/section/statement/label`; `Label` dan `Chip` di `src/components/ui/`; `docs/03-design-system.md` ditulis ulang. Halaman cetak tetap Young Serif lewat `--font-print-display`, warna cetak tidak berubah. Latar `body` kini datar `--bg` (gradasi ruangan dihapus).
+- **Temuan:** `--line` baru berupa rgba, dan browser menyerialkannya `#rrggbbaa`; `parseCssColor` (palet adegan 3D) kini menerima hex 8 digit, tanpa itu ruang 3D tidak jalan.
+- **Tes diubah:** `theme.test.ts`, `e2e/theme.spec.ts` (gelap bawaan), `tokens-contrast.test.ts` (pasangan v2, tanpa tes preferensi OS), `scenes/core.test.ts` (hex 8 digit).
+- **Berikutnya:** T18.2 (bingkai), T18.4, T18.5 paralel.
 
 ### 2026-12-20 · Claude Code (Opus) · T18.0 pratinjau v2 disetujui
 - **Dikerjakan:** kanvas pratinjau (beranda, Projects, studi kasus; desktop 1440 dan HP 412; Tweaks tema/aksen/font) dari isi asli `content/`; pemilik menyetujui semua usul (D38–D44). Spesifikasi lengkap ditulis di `docs/12-v2.md` §E2; markup pratinjau disalin ke `docs/design/v2-preview/`.

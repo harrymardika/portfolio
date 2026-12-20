@@ -15,11 +15,10 @@ function block(selector: string): Record<string, string> {
   return Object.fromEntries([...body.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]]));
 }
 
-const light = block(':root {');
-const darkChoice = block(":root[data-theme='dark']");
-const darkOs = block(":root:not([data-theme='light'])");
-const dark = { ...light, ...darkChoice };
-// Print pages (data-print) keep the original palette so the PDFs never change (ADR 0018).
+// Dark is the default (the base block); light overrides it with data-theme="light" (D28).
+const dark = block(':root {');
+const light = { ...dark, ...block(":root[data-theme='light']") };
+// Print pages (data-print) are forced light and keep the original palette so the PDFs never change (ADR 0018).
 const print = { ...light, ...block(':root[data-print]') };
 const ORIGINAL_PRINT = {
   'forest-ink': '#12302a',
@@ -52,6 +51,13 @@ function contrast(a: string, b: string): number {
 
 /** [foreground, background, minimum ratio]. 4.5 = normal text, 3 = large text / UI parts. */
 const PAIRS: [string, string, number][] = [
+  // v2 (docs/12-v2.md §E2). --accent is decoration only, so it has no text pair.
+  ['fg', 'bg', 4.5],
+  ['muted', 'bg', 4.5],
+  ['fg', 'pill', 4.5],
+  ['muted', 'pill', 4.5],
+  ['chip-fg', 'chip', 4.5],
+  ['panel-fg', 'panel', 4.5],
   ['ink', 'sage', 4.5],
   ['ink', 'surface', 4.5],
   ['ink-muted', 'sage', 4.5],
@@ -67,6 +73,9 @@ const PAIRS: [string, string, number][] = [
   ['ink-muted', 'room-glow', 4.5],
   ['amber-deep', 'room-glow', 4.5],
 ];
+
+/** v2 tokens: not part of the print palette (print pages keep the original colors). */
+const V2 = new Set(['fg', 'muted', 'chip-fg', 'panel-fg']);
 
 /** Text that sits directly on the room walls (ADR 0018). Checked at every 10% of the gradient. */
 const ON_ROOM: [string, number][] = [
@@ -118,8 +127,9 @@ describe('token contrast (WCAG AA)', () => {
     }
   });
 
-  it('the OS dark preference and the explicit dark choice define the same colors', () => {
-    expect(darkOs).toEqual(darkChoice);
+  it('the accent is the same signal red in both themes (decoration only)', () => {
+    expect(dark['accent']).toBe('#ff4d2e');
+    expect(light['accent']).toBe('#ff4d2e');
   });
 
   it('print pages keep the original palette, so the PDFs do not change', () => {
@@ -186,7 +196,7 @@ describe('token contrast (WCAG AA)', () => {
   it('print: print-ink on surface ≥ 4.5:1', () => {
     expect(contrast(print['print-ink'] ?? '', print['surface'] ?? '')).toBeGreaterThanOrEqual(4.5);
   });
-  for (const [fg, bg, min] of PAIRS.filter(([, bg]) => !bg.startsWith('room-'))) {
+  for (const [fg, bg, min] of PAIRS.filter(([fg, bg]) => !bg.startsWith('room-') && !V2.has(fg))) {
     it(`print: ${fg} on ${bg} ≥ ${min}:1`, () => {
       expect(Number(contrast(print[fg] ?? '', print[bg] ?? '').toFixed(2))).toBeGreaterThanOrEqual(min);
     });

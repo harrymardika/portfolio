@@ -2,39 +2,43 @@ import { expect, test, type Page } from '@playwright/test';
 
 const bodyBackground = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
-// Token values from src/styles/tokens.css (--room-mid, the body's base color), as computed RGB.
-const LIGHT_BG = 'rgb(213, 233, 234)';
-const DARK_BG = 'rgb(17, 58, 72)';
+// Token values from src/styles/tokens.css (--bg, the body's color), as computed RGB.
+const DARK_BG = 'rgb(23, 25, 26)';
+const LIGHT_BG = 'rgb(243, 238, 228)';
 
-test('follows the OS dark preference when no theme was chosen', async ({ page }) => {
+test('is dark by default, even when the OS prefers light', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  expect(await bodyBackground(page)).toBe(DARK_BG);
+});
+
+test('stays dark when the OS prefers dark', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
   expect(await bodyBackground(page)).toBe(DARK_BG);
 });
 
-test('the toggle switches theme and the choice survives a reload', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'light' });
+test('the toggle switches to light and the choice survives a reload without a flash', async ({ page }) => {
   await page.goto('/');
-  expect(await bodyBackground(page)).toBe(LIGHT_BG);
+  expect(await bodyBackground(page)).toBe(DARK_BG);
 
   const toggle = page.locator('[data-theme-toggle]');
   await expect(toggle).toBeVisible();
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
 
   await toggle.click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-  expect(await bodyBackground(page)).toBe(DARK_BG);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  expect(await bodyBackground(page)).toBe(LIGHT_BG);
 
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  expect(await bodyBackground(page)).toBe(DARK_BG);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  expect(await bodyBackground(page)).toBe(LIGHT_BG);
 });
 
 test('the toggle label is translated', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/id/');
-  await expect(page.locator('[data-theme-toggle]')).toHaveAttribute('aria-label', 'Ganti ke tema gelap');
+  await expect(page.locator('[data-theme-toggle]')).toHaveAttribute('aria-label', 'Ganti ke tema terang');
 });
 
 test.describe('without JavaScript', () => {

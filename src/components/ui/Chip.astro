@@ -1,0 +1,20 @@
+---
+/**
+ * Tag chip in the v2 style: mono 10px capitals on `--chip`, square corners (docs/12-v2.md §E2).
+ * The text comes from the caller (content/ tags); this holds none.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<span
+  class:list={[
+    'inline-block bg-chip px-2 py-[5px] font-mono text-[10px] leading-none tracking-[0.04em] text-chip-fg uppercase',
+    className,
+  ]}
+>
+  <slot />
+</span>

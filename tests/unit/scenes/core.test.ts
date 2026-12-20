@@ -110,6 +110,7 @@ describe('parseCssColor', () => {
     expect(parseCssColor(' #173D32 ')).toBe(0x173d32);
     expect(parseCssColor('#fff')).toBe(0xffffff);
     expect(parseCssColor('rgb(242, 177, 52)')).toBe(0xf2b134);
+    expect(parseCssColor('#f3eee429')).toBe(0xf3eee4); // the browser serializes a translucent token as 8-digit hex
     expect(parseCssColor('rgb(242 177 52 / 50%)')).toBe(0xf2b134);
   });
 

@@ -22,12 +22,12 @@ export const PALETTE_TOKENS = [
 export type PaletteToken = (typeof PALETTE_TOKENS)[number];
 export type ScenePalette = Readonly<Record<PaletteToken, number>>;
 
-/** Parse `#rrggbb`, `#rgb`, or `rgb(r, g, b)` / `rgb(r g b)` into a 0xRRGGBB number. */
+/** Parse `#rrggbb`, `#rrggbbaa` (alpha ignored), `#rgb`, or `rgb(r, g, b)` / `rgb(r g b)` into a 0xRRGGBB number. */
 export function parseCssColor(value: string): number | null {
   const text = value.trim().toLowerCase();
-  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(text)?.[1];
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/.exec(text)?.[1];
   if (hex) {
-    const full = hex.length === 3 ? [...hex].map((c) => c + c).join('') : hex;
+    const full = hex.length === 3 ? [...hex].map((c) => c + c).join('') : hex.slice(0, 6);
     return Number.parseInt(full, 16);
   }
   const rgb = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/.exec(text);
