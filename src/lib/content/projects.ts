@@ -1,5 +1,20 @@
+import { PROJECT_IMAGE_KINDS } from './image-kinds';
 import type { Project } from './schemas';
 import type { Locale } from '@/lib/i18n/locales';
+
+export type ProjectImage = Project['images'][number];
+
+/** A case study's images in page order: cover, diagram, result (D25). */
+export function orderedImages(project: Pick<Project, 'images'>): ProjectImage[] {
+  return [...project.images].sort(
+    (a, b) => PROJECT_IMAGE_KINDS.indexOf(a.kind) - PROJECT_IMAGE_KINDS.indexOf(b.kind),
+  );
+}
+
+/** The picture for project lists: the cover, or the first image until the project has one. */
+export function thumbnailImage(project: Pick<Project, 'images'>): ProjectImage | undefined {
+  return orderedImages(project)[0];
+}
 
 type ProjectFlags = Pick<Project, 'draft' | 'featured' | 'order' | 'year' | 'title'>;
 

@@ -4,6 +4,8 @@
  */
 import { z } from 'astro/zod';
 
+import { PROJECT_IMAGE_KINDS } from '../image-kinds';
+
 import {
   endDate,
   isValidRange,
@@ -226,7 +228,23 @@ export const projectSchema = z.strictObject({
       demo: z.url().optional(),
     })
     .default({}),
-  cover: z.string().trim().min(1).optional(),
+  /**
+   * Up to three pictures (D25, T17.1): a cover, a flow/architecture diagram, and a result. Paths are
+   * relative to content/ (e.g. media/projects/x.webp); the build fails when a file is missing.
+   */
+  images: z
+    .array(
+      z.strictObject({
+        src: z.string().trim().min(1),
+        alt: localizedText,
+        kind: z.enum(PROJECT_IMAGE_KINDS),
+      }),
+    )
+    .max(3, 'Show at most 3 images per project')
+    .refine((images) => new Set(images.map((i) => i.kind)).size === images.length, {
+      message: 'Use each image kind (cover, diagram, result) at most once',
+    })
+    .default([]),
   featured: z.boolean().default(false),
   order: z.number().int().min(1).optional(),
   draft: z.boolean().default(false),

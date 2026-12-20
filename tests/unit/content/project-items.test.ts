@@ -12,6 +12,7 @@ const project = (title: string, extra: Partial<Project> = {}): Project => ({
   tags: ['YOLO'],
   metrics: [],
   links: {},
+  images: [],
   featured: false,
   draft: false,
   ...extra,

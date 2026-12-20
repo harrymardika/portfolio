@@ -259,7 +259,55 @@ test.describe('search and field filters', () => {
   });
 });
 
-for (const path of ['/projects/', '/id/projects/decklify/']) {
+// T17.1: every image in a case study's frontmatter is shown with its alt text, loads, and has a fixed
+// size (width and height attributes, so nothing shifts); the Projects card shows a thumbnail.
+const withImages = publishedCaseStudies().filter((study) => study.images.length > 0);
+
+test('at least one case study has images', () => {
+  expect(withImages.length).toBeGreaterThan(0);
+});
+
+for (const study of withImages) {
+  test(`/projects/${study.slug}/ shows its ${study.images.length} image(s)`, async ({ page }) => {
+    await page.goto(`/projects/${study.slug}/`);
+    const figures = page.locator('[data-project-image] img');
+    await expect(figures).toHaveCount(study.images.length);
+    for (const image of study.images) {
+      const img = page.locator(`[data-project-image="${image.kind}"] img`);
+      await expect(img).toHaveAttribute('alt', image.alt.en);
+      await expect(img).toHaveAttribute('width', /^\d+$/);
+      await expect(img).toHaveAttribute('height', /^\d+$/);
+      await img.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+        .toBe(true);
+      // Only a cover sits in the first screen; the rest wait until they are scrolled to.
+      await expect(img).toHaveAttribute('loading', image.kind === 'cover' ? 'eager' : 'lazy');
+    }
+
+    // Indonesian pages use the Indonesian alt text, or the English one until it is translated.
+    const [first] = study.images;
+    if (first) {
+      await page.goto(`/id/projects/${study.slug}/`);
+      await expect(page.locator(`[data-project-image="${first.kind}"] img`)).toHaveAttribute(
+        'alt',
+        first.alt.id ?? first.alt.en,
+      );
+    }
+
+    await page.goto('/projects/');
+    const card = page.locator('[data-project]', {
+      has: page.getByRole('link', { name: study.title, exact: true }),
+    });
+    await expect(card.locator('[data-project-thumbnail]')).toHaveCount(1);
+  });
+}
+
+for (const path of [
+  '/projects/',
+  '/id/projects/decklify/',
+  ...withImages.slice(0, 1).map((study) => `/id/projects/${study.slug}/`),
+]) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`${path} has no serious accessibility violations (${colorScheme})`, async ({ page }) => {
       await page.emulateMedia({ colorScheme });

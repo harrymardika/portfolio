@@ -3,7 +3,7 @@
 > Satu-satunya sumber kebenaran tentang status proyek. **Perbarui setiap kali menyelesaikan atau menghentikan tugas.**
 > Legenda: `[ ]` belum · `[~]` sedang dikerjakan (tulis siapa) · `[x]` selesai · `[!]` terblokir (tulis alasannya)
 
-**Terakhir diperbarui:** 2026-12-14 · **Fase aktif:** Fase 17 (gambar proyek dan Portfolio PDF bergambar) · **Tugas berikutnya:** T17.1 (skema dan tampilan gambar proyek)
+**Terakhir diperbarui:** 2026-12-20 · **Fase aktif:** Fase 17 (gambar proyek) dan Fase 18 (v2) · **Tugas berikutnya:** T18.0 (pratinjau v2; pemilik memilih Fase 18 setelah T17.1, T17.2–T17.5 menyusul)
 
 ## Ringkasan
 
@@ -63,7 +63,7 @@ Tiga gambar per studi kasus (sampul, diagram, hasil), jujur dan dibuat skrip; ti
 - [x] **T17.0g** Nama resmi XLSMART dan poin CV yang lebih rapi (#38, permintaan pemilik, *independen*)
   - Kriteria: `organization` = "PT XLSMART Telecom Sejahtera Tbk" (pilihan pemilik: nama resmi di semua tempat); poin ditulis ulang menjadi 3 hanya dari fakta yang sudah ada (tanpa info rahasia atau rekaan), tiap poin bisa berdiri sendiri di varian CV; CV EN/ID dan 7 varian tetap ≤ 2 halaman (`pdf.spec.ts`).
 
-- [ ] **T17.1** Skema dan tampilan gambar proyek
+- [x] **T17.1** Skema dan tampilan gambar proyek
   - Kriteria: field `images` di frontmatter studi kasus (`src`, `alt` EN/ID, `kind`: `cover`/`diagram`/`result`) di skema + Pages CMS; galeri di halaman studi kasus (EN/ID, `loading="lazy"` di luar layar pertama, ukuran tetap tanpa CLS); sampul di daftar Projects; tes: setiap gambar ada filenya dan punya `alt` EN; dua gambar lama (reclaimyt, dompet-juara) dipakai; tes tidak mengasumsikan jumlah proyek.
 - [ ] **T17.2** Skrip `scripts/generate-project-visuals.ts`
   - Kriteria: pola `generate-og.ts` (halaman template Astro + Chromium Playwright → WebP), tanpa dependency baru; masukan `content/media/projects/<slug>/visuals.yaml` (motif sampul, simpul/panah diagram, data grafik) divalidasi skema; warna dari token desain; hasil di-commit; dijalankan ulang menghasilkan file yang sama; diuji pada 2 proyek dan ditinjau pemilik sebelum T17.3.
@@ -173,6 +173,12 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 ## Log sesi
 
 Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / belum / langkah berikutnya / catatan. Entri terbaru di atas. Simpan sekitar 5 entri terakhir di sini; entri yang lebih lama dipindah ke [`docs/progress-archive.md`](docs/progress-archive.md) agar file ini tetap ringkas.
+
+### 2026-12-20 · Claude Code (Opus) · T17.1 skema dan tampilan gambar proyek
+- **Dikerjakan:** field `images` (maks. 3; `src` relatif ke `content/`, `alt` EN wajib, `kind` cover/diagram/result, tiap jenis sekali) menggantikan `cover` yang tidak pernah dipakai; menu Pages CMS. Halaman studi kasus: sampul di atas (eager), diagram dan hasil di bawah teks (lazy), lebar/tinggi tetap dari file (tanpa CLS). Kartu Projects menampilkan sampul atau gambar pertama (dekoratif, `alt` kosong). Tiga gambar lama (reclaimyt desain dan prototipe, dompet-juara dashboard) dipindah dari body EN/ID ke `images`.
+- **Tes:** unit (skema, urutan, thumbnail, file ada), e2e per studi kasus bergambar (alt, ukuran, termuat, lazy, thumbnail; diturunkan dari `content/`), axe untuk satu halaman ID bergambar.
+- **Catatan:** Portfolio PDF kini tanpa dua gambar reclaimyt (sebelumnya ikut dari body tanpa gaya); T17.4 menambahkan gambar ke PDF dengan rapi.
+- **Berikutnya:** T18.0 pratinjau v2 (pilihan pemilik: T17.1 dulu, lalu Fase 18; T17.2–T17.5 menyusul).
 
 ### 2026-12-20 · Claude Code (Opus) · T17.0g XLSMART (#38) dan workflow Kind words (#39)
 - **#38:** nama organisasi menjadi "PT XLSMART Telecom Sejahtera Tbk"; poin XLSMART ditulis ulang menjadi 3 (review per persona → usulan perbaikan; benchmark pesaing; uji E2E/UI-UX, mockup, sistem rekomendasi fitur) dari fakta yang sama, tanpa info baru.

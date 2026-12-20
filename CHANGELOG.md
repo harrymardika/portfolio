@@ -6,6 +6,7 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 ## [Unreleased]
 
 ### Added
+- Case study images: up to three per project (cover, diagram, result) in the frontmatter and the browser editor; the cover opens the case study page, the other two follow the text, and the Projects cards show a thumbnail. The Reclaimyt and Dompet Juara pictures moved from the text into this field, so the Portfolio PDF shows no Reclaimyt pictures until T17.4 adds images to it (T17.1).
 - Google Scholar and ResearchGate profiles in the contact section, footer, and structured data; the CVs link Google Scholar (T17.0e, #36).
 - Current role: AI Product Intern at XLSMART (since 2026-11), on the About page and every CV (T17.0f).
 

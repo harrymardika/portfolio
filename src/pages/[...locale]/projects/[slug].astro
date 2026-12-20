@@ -5,8 +5,9 @@
  */
 import { render } from 'astro:content';
 
+import ProjectFigure from '@/components/projects/ProjectFigure.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
-import { localize, localizeNumber } from '@/lib/content';
+import { localize, localizeNumber, orderedImages } from '@/lib/content';
 import { getCaseStudyBody, getProfile, getProjects } from '@/lib/content/queries';
 import { localeStaticPaths, localizePath, type Locale, UI } from '@/lib/i18n';
 import { ogImagePath, projectJsonLd } from '@/lib/seo';
@@ -33,6 +34,10 @@ const profile = await getProfile();
 const body = await getCaseStudyBody(entry, locale);
 const { Content } = await render(body.entry);
 const summary = localize(project.summary, locale);
+// The cover opens the page; the diagram and the result follow the text (D25).
+const images = orderedImages(project);
+const cover = images.find((image) => image.kind === 'cover');
+const gallery = images.filter((image) => image !== cover);
 const links = (
   [
     ['live', t['projects.live']],
@@ -107,6 +112,7 @@ const jsonLd = [
         </p>
       )}
     </header>
+    {cover && <ProjectFigure locale={locale} image={cover} eager />}
     {body.isFallback && (
       <p class="rounded-lg border border-line px-4 py-3 text-sm text-ink-muted">
         {t['projects.englishOnly']}
@@ -115,5 +121,15 @@ const jsonLd = [
     <div class="prose" lang={body.isFallback ? 'en' : undefined}>
       <Content />
     </div>
+    {gallery.length > 0 && (
+      <section class="grid gap-4" aria-labelledby="project-gallery">
+        <h2 id="project-gallery" class="sr-only">
+          {t['projects.gallery']}
+        </h2>
+        {gallery.map((image) => (
+          <ProjectFigure locale={locale} image={image} />
+        ))}
+      </section>
+    )}
   </article>
 </PageLayout>

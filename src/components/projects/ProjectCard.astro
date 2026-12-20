@@ -3,6 +3,8 @@
  * Card for a project item: a local case study (links to its page) or a GitHub repository
  * without a case study (links straight to GitHub). The whole card is clickable via the title link.
  */
+import { Image } from 'astro:assets';
+
 import {
   itemCategoryIds,
   itemTags,
@@ -11,7 +13,9 @@ import {
   localizeNumber,
   type ProjectCategory,
   type ProjectItem,
+  thumbnailImage,
 } from '@/lib/content';
+import { contentImage } from '@/lib/content/media';
 import { localizePath, type Locale, UI } from '@/lib/i18n';
 
 interface Props {
@@ -38,6 +42,8 @@ const summary =
       ? localize(item.repo.summary, locale)
       : (item.repo.description ?? t['projects.noDescription']);
 const metric = item.kind === 'local' ? item.project.metrics[0] : undefined;
+// Decorative in the card (empty alt): the title link names the card, the case study page describes it.
+const thumbnail = item.kind === 'local' ? thumbnailImage(item.project) : undefined;
 const stars = item.repo?.stars ?? 0;
 const repoCount = item.kind === 'github' ? item.repo.members.length : 0;
 const meta = [
@@ -64,6 +70,18 @@ const searchText = [
   data-categories={categories.length > 0 ? categoryIds.join(' ') : undefined}
   data-search={categories.length > 0 ? searchText : undefined}
 >
+  {thumbnail && (
+    <Image
+      src={contentImage(thumbnail.src)}
+      alt=""
+      widths={[400, 800]}
+      sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+      loading="lazy"
+      decoding="async"
+      class="aspect-[16/9] w-full rounded-lg border border-line object-cover"
+      data-project-thumbnail
+    />
+  )}
   {metric && (
     <p class="grid">
       <span class="font-mono text-2xl font-medium text-forest-ink">

@@ -162,7 +162,10 @@ metrics:                     # 0–3 angka unggulan
 links:
   live: https://decklify.id
   repo: https://github.com/harrymardika/xxx   # jika sama dengan repo GitHub, data GitHub digabung
-cover: ../media/projects/decklify.jpg        # opsional
+images:                      # opsional, maks. 3, tiap jenis paling banyak satu (T17.1, D25)
+  - src: media/projects/decklify-cover.webp   # relatif ke content/
+    alt: { en: What the picture shows, id: Isi gambar }
+    kind: cover              # cover | diagram | result
 featured: true               # tampil di beranda & PDF Portfolio
 order: 1                     # urutan di antara yang featured
 draft: false                 # true = tidak tampil di mana pun
@@ -170,6 +173,8 @@ draft: false                 # true = tidak tampil di mana pun
 ```
 
 Isi (body) dalam Markdown, versi English. `summary`, `role`, dan label metrik sudah dwibahasa lewat frontmatter.
+
+**Gambar (`images`, T17.1):** sampul (`cover`) tampil di atas studi kasus, diagram dan hasil (`diagram`, `result`) di bawah teks, urutannya selalu sampul → diagram → hasil. Sampul (atau gambar pertama bila belum ada sampul) juga tampil kecil di kartu halaman Projects. File diletakkan di `content/media/projects/` (WebP disarankan); build gagal bila file tidak ada, dan tes `integrity.test.ts` memeriksanya lebih cepat. `alt` bahasa Inggris wajib dan menjelaskan isi gambar. Gambar studi kasus ditulis di `images`, **bukan** di body Markdown, agar tidak tampil dua kali. Isi gambar harus jujur: tanpa angka, logo, atau tampilan rekaan (`docs/12-v2.md` §D).
 
 **Versi Indonesia (T9.3, D12):** `content/projects/id/<slug>.md` dengan **nama file yang sama** dengan file Inggris. Isinya hanya body Indonesia plus `title` di frontmatter, **sama persis dengan judul file Inggris** (hanya label di daftar CMS, tidak tampil di halaman; dicek tes); ringkasan, peran, angka, dan tautan tetap diambil dari file Inggris. Di CMS: menu **Studi kasus (Indonesia)**. Saat membuat file baru, **ganti nama file** menjadi nama file Inggrisnya (mis. `aksara-jawa-yolo.md`); nama bawaan CMS dibuat dari judul dan biasanya berbeda.
 

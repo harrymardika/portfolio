@@ -11,5 +11,3 @@ Proyek capstone di Coding Camp powered by DBS Foundation, dibangun sebagai progr
 ## Hasil
 - Akurasi model 90%.
 - Aplikasi lengkap dengan desain mobile dan desktop; kode frontend, backend, dan layanan ML ada di GitHub.
-
-![Dashboard keuangan Dompet Juara: pemasukan, pengeluaran, dan saldo untuk periode yang dipilih, dengan grafik](../../media/projects/dompet-juara-dashboard.webp)

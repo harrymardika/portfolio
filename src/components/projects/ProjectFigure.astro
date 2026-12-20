@@ -1,0 +1,36 @@
+---
+/**
+ * One case study image (T17.1, D25). Width and height come from the file, so the page does not shift
+ * while it loads; responsive widths stay within the original size.
+ */
+import { Image } from 'astro:assets';
+
+import { localize, type ProjectImage } from '@/lib/content';
+import { contentImage } from '@/lib/content/media';
+import type { Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+  image: ProjectImage;
+  /** Only an image in the first screen loads eagerly. */
+  eager?: boolean;
+}
+
+const { locale, image, eager = false } = Astro.props;
+const source = contentImage(image.src);
+// Sharp for 2x screens: the original width stands in for 1520 when the file is smaller.
+const widths = [...new Set([480, 760, 1520].map((width) => Math.min(width, source.width)))];
+---
+
+<figure class="overflow-hidden rounded-xl border border-line bg-surface" data-project-image={image.kind}>
+  <Image
+    src={source}
+    alt={localize(image.alt, locale)}
+    widths={widths}
+    sizes="(min-width: 800px) 760px, 100vw"
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
+    decoding="async"
+    class="block h-auto w-full"
+  />
+</figure>

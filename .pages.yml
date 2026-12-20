@@ -533,7 +533,24 @@ content:
           - { name: live, label: Situs, type: string }
           - { name: repo, label: Repo GitHub, type: string }
           - { name: demo, label: Demo, type: string }
-      - { name: cover, label: Gambar sampul, type: image }
+      - name: images
+        label: Gambar (maks. 3)
+        description: 'Sampul, diagram, dan hasil; masing-masing paling banyak satu. Tampil di halaman studi kasus; sampul (atau gambar pertama) juga di daftar Projects. Hanya isi yang jujur: tanpa angka atau tampilan rekaan (docs/04).'
+        type: object
+        list: { max: 3, collapsible: { collapsed: true, summary: '{kind}' } }
+        fields:
+          - { name: src, label: Gambar, type: image, required: true }
+          - {
+              name: alt,
+              label: Teks alternatif (isi gambar untuk pembaca layar),
+              component: localized,
+              required: true,
+            }
+          - name: kind
+            label: Jenis
+            type: select
+            required: true
+            options: { values: [cover, diagram, result] }
       - { name: featured, label: Tampil di beranda, type: boolean, default: false }
       - { name: order, label: Urutan di beranda (1 = pertama), type: number, options: { min: 1 } }
       - { name: draft, label: Draf (belum tampil), type: boolean, default: false }

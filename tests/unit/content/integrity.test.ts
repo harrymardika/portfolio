@@ -5,7 +5,7 @@
  */
 import { PHONE_PATTERN } from '@/lib/security/contact';
 import { describe, expect, it } from 'bun:test';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { load } from 'js-yaml';
@@ -105,6 +105,15 @@ describe('content files', () => {
       expectValid(projectSchema, readFrontmatter(`projects/${name}`), `projects/${name}`);
     });
   }
+
+  // T17.1: the schema requires an English alt text; here every image must also exist under content/.
+  it('every case study image points to an existing file', () => {
+    const missing = projectFiles.flatMap((name) => {
+      const { images = [] } = projectSchema.parse(readFrontmatter(`projects/${name}`));
+      return images.filter((image) => !existsSync(join(CONTENT_DIR, image.src))).map((image) => `${name}: ${image.src}`);
+    });
+    expect(missing).toEqual([]);
+  });
 
   it('every CV variant has its own PDF file name', () => {
     const variants = parseYamlList(read('cv-variants.yaml'), 'variants', { mayBeEmpty: true });

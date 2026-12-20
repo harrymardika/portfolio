@@ -10,6 +10,12 @@ metrics:
   - { value: "90%", label: { en: model accuracy, id: akurasi model } }
 links:
   repo: https://github.com/dompet-juara
+images:
+  - src: media/projects/dompet-juara-dashboard.webp
+    alt:
+      en: "Dompet Juara's financial dashboard: income, spending, and balance for a chosen period, with charts"
+      id: "Dashboard keuangan Dompet Juara: pemasukan, pengeluaran, dan saldo untuk periode yang dipilih, dengan grafik"
+    kind: result
 featured: false
 draft: false
 ---
@@ -23,5 +29,3 @@ Capstone project at Coding Camp powered by DBS Foundation, built as a progressiv
 ## Result
 - 90% model accuracy.
 - A complete app with mobile and desktop designs; code for the frontend, backend, and ML service is on GitHub.
-
-![Dompet Juara's financial dashboard: income, spending, and balance for a chosen period, with charts](../media/projects/dompet-juara-dashboard.webp)
