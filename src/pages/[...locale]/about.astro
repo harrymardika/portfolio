@@ -1,6 +1,8 @@
 ---
+import Label from '@/components/ui/Label.astro';
 import AboutSection from '@/components/about/AboutSection.astro';
 import TimelineItem from '@/components/about/TimelineItem.astro';
+import Chip from '@/components/ui/Chip.astro';
 import DownloadIcon from '@/components/ui/DownloadIcon.astro';
 import RichText from '@/components/ui/RichText.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
@@ -48,6 +50,10 @@ const [profile, experience, education, trainings, awards, certifications, skills
 const { professional, leadership } = splitExperience(experience);
 const jsonLd = [await getPersonJsonLd(locale, Astro.site)];
 const formatDate = (value: string): string => (value.length === 4 ? value : formatYearMonth(value, locale));
+const rowClass = 'grid gap-3 border-t border-line py-6 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-10';
+const dateClass = 'font-mono text-sm tabular-nums text-muted uppercase';
+const linkClass =
+  'font-semibold text-fg underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg';
 ---
 
 <PageLayout
@@ -58,11 +64,16 @@ const formatDate = (value: string): string => (value.length === 4 ? value : form
   jsonLd={jsonLd}
   room="top"
 >
-  <div class="mx-auto grid max-w-[760px] gap-12 px-[clamp(16px,4vw,40px)] py-16">
-    <header class="grid gap-4">
-      <p class="text-ink-muted">{localize(profile.role, locale)}</p>
-      <h1 class="text-h2">{t['about.title']}</h1>
-      <p class="text-lg text-ink-muted">
+  <div class="mx-auto grid max-w-[1120px] gap-20 px-5 pt-20 pb-24 md:px-10">
+    <header class="grid gap-8">
+      <Label as="p" class="text-muted">
+        {profile.name}
+      </Label>
+      <h1 class="font-display text-section uppercase after:text-accent after:content-['.']">
+        {t['about.title']}
+      </h1>
+      <p class="font-mono text-label uppercase text-muted">{localize(profile.role, locale)}</p>
+      <p class="max-w-[34ch] text-statement text-fg">
         <RichText text={localize(profile.summary, locale)} />
       </p>
       <p class="flex flex-wrap gap-3">
@@ -70,7 +81,7 @@ const formatDate = (value: string): string => (value.length === 4 ? value : form
           href={downloadPath(profile.name, 'cv', locale)}
           download
           data-download="cv"
-          class="inline-flex min-h-11 w-max items-center gap-2 rounded-full bg-forest px-5 font-semibold text-on-forest hover:brightness-110 dark:bg-amber dark:text-forest"
+          class="inline-flex min-h-11 w-max items-center gap-2 bg-fg px-5 font-mono text-sm tracking-[0.08em] text-bg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
         >
           <DownloadIcon />
           {t['download.cv']}
@@ -79,7 +90,7 @@ const formatDate = (value: string): string => (value.length === 4 ? value : form
           href={downloadPath(profile.name, 'portfolio', locale)}
           download
           data-download="portfolio"
-          class="inline-flex min-h-11 w-max items-center gap-2 rounded-full border border-line px-5 font-semibold text-ink hover:bg-surface"
+          class="inline-flex min-h-11 w-max items-center gap-2 border border-fg px-5 font-mono text-sm tracking-[0.08em] text-fg uppercase hover:bg-fg hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
         >
           <DownloadIcon />
           {t['download.portfolio']}
@@ -94,7 +105,7 @@ const formatDate = (value: string): string => (value.length === 4 ? value : form
       (group) =>
         group.items.length > 0 && (
           <AboutSection id={group.id} title={group.title}>
-            <ol>
+            <ol class="grid">
               {group.items.map((item) => (
                 <TimelineItem
                   locale={locale}
@@ -113,7 +124,7 @@ const formatDate = (value: string): string => (value.length === 4 ? value : form
     )}
 
     <AboutSection id="education" title={t['about.education']}>
-      <ol>
+      <ol class="grid">
         {education.map((item) => (
           <TimelineItem
             locale={locale}
@@ -131,46 +142,45 @@ const formatDate = (value: string): string => (value.length === 4 ? value : form
 
     {publications.length > 0 && (
       <AboutSection id="publications" title={t['about.publications']}>
-        <ul class="grid gap-3">
+        <ul class="grid">
           {publications.map((paper) => {
             const link = publicationLink(paper);
             return (
-              <li class="grid gap-1 rounded-lg border border-line bg-surface px-4 py-3">
-                <span class="font-semibold">{paper.title}</span>
-                <span class="text-sm text-ink-muted">{paper.authors.join(', ')}</span>
-                <span class="text-xs font-semibold text-amber-deep tabular-nums">
+              <li class={rowClass}>
+                <p class={dateClass}>
                   <cite class="not-italic">{publicationVenue(paper)}</cite> · {formatDate(paper.date)}
                   {paper.status !== 'published' && ` · ${t[`about.publicationStatus.${paper.status}`]}`}
-                </span>
-                {(link || paper.project) && (
-                  <span class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                    {link && (
-                      <a href={link} rel="noopener" class="font-semibold text-forest-ink underline">
-                        {t['about.publicationRead']} <span aria-hidden="true">↗</span>
-                      </a>
-                    )}
-                    {paper.project && (
-                      <a
-                        href={localizePath(`/projects/${paper.project}/`, locale)}
-                        class="font-semibold text-forest-ink underline"
-                      >
-                        {t['about.publicationCaseStudy']}
-                      </a>
-                    )}
-                  </span>
-                )}
-                {paper.doi && (
-                  <span class="text-xs text-ink-muted">
-                    DOI:{' '}
-                    {link ? (
-                      <a href={link} rel="noopener" class="font-mono underline">
-                        {paper.doi}
-                      </a>
-                    ) : (
-                      <span class="font-mono">{paper.doi}</span>
-                    )}
-                  </span>
-                )}
+                </p>
+                <div class="grid gap-1.5">
+                  <span class="font-sans text-lg font-semibold text-fg">{paper.title}</span>
+                  <span class="text-muted">{paper.authors.join(', ')}</span>
+                  {(link || paper.project) && (
+                    <span class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                      {link && (
+                        <a href={link} rel="noopener" class={linkClass}>
+                          {t['about.publicationRead']} <span aria-hidden="true">↗</span>
+                        </a>
+                      )}
+                      {paper.project && (
+                        <a href={localizePath(`/projects/${paper.project}/`, locale)} class={linkClass}>
+                          {t['about.publicationCaseStudy']}
+                        </a>
+                      )}
+                    </span>
+                  )}
+                  {paper.doi && (
+                    <span class="font-mono text-label text-muted">
+                      DOI:{' '}
+                      {link ? (
+                        <a href={link} rel="noopener" class="underline underline-offset-4">
+                          {paper.doi}
+                        </a>
+                      ) : (
+                        <span>{paper.doi}</span>
+                      )}
+                    </span>
+                  )}
+                </div>
               </li>
             );
           })}
@@ -180,7 +190,7 @@ const formatDate = (value: string): string => (value.length === 4 ? value : form
 
     {trainings.length > 0 && (
       <AboutSection id="training" title={t['about.training']}>
-        <ol>
+        <ol class="grid">
           {trainings.map((item) => (
             <TimelineItem
               locale={locale}
@@ -198,13 +208,14 @@ const formatDate = (value: string): string => (value.length === 4 ? value : form
     )}
 
     <AboutSection id="awards" title={t['about.awards']}>
-      <ul class="grid gap-3">
+      <ul class="grid">
         {awards.map((award) => (
-          <li class="grid gap-0.5 rounded-lg border border-line bg-surface px-4 py-3">
-            <span class="font-semibold">{localize(award.title, locale)}</span>
-            <span class="text-xs font-semibold text-amber-deep tabular-nums">
-              {localize(award.issuer, locale)} · {formatDate(award.date)}
-            </span>
+          <li class={rowClass}>
+            <p class={dateClass}>{formatDate(award.date)}</p>
+            <div class="grid gap-1">
+              <span class="font-sans text-lg font-semibold text-fg">{localize(award.title, locale)}</span>
+              <span class="text-muted">{localize(award.issuer, locale)}</span>
+            </div>
           </li>
         ))}
       </ul>
@@ -212,29 +223,27 @@ const formatDate = (value: string): string => (value.length === 4 ? value : form
 
     {certifications.length > 0 && (
       <AboutSection id="certifications" title={t['about.certifications']}>
-        <ul class="grid gap-3 sm:grid-cols-2">
+        <ul class="grid">
           {certifications.map((cert) => (
-            <li class="grid content-start gap-1 rounded-lg border border-line bg-surface px-4 py-3">
-              <span class="font-semibold">{cert.name}</span>
-              <span class="text-sm text-ink-muted">{cert.issuer}</span>
-              <span class="text-xs font-semibold text-amber-deep tabular-nums">
+            <li class={rowClass}>
+              <p class={dateClass}>
                 {t['about.issued']} {formatYearMonth(cert.issued, locale)}
                 {cert.expires && ` · ${t['about.expires']} ${formatYearMonth(cert.expires, locale)}`}
-              </span>
-              {cert.credential_id && (
-                <span class="text-xs text-ink-muted">
-                  {t['about.credential']}: <span class="font-mono">{cert.credential_id}</span>
-                </span>
-              )}
-              {cert.url && (
-                <a
-                  href={cert.url}
-                  rel="noopener"
-                  class="w-max text-sm font-semibold text-forest-ink underline"
-                >
-                  {t['about.verify']} <span aria-hidden="true">↗</span>
-                </a>
-              )}
+              </p>
+              <div class="grid content-start gap-1.5">
+                <span class="font-sans text-lg font-semibold text-fg">{cert.name}</span>
+                <span class="text-muted">{cert.issuer}</span>
+                {cert.credential_id && (
+                  <span class="font-mono text-label text-muted uppercase">
+                    {t['about.credential']}: <span class="normal-case">{cert.credential_id}</span>
+                  </span>
+                )}
+                {cert.url && (
+                  <a href={cert.url} rel="noopener" class={`w-max text-sm ${linkClass}`}>
+                    {t['about.verify']} <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </div>
             </li>
           ))}
         </ul>
@@ -242,14 +251,14 @@ const formatDate = (value: string): string => (value.length === 4 ? value : form
     )}
 
     <AboutSection id="skills" title={t['about.skills']}>
-      <div class="grid gap-5">
+      <div class="grid">
         {skills.map((group) => (
-          <div class="grid gap-2">
-            <h3 class="font-sans text-sm font-semibold text-ink-muted">{localize(group.name, locale)}</h3>
-            <ul class="flex flex-wrap gap-2">
+          <div class={rowClass}>
+            <h3 class="font-mono text-label text-muted uppercase">{localize(group.name, locale)}</h3>
+            <ul class="flex flex-wrap gap-1.5">
               {group.items.map((item) => (
-                <li class="rounded-full border border-line bg-surface px-3 py-1 text-sm">
-                  {localize(item, locale)}
+                <li>
+                  <Chip>{localize(item, locale)}</Chip>
                 </li>
               ))}
             </ul>

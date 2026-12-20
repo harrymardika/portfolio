@@ -38,83 +38,51 @@ const t = UI[locale];
   data-gone={t['messages.review.gone']}
 >
   <noscript>
-    <p class="font-semibold text-ink">{t['messages.review.noscript']}</p>
+    <p class="font-semibold text-fg">{t['messages.review.noscript']}</p>
   </noscript>
 
   <form class="flex flex-wrap items-end gap-3" data-token-form hidden>
     <div class="grid min-w-64 flex-1 gap-1.5">
-      <label for="review-token" class="font-semibold text-ink">
+      <label for="review-token" class="font-mono text-label uppercase text-fg">
         {t['messages.review.token']}
       </label>
       <input
         id="review-token"
         type="password"
-        class="review-input"
+        class="w-full min-h-11 border-0 border-b border-fg bg-transparent py-2.5 text-fg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-fg"
         autocomplete="current-password"
         required
       />
     </div>
-    <button type="submit" class="review-button review-primary">
+    <button
+      type="submit"
+      class="inline-flex min-h-11 items-center border border-fg bg-fg px-5 font-mono text-sm tracking-[0.08em] text-bg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
+    >
       {t['messages.review.open']}
     </button>
   </form>
 
   <div class="flex flex-wrap gap-3" data-signed-in hidden>
-    <button type="button" class="review-button" data-reload>
+    <button
+      type="button"
+      class="inline-flex min-h-11 items-center border border-fg px-5 font-mono text-sm tracking-[0.08em] text-fg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
+      data-reload
+    >
       {t['messages.review.reload']}
     </button>
-    <button type="button" class="review-button" data-forget>
+    <button
+      type="button"
+      class="inline-flex min-h-11 items-center border border-fg px-5 font-mono text-sm tracking-[0.08em] text-fg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
+      data-forget
+    >
       {t['messages.review.forget']}
     </button>
   </div>
 
-  <p class="font-semibold" data-review-status role="status"></p>
-  <p class="text-ink-muted" data-review-summary tabindex="-1"></p>
-  <ul class="grid gap-5" data-review-list></ul>
+  <p class="font-semibold text-fg" data-review-status role="status"></p>
+  <p class="text-muted" data-review-summary tabindex="-1"></p>
+  <ul class="grid border-t border-line" data-review-list></ul>
 </div>
-
-<style>
-  .review-input {
-    width: 100%;
-    min-height: 2.75rem;
-    border: 1px solid var(--ink-muted);
-    border-radius: 12px;
-    background: var(--surface);
-    color: var(--ink);
-    padding: 0.65rem 0.9rem;
-  }
-
-  /* Global: the card buttons are created by the script below, outside Astro's scoped styles. */
-  :global(.review-button) {
-    min-height: 2.75rem;
-    border: 1px solid var(--ink-muted);
-    border-radius: 999px;
-    padding: 0 1.2rem;
-    font-weight: 600;
-    color: var(--ink);
-  }
-
-  :global(.review-primary) {
-    border-color: var(--forest);
-    background: var(--forest);
-    color: var(--on-forest);
-  }
-
-  /* Cards are created by the script below, outside Astro's scoped styles. */
-  :global([data-review-list] > li) {
-    display: grid;
-    gap: 0.75rem;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    background: var(--surface);
-    padding: 1.25rem;
-  }
-
-  :global([data-review-list] blockquote) {
-    white-space: pre-line;
-    color: var(--ink);
-  }
-</style>
 
 <script>
   interface QueuedMessage {
@@ -202,18 +170,22 @@ const t = UI[locale];
     };
 
     const card = (message: QueuedMessage): HTMLLIElement => {
-      const item = element('li');
-      const heading = element('h2', message.name, 'text-lg font-semibold text-ink');
+      const item = element('li', undefined, 'grid gap-3 border-b border-line py-8');
+      const heading = element('h2', message.name, 'font-sans text-xl font-semibold text-fg');
       heading.id = `review-${message.id}`;
       heading.tabIndex = -1;
       item.append(heading);
       item.append(
-        element('p', [message.role, message.relationship].filter(Boolean).join(' · '), 'text-ink-muted'),
+        element('p', [message.role, message.relationship].filter(Boolean).join(' · '), 'text-muted'),
       );
       const language = message.lang === 'id' ? text('langId') : text('langEn');
       const when = dates.format(new Date(message.createdAt));
       item.append(
-        element('p', `${text('sent')} ${when} · ${text('writtenIn')} ${language}`, 'text-sm text-ink-muted'),
+        element(
+          'p',
+          `${text('sent')} ${when} · ${text('writtenIn')} ${language}`,
+          'font-mono text-label uppercase text-muted',
+        ),
       );
       if (message.link) {
         const safe = httpsUrl(message.link);
@@ -229,10 +201,10 @@ const t = UI[locale];
           link.target = '_blank';
           item.append(link);
         } else {
-          item.append(element('p', message.link, 'text-sm text-ink-muted break-all'));
+          item.append(element('p', message.link, 'text-sm text-muted break-all'));
         }
       }
-      item.append(element('blockquote', message.message));
+      item.append(element('blockquote', message.message, 'whitespace-pre-line text-lg text-fg'));
 
       const actions = element('div', undefined, 'flex flex-wrap gap-3');
       const buttons: HTMLButtonElement[] = [];
@@ -268,7 +240,9 @@ const t = UI[locale];
         const button = element(
           'button',
           text(action),
-          action === 'approve' ? 'review-button review-primary' : 'review-button',
+          action === 'approve'
+            ? 'inline-flex min-h-11 items-center border border-fg bg-fg px-5 font-mono text-sm tracking-[0.08em] text-bg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg disabled:opacity-60'
+            : 'inline-flex min-h-11 items-center border border-fg px-5 font-mono text-sm tracking-[0.08em] text-fg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg disabled:opacity-60',
         );
         button.type = 'button';
         // Several cards: each button also names its writer for screen readers.

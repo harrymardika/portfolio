@@ -26,7 +26,8 @@ test('the page lists every variant with working, counted PDF links, and stays ou
 }) => {
   await page.goto('/cv/');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
-  const links = page.locator('main table a');
+  // v2 look: each variant is a row (data-cv-variant) holding its PDF links, not a table.
+  const links = page.locator('main [data-cv-variant] a');
   await expect(links).toHaveCount(cvVariants().length * 2);
   for (const link of await links.all()) {
     await expect(link).toHaveAttribute('data-download', 'cv');
