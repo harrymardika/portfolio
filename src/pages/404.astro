@@ -11,13 +11,7 @@ import { LOCALES, LOCALE_TAGS, localizePath, UI } from '@/lib/i18n';
 const profile = await getProfile();
 ---
 
-<BaseLayout
-  locale="en"
-  title={`${UI.en['notFound.title']} · ${profile.name}`}
-  noindex
-  linkAlternates={false}
-  room="bottom"
->
+<BaseLayout locale="en" title={`${UI.en['notFound.title']} · ${profile.name}`} noindex linkAlternates={false}>
   <main id="main" class="mx-auto grid min-h-[70vh] max-w-[1120px] content-center gap-16 px-5 py-24 md:px-10">
     <div class="grid gap-6">
       <Label as="p" class="text-muted">
