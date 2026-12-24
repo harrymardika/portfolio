@@ -6,11 +6,13 @@
  * JSON-LD; the sitemap is built from these heads after the build (scripts/generate-sitemap.ts).
  */
 import '@/styles/global.css';
+import '@/styles/motion.css';
 import StatsBeacon from '@/components/layout/StatsBeacon.astro';
 // The display face (Host Grotesk, D39) of the hero, the section titles and every heading, fetched early
 // so it is there before the first paint instead of swapping in later and rewrapping the big titles.
 import hostGrotesk from '@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2?url';
 import { alternates, DEFAULT_LOCALE, LOCALE_TAGS, LOCALES, type Locale } from '@/lib/i18n';
+import { READY_CLASS } from '@/lib/motion/env';
 import { DEFAULT_OG_IMAGE, type JsonLd, OG_HEIGHT, OG_WIDTH, ogImagePath, serializeJsonLd } from '@/lib/seo';
 import { THEME_STORAGE_KEY, type Theme } from '@/lib/theme';
 
@@ -57,9 +59,17 @@ const ogImage = absolute(linkAlternates && !noindex ? ogImagePath(Astro.url.path
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {!forceTheme && (
       <>
-        <!-- Runs before first paint: marks JS as available and applies a stored theme without a flash. -->
-        <script is:inline define:vars={{ storageKey: THEME_STORAGE_KEY }}>
+        <!-- Runs before first paint: marks JS as available, applies a stored theme without a flash, and
+             lets motion hide content only with a safety timer in case the module never runs. -->
+        <script is:inline define:vars={{ storageKey: THEME_STORAGE_KEY, readyClass: READY_CLASS }}>
           document.documentElement.classList.add('js');
+          if ('IntersectionObserver' in window) {
+            document.documentElement.classList.add(readyClass);
+            setTimeout(() => {
+              if (!document.documentElement.dataset.motion)
+                document.documentElement.classList.remove(readyClass);
+            }, 3000);
+          }
           try {
             const stored = localStorage.getItem(storageKey);
             if (stored === 'light' || stored === 'dark') document.documentElement.dataset.theme = stored;
@@ -105,5 +115,9 @@ const ogImage = absolute(linkAlternates && !noindex ? ogImagePath(Astro.url.path
   <body>
     <slot />
     {track && <StatsBeacon />}
+    {!print && <script>
+      import { initMotion } from '@/lib/motion';
+      initMotion();
+    </script>}
   </body>
 </html>

@@ -1,0 +1,60 @@
+---
+/**
+ * Button in the v2 style: mono capitals in a 50px box, with a fill that slides up on hover and focus
+ * (docs/13-v2-fidelity.md). Renders an `<a>` when `href` is given, else a `<button>`.
+ * The label comes from the caller (slot); this holds no text.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'a'> &
+  HTMLAttributes<'button'> & {
+    href?: string;
+    variant?: 'outline' | 'filled' | 'dark';
+    arrow?: boolean;
+    scramble?: boolean;
+    class?: string;
+  };
+
+const { href, variant = 'outline', arrow = true, scramble = true, class: className, ...rest } = Astro.props;
+
+const Tag = href ? 'a' : 'button';
+
+const variants = {
+  outline: 'border-[0.6px] border-line text-fg',
+  filled: 'bg-(--card) text-bg',
+  dark: 'bg-chip text-chip-fg',
+};
+---
+
+<Tag
+  href={href}
+  type={href ? undefined : 'button'}
+  class:list={[
+    'group relative inline-flex h-[50px] items-center justify-center gap-2 overflow-hidden rounded-[4px] px-4 font-mono text-label uppercase hover:text-bg hover:opacity-100 focus-visible:text-bg',
+    variants[variant],
+    className,
+  ]}
+  {...rest}
+>
+  <span
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 origin-bottom scale-y-0 bg-fg transition-transform duration-[250ms] group-hover:scale-y-100 group-focus-visible:scale-y-100"
+  ></span>
+  <span class="relative" data-scramble={scramble ? '' : undefined}>
+    <slot />
+  </span>
+  {arrow && (
+    <svg
+      class="relative size-[7px] shrink-0"
+      viewBox="0 0 7 7"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.2"
+      stroke-linecap="square"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M1 6 6 1M2 1h4v4" />
+    </svg>
+  )}
+</Tag>
