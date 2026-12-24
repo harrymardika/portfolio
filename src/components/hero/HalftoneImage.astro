@@ -1,0 +1,66 @@
+---
+/**
+ * Static halftone portrait (T19.5): what visitors without JavaScript or with reduced motion see.
+ * One image per theme; only the one that matches is shown, so with lazy loading only it is fetched.
+ * The images come from scripts/generate-halftone.ts.
+ */
+import heroDark from '@/assets/halftone/profile-hero-dark.webp?url&no-inline';
+import heroLight from '@/assets/halftone/profile-hero-light.webp?url&no-inline';
+import panelDark from '@/assets/halftone/profile-panel-dark.webp?url&no-inline';
+import panelDark2x from '@/assets/halftone/profile-panel-dark@2x.webp?url&no-inline';
+import panelLight from '@/assets/halftone/profile-panel-light.webp?url&no-inline';
+import panelLight2x from '@/assets/halftone/profile-panel-light@2x.webp?url&no-inline';
+import wideDark from '@/assets/halftone/profile-wide-dark.webp?url&no-inline';
+import wideLight from '@/assets/halftone/profile-wide-light.webp?url&no-inline';
+import { HALFTONE_STILLS, type StillVariant } from '@/lib/halftone/sources';
+
+interface Props {
+  variant: StillVariant;
+  /** Empty (the default) marks the picture as decorative. */
+  alt?: string;
+  class?: string;
+  loading?: 'lazy' | 'eager';
+}
+
+const { variant, alt = '', class: className, loading = 'lazy' } = Astro.props;
+const { width, height } = HALFTONE_STILLS[variant];
+
+const IMAGES: Record<StillVariant, Record<'dark' | 'light', { src: string; srcset?: string }>> = {
+  hero: { dark: { src: heroDark }, light: { src: heroLight } },
+  panel: {
+    dark: { src: panelDark, srcset: `${panelDark} 1x, ${panelDark2x} 2x` },
+    light: { src: panelLight, srcset: `${panelLight} 1x, ${panelLight2x} 2x` },
+  },
+  wide: { dark: { src: wideDark }, light: { src: wideLight } },
+};
+---
+
+<span class:list={['block', className]}>
+  {(['dark', 'light'] as const).map((theme) => (
+    <img
+      class={`still-${theme}`}
+      src={IMAGES[variant][theme].src}
+      srcset={IMAGES[variant][theme].srcset}
+      width={width}
+      height={height}
+      alt={alt}
+      loading={loading}
+      decoding="async"
+    />
+  ))}
+</span>
+
+<style>
+  /* Dark is the default theme; light is the explicit choice on <html>. */
+  .still-light {
+    display: none;
+  }
+
+  :global(:root[data-theme='light']) .still-dark {
+    display: none;
+  }
+
+  :global(:root[data-theme='light']) .still-light {
+    display: block;
+  }
+</style>
