@@ -37,21 +37,19 @@ const rows = variants.map((variant) => ({
   profile={profile}
   noindex
 >
-  <div class="mx-auto grid max-w-[1120px] gap-16 px-5 pt-20 pb-24 md:px-10">
+  <div class="ll-container grid gap-16 pt-20 pb-24">
     <header class="grid gap-6">
       <Label as="p" class="text-muted">
         {profile.name}
       </Label>
-      <h1 class="font-display text-section uppercase after:text-accent after:content-['.']">
-        {t['cvVariants.title']}
-      </h1>
-      <p class="max-w-[46ch] text-[22px] leading-snug text-muted">{t['cvVariants.intro']}</p>
+      <h1 class="font-display text-display uppercase after:content-['.']">{t['cvVariants.title']}</h1>
+      <p class="max-w-[46ch] text-lead text-muted">{t['cvVariants.intro']}</p>
       <p>
         <a
           href={downloadPath(profile.name, 'cv', locale)}
           download
           data-download="cv"
-          class="inline-flex min-h-11 items-center bg-fg px-5 font-mono text-sm tracking-[0.08em] text-bg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
+          class="inline-flex min-h-11 items-center bg-fg px-5 font-mono text-label text-bg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
         >
           {fill(t['cvVariants.main'], { role: localize(profile.role, locale) })}{' '}
           <span aria-hidden="true">↓</span>
@@ -68,7 +66,7 @@ const rows = variants.map((variant) => ({
             data-cv-variant
           >
             <div class="grid gap-1.5">
-              <h2 class="font-sans text-xl font-semibold text-fg">{localize(variant.name, locale)}</h2>
+              <h2 class="text-title text-fg">{localize(variant.name, locale)}</h2>
               <p class="text-muted">
                 <span class="font-mono text-label uppercase">{t['cvVariants.role']}:</span>{' '}
                 {localize(variant.role, locale)}
@@ -82,7 +80,7 @@ const rows = variants.map((variant) => ({
                     hreflang={file.lang}
                     download
                     data-download="cv"
-                    class="inline-flex min-h-11 min-w-11 items-center justify-center border border-fg px-4 font-mono text-sm tracking-[0.08em] text-fg uppercase hover:bg-fg hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
+                    class="inline-flex min-h-11 min-w-11 items-center justify-center border border-fg px-4 font-mono text-label text-fg uppercase hover:bg-fg hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
                     aria-label={`${localize(variant.name, locale)} ${t['cvVariants.files']} ${file.label}`}
                   >
                     {file.label} <span aria-hidden="true">↓</span>

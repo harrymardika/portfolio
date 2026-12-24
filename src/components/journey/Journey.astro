@@ -20,7 +20,7 @@ const title = stripEmphasis(localize(copy.title, locale));
 const rowClass =
   'grid w-full gap-x-8 gap-y-2 border-b border-line py-6 text-left md:grid-cols-[8rem_minmax(0,1fr)_16rem] md:items-baseline md:py-8';
 const yearClass = 'font-mono text-label text-muted tabular-nums';
-const titleClass = 'font-display text-[clamp(1.5rem,3.2vw,2.5rem)] leading-tight font-bold';
+const titleClass = 'font-display text-statement';
 const subtitleClass = 'font-mono text-label text-muted uppercase';
 ---
 
@@ -28,11 +28,11 @@ const subtitleClass = 'font-mono text-label text-muted uppercase';
   id="journey"
   aria-labelledby="journey-title"
   data-nav-label={t['nav.section.journey']}
-  class="mx-auto grid max-w-[1120px] scroll-mt-20 gap-10 px-5 py-20 md:px-10 md:py-28"
+  class="ll-container grid scroll-mt-20 gap-10 py-20 md:py-28"
 >
   <div class="grid gap-4">
     <Label>{t['nav.section.journey']}</Label>
-    <h2 id="journey-title" class="text-section font-display font-extrabold uppercase">
+    <h2 id="journey-title" class="font-display text-display-lg uppercase">
       {title}
     </h2>
   </div>

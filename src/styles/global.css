@@ -9,6 +9,8 @@
 @import '@fontsource-variable/plus-jakarta-sans/wght.css';
 @import '@fontsource/ibm-plex-mono/latin-400.css';
 @import '@fontsource/ibm-plex-mono/latin-500.css';
+@import '@fontsource/sometype-mono/latin-400.css';
+@import '@fontsource/sometype-mono/latin-500.css';
 
 /* `dark:` matches the token switch in tokens.css: dark unless the visitor chose light. */
 @custom-variant dark {
@@ -17,52 +19,87 @@
   }
 }
 
-/* Map tokens to Tailwind utilities: bg-bg, text-fg, text-muted, border-line, font-display, text-display, … */
+/* Map tokens to Tailwind utilities: bg-bg, text-fg, bg-card, border-line, font-mono, text-display, … */
 @theme inline {
   --color-line: var(--line);
-  /* v2 tokens (docs/12-v2.md §E2): bg-bg, text-fg, text-muted, bg-pill, bg-panel, bg-chip, bg-accent, … */
   --color-bg: var(--bg);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-dot: var(--dot);
   --color-pill: var(--pill);
-  --color-panel: var(--panel);
-  --color-panel-fg: var(--panel-fg);
+  --color-card: var(--card);
+  --color-card-fg: var(--card-fg);
   --color-chip: var(--chip);
   --color-chip-fg: var(--chip-fg);
+  --color-loader: var(--loader);
+  --color-placeholder: var(--placeholder);
   --color-accent: var(--accent);
-  --color-accent-text: var(--accent-text);
-  --color-on-accent: var(--on-accent);
 
+  /* Host Grotesk for titles and text, Sometype Mono for labels (D50). Print pages use --font-print-*. */
   --font-display: 'Host Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-sans: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: 'Host Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Sometype Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --text-h2: clamp(1.75rem, 3.8vw, 2.875rem);
-  --text-h2--line-height: 1.05;
-  --text-h3: 1.25rem;
-  --text-h3--line-height: 1.3;
-  --text-eyebrow: 0.75rem;
-  --text-eyebrow--letter-spacing: 0.08em;
-
-  /* v2 type scale (docs/12-v2.md §E2): hero H1, section titles, big statements, mono labels. */
-  --text-display: clamp(4rem, 12.5vw, 11rem);
-  --text-display--line-height: 0.84;
-  --text-display--letter-spacing: -0.035em;
-  --text-display--font-weight: 800;
-  --text-section: clamp(3.25rem, 7.2vw, 6.5rem);
-  --text-section--line-height: 0.84;
-  --text-section--letter-spacing: -0.035em;
-  --text-section--font-weight: 800;
-  --text-statement: clamp(1.875rem, 3.6vw, 3.25rem);
-  --text-statement--line-height: 1.05;
-  --text-label: 0.6875rem;
-  --text-label--letter-spacing: 0.08em;
+  /* Type scale (docs/13-v2-fidelity.md §5.3): fluid from a 412px to a 1440px viewport. */
+  --text-display: clamp(2.5rem, 1.698rem + 3.113vw, 4.5rem);
+  --text-display--line-height: 0.8;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 700;
+  --text-display-lg: clamp(2.5rem, 1.498rem + 3.891vw, 5rem);
+  --text-display-lg--line-height: 0.8;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-lg--font-weight: 700;
+  --text-statement-xl: clamp(2rem, 1.599rem + 1.556vw, 3rem);
+  --text-statement-xl--line-height: 0.9;
+  --text-statement-xl--font-weight: 400;
+  --text-statement: clamp(2rem, 1.8rem + 0.778vw, 2.5rem);
+  --text-statement--line-height: 1;
+  --text-statement--font-weight: 400;
+  --text-statement-sm: clamp(1.75rem, 1.65rem + 0.389vw, 2rem);
+  --text-statement-sm--line-height: 1;
+  --text-statement-sm--font-weight: 400;
+  --text-lead: clamp(1.125rem, 1.075rem + 0.195vw, 1.25rem);
+  --text-lead--line-height: 1.2;
+  --text-lead--font-weight: 400;
+  --text-title: clamp(1.125rem, 1.075rem + 0.195vw, 1.25rem);
+  --text-title--line-height: 1.2;
+  --text-title--font-weight: 400;
+  --text-body: 1rem;
+  --text-body--line-height: 1.4;
+  --text-body--letter-spacing: -0.02em;
+  --text-label: 0.625rem;
+  --text-label--line-height: 1.125rem;
+  --text-label--letter-spacing: -0.02em;
+  --text-label--font-weight: 500;
 }
 
-/* The print pages keep their original serif display face, so the PDFs do not change. */
+/* The print pages keep their original typefaces, so the PDFs do not change. */
 :root {
   --font-print-display: 'Young Serif', Georgia, serif;
+  --font-print-sans: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-print-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/*
+ * Page grid (§5.2): 6 columns with 16px margins and 10px gutters; from 1024px, 12 columns with 40px
+ * margins and 24px gutters. `ll-container` sets the page margins, `ll-grid` the columns.
+ */
+@utility ll-container {
+  width: 100%;
+  padding-inline: 1rem;
+  @variant lg {
+    padding-inline: 2.5rem;
+  }
+}
+
+@utility ll-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: 0.625rem;
+  @variant lg {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
 }
 
 @layer base {
@@ -76,13 +113,17 @@
   body {
     @apply bg-bg font-sans text-fg antialiased;
     min-height: 100vh;
-    line-height: 1.6;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
   }
 
   /* Print pages are plain paper. */
   :root[data-print] body {
     background: var(--surface);
     color: var(--ink);
+    font-family: var(--font-print-sans);
+    line-height: 1.6;
+    letter-spacing: normal;
   }
 
   :root[data-print] :is(h1, h2, h3) {
@@ -131,7 +172,7 @@
 
   .prose h2 {
     margin-top: 2em;
-    font-size: var(--text-h3);
+    font-size: var(--text-title);
   }
 
   .prose ul {

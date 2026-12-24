@@ -1,6 +1,7 @@
 /*
  * Design tokens: the ONLY place raw colors are allowed (docs/03-design-system.md).
- * v2 palette (docs/12-v2.md §E2, D28, D38-D44): charcoal and cream with one signal-red accent.
+ * v2.1 palette (docs/13-v2-fidelity.md §5.1, D49): charcoal and cream. Signal red is for the clock
+ * dot, the loader/transition pixels and progress lines only, never for text or surfaces.
  * Theme: dark is the default for everyone (it does not follow the OS); light is an explicit choice
  * stored by ThemeToggle.
  *   - no data-theme      → dark
@@ -12,36 +13,36 @@
  */
 
 :root {
-  /* v2 tokens, dark (default). --accent is decoration only, never small text. */
-  --bg: #17191a;
-  --fg: #f3eee4;
+  --bg: #1a1c1c;
+  --fg: #f9f4eb;
   --muted: #a9a49b;
-  --line: rgb(243 238 228 / 0.16);
-  --dot: rgb(243 238 228 / 0.13);
+  --line: rgb(249 244 235 / 0.2);
+  --dot: rgb(249 244 235 / 0.13);
   --pill: #0e0f10;
-  --panel: #d9d4cb;
-  --panel-fg: #17191a;
+  /* "Get in touch" card and filled call-to-action buttons, with the text that sits on them. */
+  --card: #d9d4cb;
+  --card-fg: #1a1c1c;
   --chip: #000000;
-  --chip-fg: #f3eee4;
+  --chip-fg: #f9f4eb;
+  /* Loader screen (black in both themes) and the block shown before media has loaded. */
+  --loader: #000000;
+  --placeholder: #444444;
   --accent: #ff4d2e;
-  /* The accent as text (large words only) and the text that sits on the accent itself. */
-  --accent-text: #ff4d2e;
-  --on-accent: #17191a;
   color-scheme: dark;
 }
 
 :root[data-theme='light'] {
   --bg: #f3eee4;
-  --fg: #17191a;
+  --fg: #1a1c1c;
   --muted: #5c5851;
-  --line: rgb(23 25 26 / 0.16);
-  --dot: rgb(23 25 26 / 0.14);
+  --line: rgb(26 28 28 / 0.2);
+  --dot: rgb(26 28 28 / 0.14);
   --pill: #e6e0d5;
-  --panel: #17191a;
-  --panel-fg: #f3eee4;
-  --chip: #17191a;
-  --chip-fg: #f3eee4;
-  --accent-text: #b02e17;
+  --card: #1a1c1c;
+  --card-fg: #f3eee4;
+  --chip: #1a1c1c;
+  --chip-fg: #f9f4eb;
+  --placeholder: #d6d0c4;
   color-scheme: light;
 }
 

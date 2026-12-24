@@ -28,12 +28,12 @@ const intro = localize(profile.projects.intro, locale);
   description={intro}
   profile={profile}
 >
-  <section class="mx-auto grid max-w-[1120px] gap-12 px-5 py-16 md:px-10 md:py-24">
+  <section class="ll-container grid gap-12 py-16 md:py-24">
     <header class="grid gap-7">
       <Label>{`${items.length} ${t['projects.countLabel']}`}</Label>
       <div class="flex flex-col gap-8 md:flex-row md:items-end md:justify-between md:gap-12">
-        <h1 class="font-display text-section uppercase">{t['projects.title']}.</h1>
-        <p class="max-w-[380px] text-xl leading-snug md:text-right">{intro}</p>
+        <h1 class="font-display text-display uppercase">{t['projects.title']}.</h1>
+        <p class="max-w-[380px] text-lead md:text-right">{intro}</p>
       </div>
     </header>
     <div class="grid gap-8">

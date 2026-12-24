@@ -44,7 +44,7 @@ function mount(field: HTMLElement): void {
     phase: Math.random() * Math.PI * 2,
   }));
 
-  // The accent colour comes from the token (text-accent on the canvas); read once and on a theme change.
+  // The dot colour comes from the token (text-fg on the canvas); read once and on a theme change.
   let colour = getComputedStyle(canvas).color;
   new MutationObserver(() => {
     colour = getComputedStyle(canvas).color;

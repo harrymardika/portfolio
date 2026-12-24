@@ -74,11 +74,11 @@ const searchText = [
   data-categories={categories.length > 0 ? categoryIds.join(' ') : undefined}
   data-search={categories.length > 0 ? searchText : undefined}
 >
-  <p class="year row-start-1 col-start-1 pt-1.5 font-mono text-xs text-muted tabular-nums">
+  <p class="year row-start-1 col-start-1 pt-1.5 font-mono text-label text-muted tabular-nums">
     {itemYear(item)}
   </p>
   <div class="main row-start-1 col-start-2 grid min-w-0 gap-3">
-    <Heading class="font-display text-[clamp(1.25rem,2.4vw,1.75rem)] leading-tight font-medium break-words">
+    <Heading class="font-display text-title break-words">
       <a
         href={href}
         rel={isGithub ? 'noopener' : undefined}
@@ -90,7 +90,7 @@ const searchText = [
     {(tags.length > 0 || isGithub) && (
       <div class="flex flex-wrap items-center gap-1.5">
         {isGithub && (
-          <span class="inline-block border border-line px-2 py-[5px] font-mono text-[10px] leading-none tracking-[0.04em] text-muted uppercase">
+          <span class="inline-block border border-line px-2 py-[5px] font-mono text-label text-muted uppercase">
             {t['projects.githubBadge']} <span aria-hidden="true">↗</span>
           </span>
         )}
@@ -106,7 +106,7 @@ const searchText = [
       </div>
     )}
     <details class="summary-panel">
-      <summary class="inline-flex min-h-11 cursor-pointer items-center font-mono text-xs text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg">
+      <summary class="inline-flex min-h-11 cursor-pointer items-center font-mono text-label text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg">
         <span class="sign-open" aria-hidden="true">
           ( + )
         </span>
@@ -121,15 +121,15 @@ const searchText = [
           <ul class="flex flex-wrap gap-x-8 gap-y-3">
             {metrics.map((m) => (
               <li class="grid">
-                <span class="font-display text-[1.75rem] leading-none font-semibold tabular-nums">
+                <span class="font-display text-statement-sm tabular-nums">
                   {localizeNumber(m.value, locale)}
                 </span>
-                <span class="font-mono text-xs text-muted">{localize(m.label, locale)}</span>
+                <span class="font-mono text-label text-muted">{localize(m.label, locale)}</span>
               </li>
             ))}
           </ul>
         )}
-        <p class="font-mono text-xs text-muted">{meta.join(' · ')}</p>
+        <p class="font-mono text-label text-muted">{meta.join(' · ')}</p>
       </div>
     </details>
   </div>
@@ -146,8 +146,8 @@ const searchText = [
     />
   )}
   {metric && (
-    <p class="metric row-start-3 col-start-2 font-mono text-sm text-muted tabular-nums md:row-start-1 md:col-start-4 md:text-right">
-      <span class="block text-base text-fg">{localizeNumber(metric.value, locale)}</span>
+    <p class="metric row-start-3 col-start-2 font-mono text-label text-muted tabular-nums md:row-start-1 md:col-start-4 md:text-right">
+      <span class="block text-body text-fg">{localizeNumber(metric.value, locale)}</span>
       {localize(metric.label, locale)}
     </p>
   )}

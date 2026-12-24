@@ -26,19 +26,19 @@ const [first = profile.name, ...rest] = profile.name.split(' ');
 <section
   aria-labelledby="hero-title"
   data-nav-label={profile.name}
-  class="relative flex min-h-[760px] flex-col justify-end overflow-hidden px-5 pb-10 md:min-h-[900px] md:px-10 md:pb-14"
+  class="ll-container relative flex min-h-[760px] flex-col justify-end overflow-hidden pb-10 md:min-h-[900px] md:pb-14"
 >
   <div
     aria-hidden="true"
     class="absolute inset-0 bg-[radial-gradient(var(--dot)_1.2px,transparent_1.4px)] bg-[length:22px_22px]"
   ></div>
-  <div data-hero-field aria-hidden="true" class="pointer-events-none absolute inset-0 text-accent"></div>
+  <div data-hero-field aria-hidden="true" class="pointer-events-none absolute inset-0 text-fg"></div>
 
   <div
     aria-hidden="true"
-    class="absolute top-[20%] right-[8%] h-[160px] w-[132px] border-[1.5px] border-accent md:top-[24%] md:right-[24%] md:h-[300px] md:w-[240px]"
+    class="absolute top-[20%] right-[8%] h-[160px] w-[132px] border-[1.5px] border-fg md:top-[24%] md:right-[24%] md:h-[300px] md:w-[240px]"
   >
-    <span class="absolute -top-[1.5px] -left-[1.5px] bg-accent px-2 py-1 font-mono text-label text-on-accent uppercase">
+    <span class="absolute -top-[1.5px] -left-[1.5px] bg-fg px-2 py-1 font-mono text-label text-bg uppercase">
       {t['hero.aksaraLabel']}
     </span>
     <span class="aksara absolute inset-0 flex translate-y-[22%] items-center justify-center text-[88px] leading-none text-fg/20 md:text-[170px]">
@@ -49,11 +49,11 @@ const [first = profile.name, ...rest] = profile.name.split(' ');
   <div class="relative flex flex-col gap-10 md:flex-row md:items-end md:justify-between md:gap-12">
     <div class="grid min-w-0 gap-6">
       <Label>{role}</Label>
-      <h1 id="hero-title" class="name text-display font-display uppercase">
+      <h1 id="hero-title" class="name font-display text-display uppercase">
         <span class="block">{first}</span> <span class="block">{rest.join(' ')}</span>
       </h1>
     </div>
-    <p class="max-w-[400px] text-[22px] leading-snug text-fg md:text-right">{tagline}</p>
+    <p class="max-w-[400px] text-lead text-fg md:text-right">{tagline}</p>
   </div>
 </section>
 

@@ -27,26 +27,24 @@ const text = t['messages.notSent.text'].replaceAll('{name}', profile.name);
   profile={profile}
   noindex
 >
-  <div class="mx-auto grid max-w-[680px] gap-10 px-5 pt-20 pb-24 md:px-10">
+  <div class="ll-container mx-auto grid max-w-[680px] gap-10 pt-20 pb-24">
     <header class="grid gap-6">
       <Label as="p" class="text-muted">
         {profile.name}
       </Label>
-      <h1 class="font-display text-section uppercase after:text-accent after:content-['.']">
-        {t['messages.notSent.title']}
-      </h1>
-      <p class="text-[22px] leading-snug text-muted">{text}</p>
+      <h1 class="font-display text-display uppercase after:content-['.']">{t['messages.notSent.title']}</h1>
+      <p class="text-lead text-muted">{text}</p>
     </header>
     <p class="flex flex-wrap gap-3">
       <a
         href={localizePath('/messages/', locale)}
-        class="inline-flex min-h-11 items-center border border-fg px-5 font-mono text-sm tracking-[0.08em] text-fg uppercase hover:bg-fg hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
+        class="inline-flex min-h-11 items-center border border-fg px-5 font-mono text-label text-fg uppercase hover:bg-fg hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
       >
         {t['messages.backToForm']}
       </a>
       <a
         href={localizePath('/', locale)}
-        class="inline-flex min-h-11 items-center bg-fg px-5 font-mono text-sm tracking-[0.08em] text-bg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
+        class="inline-flex min-h-11 items-center bg-fg px-5 font-mono text-label text-bg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
       >
         {t['messages.backHome']}
       </a>

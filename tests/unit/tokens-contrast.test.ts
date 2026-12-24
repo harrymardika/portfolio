@@ -57,11 +57,9 @@ const PAIRS: [string, string, number][] = [
   ['fg', 'pill', 4.5],
   ['muted', 'pill', 4.5],
   ['chip-fg', 'chip', 4.5],
-  ['panel-fg', 'panel', 4.5],
-  // The accent as text (the contact title's last word) and the label that sits on the accent.
-  ['accent-text', 'bg', 4.5],
-  ['accent-text', 'pill', 4.5],
-  ['on-accent', 'accent', 4.5],
+  ['card-fg', 'card', 4.5],
+  // Filled states invert the page: page color on a --fg button.
+  ['bg', 'fg', 4.5],
 ];
 
 /** Print pairs (the PDFs). */

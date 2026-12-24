@@ -26,7 +26,7 @@ const linkClass =
 
 {compact ? (
   <div class="border-t border-fg">
-    <div class="mx-auto flex max-w-[1120px] flex-wrap items-center gap-x-6 gap-y-1 px-[clamp(16px,4vw,40px)] py-3 font-mono text-label text-muted uppercase">
+    <div class="ll-container flex flex-wrap items-center gap-x-6 gap-y-1 py-3 font-mono text-label text-muted uppercase">
       <span class="inline-flex min-h-11 items-center">{profile.location}</span>
       <span
         aria-hidden="true"
@@ -58,7 +58,7 @@ const linkClass =
   </div>
 ) : (
   <footer class="mt-24 border-t border-fg">
-    <div class="mx-auto grid max-w-[1120px] gap-3 px-[clamp(16px,4vw,40px)] py-3 font-mono text-label text-muted uppercase">
+    <div class="ll-container grid gap-3 py-3 font-mono text-label text-muted uppercase">
       <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
         <span class="inline-flex min-h-11 items-center">{profile.location}</span>
         <span

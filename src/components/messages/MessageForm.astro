@@ -65,7 +65,7 @@ const [before, after] = t['messages.form.privacy'].replaceAll('{name}', ownerNam
         {field.label}
       </label>
       {field.hint && (
-        <p id={`msg-${field.name}-hint`} class="text-sm text-muted">
+        <p id={`msg-${field.name}-hint`} class="text-body text-muted">
           {field.hint}
         </p>
       )}
@@ -88,7 +88,7 @@ const [before, after] = t['messages.form.privacy'].replaceAll('{name}', ownerNam
     <label for="msg-message" class="font-mono text-label uppercase text-fg">
       {t['messages.form.message']}
     </label>
-    <p id="msg-message-hint" class="text-sm text-muted">
+    <p id="msg-message-hint" class="text-body text-muted">
       {t['messages.form.messageHint']
         .replace('{min}', String(MESSAGE_LIMITS.message.min))
         .replace('{max}', String(MESSAGE_LIMITS.message.max))}
@@ -103,7 +103,7 @@ const [before, after] = t['messages.form.privacy'].replaceAll('{name}', ownerNam
       maxlength={MESSAGE_LIMITS.message.max}
       aria-describedby="msg-message-hint msg-message-count"
     ></textarea>
-    <p id="msg-message-count" class="text-sm text-muted" data-counter hidden></p>
+    <p id="msg-message-count" class="text-body text-muted" data-counter hidden></p>
     <p id="msg-message-error" class="msg-error" data-error-for="message" hidden></p>
   </div>
 
@@ -111,7 +111,7 @@ const [before, after] = t['messages.form.privacy'].replaceAll('{name}', ownerNam
     <label for="msg-link" class="font-mono text-label uppercase text-fg">
       {t['messages.form.link']}
     </label>
-    <p id="msg-link-hint" class="text-sm text-muted">
+    <p id="msg-link-hint" class="text-body text-muted">
       {t['messages.form.linkHint']}
     </p>
     <input
@@ -145,7 +145,7 @@ const [before, after] = t['messages.form.privacy'].replaceAll('{name}', ownerNam
   </div>
 
   <section
-    class="grid gap-2 border border-line bg-pill p-5 text-sm text-muted"
+    class="grid gap-2 border border-line bg-pill p-5 text-body text-muted"
     aria-labelledby="msg-privacy-title"
   >
     <h2 id="msg-privacy-title" class="font-mono text-label uppercase text-fg">
@@ -164,7 +164,7 @@ const [before, after] = t['messages.form.privacy'].replaceAll('{name}', ownerNam
 
   <button
     type="submit"
-    class="msg-submit inline-flex min-h-11 items-center justify-self-start bg-fg px-6 font-mono text-sm tracking-[0.08em] text-bg uppercase"
+    class="msg-submit inline-flex min-h-11 items-center justify-self-start bg-fg px-6 font-mono text-label text-bg uppercase"
     data-submit
   >
     {t['messages.form.submit']}
@@ -190,12 +190,12 @@ const [before, after] = t['messages.form.privacy'].replaceAll('{name}', ownerNam
   }
 
   .msg-input[aria-invalid='true'] {
-    border-bottom: 2px solid var(--accent);
+    border-bottom: 2px solid var(--fg);
   }
 
-  /* Errors are text in --fg with a red rule (decoration only), never red text. */
+  /* Errors are text in --fg with a rule in --fg (decoration only), never coloured text. */
   .msg-error {
-    border-left: 3px solid var(--accent);
+    border-left: 3px solid var(--fg);
     color: var(--fg);
     font-weight: 600;
     padding-left: 0.6rem;

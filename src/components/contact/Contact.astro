@@ -1,7 +1,7 @@
 ---
 /**
- * Contact on the home page (docs/12-v2.md §E2, FR-02, D43): the title (words between *asterisks* in the
- * accent colour), the intro, the e-mail address large with a copy button (JavaScript only), the two PDF
+ * Contact on the home page (docs/12-v2.md §E2, FR-02, D43): the title (words between *asterisks* are
+ * plain text, no accent colour), the intro, the e-mail address large with a copy button (JavaScript only), the two PDF
  * downloads, and the social profiles as text links. All texts come from profile.yaml and src/lib/i18n/.
  */
 import Label from '@/components/ui/Label.astro';
@@ -28,24 +28,22 @@ const buttonClass =
   id="contact"
   aria-labelledby="contact-title"
   data-nav-label={t['nav.section.contact']}
-  class="mx-auto grid max-w-[1120px] scroll-mt-20 gap-10 px-5 py-20 md:px-10 md:py-28"
+  class="ll-container grid scroll-mt-20 gap-10 py-20 md:py-28"
 >
   <div class="grid gap-4">
     <Label>{t['nav.section.contact']}</Label>
-    <h2 id="contact-title" class="text-section font-display font-extrabold uppercase">
-      {titleParts.map((part) =>
-        part.emphasis ? <span class="text-accent-text">{part.text}</span> : part.text,
-      )}
+    <h2 id="contact-title" class="font-display text-display-lg uppercase">
+      {titleParts.map((part) => part.text)}
     </h2>
   </div>
-  <p class="max-w-[48ch] text-lg text-muted">{localize(profile.contact.intro, locale)}</p>
+  <p class="max-w-[48ch] text-lead text-muted">{localize(profile.contact.intro, locale)}</p>
 
   {email && (
     <p class="flex flex-wrap items-center gap-x-5 gap-y-3">
       <a
         href={email.url}
         data-outbound="email"
-        class="font-display text-[clamp(1.35rem,3.2vw,2.5rem)] leading-tight font-bold break-all text-fg underline decoration-1 underline-offset-[6px] hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
+        class="font-display text-statement-sm break-all text-fg underline decoration-1 underline-offset-[6px] hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
       >
         {profile.email}
       </a>
