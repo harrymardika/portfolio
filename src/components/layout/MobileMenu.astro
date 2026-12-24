@@ -1,12 +1,17 @@
 ---
 /**
- * The menu behind the pill's button, at every width. A Popover API panel, so it works without JavaScript;
- * the browser handles Escape, light dismiss, and focus return. It holds the site's pages, the statistics and
- * resume links, the language switch and the theme toggle. Below the lg breakpoint it also carries the items
- * of the desktop TopPanel (downloads, Ask Harry, messages, contact), so phones lose nothing.
+ * The menu behind the pill's button, at every width: a panel that extends the pill downward (T19.4). A
+ * Popover API panel, so it opens, closes (Escape, light dismiss) and stays usable without JavaScript. It
+ * holds the site's pages, the statistics and resume links, the downloads, messages, the language switch and
+ * the theme toggle. Below the lg breakpoint it also carries Ask Harry and contact, so phones lose nothing.
+ * The script only adds the Tab cycle, focus return, and closing after a link is chosen.
+ *
+ * The overlay sits behind the pill because of its negative z-index inside the header's stacking context, so
+ * nothing between the header and this component may create a stacking context of its own.
  */
 import LangSwitch from './LangSwitch.astro';
 import ThemeToggle from './ThemeToggle.astro';
+import Button from '@/components/ui/Button.astro';
 import { downloadPath } from '@/lib/downloads';
 import { localizePath, type Locale, UI } from '@/lib/i18n';
 import { NAV_ITEMS } from '@/lib/navigation';
@@ -26,16 +31,16 @@ const pages = [
   { href: localizePath('/stats/', locale), label: t['stats.title'] },
   { href: localizePath('/cv/', locale), label: t['footer.cvVariants'] },
 ];
-const linkClass =
-  'flex min-h-11 items-center px-4 font-mono text-label uppercase hover:bg-line aria-[current=page]:bg-fg aria-[current=page]:text-bg';
+const rowClass =
+  'flex min-h-[50px] w-full items-center px-8 text-left text-title hover:bg-line focus-visible:-outline-offset-2';
 ---
 
-<div class="relative">
+<div class="menu-root relative">
   <button
     type="button"
     popovertarget={id}
     aria-label={t['nav.menu']}
-    class="inline-flex size-11 items-center justify-center text-fg hover:bg-line"
+    class="menu-button inline-flex size-11 items-center justify-center text-fg hover:bg-line"
   >
     <svg
       class="size-5"
@@ -45,73 +50,234 @@ const linkClass =
       stroke-width="2"
       aria-hidden="true"
     >
-      <path d="M4 7h16M4 12h16M4 17h16" />
+      <path class="bar-top" d="M4 7h16"></path>
+      <path d="M4 12h16"></path>
+      <path class="bar-bottom" d="M4 17h16"></path>
     </svg>
   </button>
-  <div id={id} popover aria-label={t['nav.menu']} role="group" class="site-menu">
+  <div class="menu-overlay" aria-hidden="true"></div>
+  <div id={id} popover aria-label={t['nav.menu']} role="group" class="site-menu" data-lenis-prevent>
     <ul class="grid">
       {pages.map((page) => (
-        <li>
-          <a href={page.href} class={linkClass} aria-current={currentPath === page.href ? 'page' : undefined}>
+        <li class="menu-row">
+          <a href={page.href} class={rowClass} aria-current={currentPath === page.href ? 'page' : undefined}>
             {page.label}
           </a>
         </li>
       ))}
-    </ul>
-    <ul class="grid border-t border-line lg:hidden">
-      <li>
-        <a href={downloadPath(name, 'cv', locale)} download data-download="cv" class={linkClass}>
-          {t['download.cv']}
-        </a>
-      </li>
-      <li>
-        <a
-          href={downloadPath(name, 'portfolio', locale)}
-          download
-          data-download="portfolio"
-          class={linkClass}
-        >
-          {t['download.portfolio']}
-        </a>
-      </li>
-      <li>
-        <button type="button" hidden data-ask-open class={`${linkClass} w-full text-left`}>
+      <li class="menu-row lg:hidden">
+        <button type="button" hidden data-ask-open class={rowClass}>
           {t['ask.title']}
         </button>
       </li>
-      <li>
-        <a href={localizePath('/messages/', locale)} class={linkClass}>
-          {t['messages.leave']}
-        </a>
-      </li>
-      <li>
-        <a href={`${localizePath('/', locale)}#contact`} class={linkClass}>
+      <li class="menu-row lg:hidden">
+        <a href={`${localizePath('/', locale)}#contact`} class={rowClass}>
           {t['panel.getInTouch']}
         </a>
       </li>
     </ul>
-    <div class="flex items-center justify-between gap-3 border-t border-line p-2">
+    <div class="grid gap-1 p-3">
+      <Button
+        href={downloadPath(name, 'portfolio', locale)}
+        download
+        data-download="portfolio"
+        class="w-full"
+      >
+        {t['download.portfolio']}
+      </Button>
+      <div class="flex flex-wrap gap-1">
+        <Button
+          href={downloadPath(name, 'cv', locale)}
+          download
+          data-download="cv"
+          variant="filled"
+          class="grow basis-36"
+        >
+          {t['download.cv']}
+        </Button>
+        <Button href={localizePath('/messages/', locale)} variant="filled" class="grow basis-36">
+          {t['messages.leave']}
+        </Button>
+      </div>
+    </div>
+    <div class="flex items-center justify-between gap-3 border-t border-line p-3">
       <LangSwitch locale={locale} />
       <ThemeToggle locale={locale} />
     </div>
   </div>
 </div>
 
+<script>
+  // Extras on top of the native popover: Tab cycles between the menu button and the panel, focus returns to
+  // the button on close, and choosing a link closes the panel (a same-page link would leave it open).
+  const root = document.querySelector<HTMLElement>('.menu-root');
+  const button = root?.querySelector<HTMLButtonElement>('.menu-button');
+  const menu = root?.querySelector<HTMLElement>('.site-menu');
+
+  if (button && menu && 'showPopover' in menu) {
+    let linkChosen = false;
+    const isOpen = (): boolean => menu.matches(':popover-open');
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab' || !isOpen()) return;
+      // Items that are not rendered (hidden attribute, lg:hidden) have no client rects.
+      const items = [button, ...menu.querySelectorAll<HTMLElement>('a[href], button')].filter(
+        (item) => item.getClientRects().length > 0,
+      );
+      const current = items.indexOf(document.activeElement as HTMLElement);
+      const step = event.shiftKey ? -1 : 1;
+      const from = current === -1 && event.shiftKey ? 0 : current;
+      event.preventDefault();
+      items[(from + step + items.length) % items.length]?.focus();
+    });
+
+    menu.addEventListener('click', (event) => {
+      if (!(event.target as Element).closest('a') || !isOpen()) return;
+      linkChosen = true;
+      menu.hidePopover();
+    });
+
+    menu.addEventListener('toggle', (event) => {
+      if ((event as ToggleEvent).newState !== 'closed') return;
+      const active = document.activeElement;
+      // Only reclaim focus that would otherwise be lost; never take it from the chat or another control.
+      if (!linkChosen && (!active || active === document.body || menu.contains(active))) {
+        button.focus({ preventScroll: true });
+      }
+      linkChosen = false;
+    });
+  }
+</script>
+
 <style>
   /* Plain CSS, not utilities: a display utility would override the popover's own display:none while closed. */
   .site-menu {
     position: fixed;
-    inset: 4.5rem auto auto 50%;
-    z-index: 50;
-    margin: 0;
-    translate: -50% 0;
-    width: min(440px, calc(100vw - 24px));
-    max-height: calc(100dvh - 5.5rem);
+    inset: calc(1rem + 50px) 0 auto;
+    margin: 0 auto;
+    width: min(438px, calc(100% - 32px));
+    height: fit-content;
+    max-height: calc(100dvh - 5rem);
     overflow-y: auto;
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    background: var(--pill);
+    overscroll-behavior: contain;
+    border: 0;
+    border-radius: 0 0 4px 4px;
+    background: color-mix(in srgb, var(--pill) 95%, transparent);
     color: var(--fg);
-    padding: 0.25rem 0 0;
+    padding: 0;
+    clip-path: inset(0);
+  }
+
+  /* The panel continues the pill: square the pill's lower corners while it is open. */
+  :global([data-site-pill]:has(.site-menu:popover-open) [data-pill-bg]) {
+    border-radius: 4px 4px 0 0;
+    background: color-mix(in srgb, var(--pill) 95%, transparent);
+  }
+
+  .menu-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: -100;
+    background: color-mix(in srgb, var(--loader) 40%, transparent);
+    backdrop-filter: blur(16px);
+  }
+
+  .menu-root:has(.site-menu:popover-open) .menu-overlay {
+    display: block;
+  }
+
+  /* The three lines become one while the menu is open. */
+  .menu-root:has(.site-menu:popover-open) .bar-top {
+    transform: translateY(5px);
+  }
+
+  .menu-root:has(.site-menu:popover-open) .bar-bottom {
+    transform: translateY(-5px);
+  }
+
+  .menu-row {
+    position: relative;
+  }
+
+  /* The assistant is off: no empty row. */
+  .menu-row:has(> [hidden]) {
+    display: none;
+  }
+
+  .menu-row::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--line);
+    transform-origin: left;
+  }
+
+  /* A square marker, so the current page does not rely on color. A border also shows in forced colors. */
+  .menu-row a[aria-current='page']::before {
+    content: '';
+    position: absolute;
+    left: 0.875rem;
+    top: calc(50% - 3px);
+    border: 3px solid currentColor;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .bar-top,
+    .bar-bottom {
+      transition: transform 200ms ease;
+    }
+
+    .site-menu:popover-open {
+      transition: clip-path 450ms cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    .menu-overlay {
+      transition: opacity 300ms ease;
+    }
+
+    .site-menu:popover-open .menu-row::after {
+      transition: transform 450ms cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    .site-menu:popover-open .menu-row:nth-child(2)::after {
+      transition-delay: 60ms;
+    }
+
+    .site-menu:popover-open .menu-row:nth-child(3)::after {
+      transition-delay: 120ms;
+    }
+
+    .site-menu:popover-open .menu-row:nth-child(4)::after {
+      transition-delay: 180ms;
+    }
+
+    .site-menu:popover-open .menu-row:nth-child(5)::after {
+      transition-delay: 240ms;
+    }
+
+    .site-menu:popover-open .menu-row:nth-child(6)::after {
+      transition-delay: 300ms;
+    }
+
+    .site-menu:popover-open .menu-row:nth-child(7)::after {
+      transition-delay: 360ms;
+    }
+
+    /* Entry states: the panel unrolls from the pill and the separators draw from the left. */
+    @starting-style {
+      .site-menu:popover-open {
+        clip-path: inset(0 0 100% 0);
+      }
+
+      .menu-root:has(.site-menu:popover-open) .menu-overlay {
+        opacity: 0;
+      }
+
+      .site-menu:popover-open .menu-row::after {
+        transform: scaleX(0);
+      }
+    }
   }
 </style>

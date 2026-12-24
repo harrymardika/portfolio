@@ -1,12 +1,14 @@
 ---
 /**
- * The v2 navigation pill: a fixed bar at the top center with the monogram (home link), the current
- * section's label, and the menu button (docs/12-v2.md §E2). Sections with `data-nav-label` update the label
- * as they scroll past the middle of the screen (see the script below); without JS the first label stays.
+ * The v2 navigation pill: a fixed bar at the top center with a pixel mark (home link), the current
+ * section's label, and the menu button (docs/12-v2.md §E2). Sections with `data-nav-label` or `data-pill`
+ * update the label and icon as they scroll past the middle of the screen (see the script below); without JS
+ * the first label and the logo stay.
  */
 import Label from '@/components/ui/Label.astro';
 import MobileMenu from './MobileMenu.astro';
 import { localizePath, type Locale, UI } from '@/lib/i18n';
+import { PILL_SECTIONS, PIXEL_ICONS } from '@/lib/pixel-icons';
 
 interface Props {
   locale: Locale;
@@ -20,27 +22,46 @@ interface Props {
 
 const { locale, siteName, navLabel = siteName, name } = Astro.props;
 const t = UI[locale];
-// Two-letter monogram from the name's initials ("Harry Mardika" → "HM").
-const monogram = siteName
-  .split(/\s+/)
-  .filter(Boolean)
-  .slice(0, 2)
-  .map((word) => word.charAt(0))
-  .join('')
-  .toUpperCase();
+const firstName = siteName.split(/\s+/)[0] ?? siteName;
+// Label and icon per pill section, handed to the script as JSON; {name} becomes the owner's first name.
+const pillLabels = Object.fromEntries(
+  Object.entries(PILL_SECTIONS).map(([key, { label, icon }]) => [
+    key,
+    { text: t[label].replace('{name}', firstName), icon },
+  ]),
+);
+const logoCells = PIXEL_ICONS.logo.join('');
 ---
 
-<header class="fixed top-3 left-1/2 z-40 w-[min(440px,calc(100vw-24px))] -translate-x-1/2">
-  <nav
-    aria-label={t['nav.primary']}
-    class="flex h-[50px] items-center justify-between gap-2 rounded bg-pill pl-1 text-fg"
-  >
+<header
+  data-site-pill
+  data-pill-labels={JSON.stringify(pillLabels)}
+  class="fixed inset-x-0 top-4 z-50 mx-auto h-[50px] w-[min(438px,calc(100%-32px))]"
+>
+  <span
+    data-pill-bg
+    aria-hidden="true"
+    class="absolute inset-0 -z-10 rounded-[4px] bg-[color-mix(in_srgb,var(--pill)_80%,transparent)] backdrop-blur-[4px]"
+  ></span>
+  <nav aria-label={t['nav.primary']} class="flex h-full items-center justify-between gap-2 pl-1 text-fg">
     <a
       href={localizePath('/', locale)}
       aria-label={`${siteName} · ${t['nav.home']}`}
-      class="inline-flex min-h-11 min-w-11 items-center justify-center px-3 font-display text-lg font-bold tracking-tight"
+      class="inline-flex min-h-11 min-w-11 items-center justify-center px-3"
     >
-      {monogram}
+      <svg
+        data-pill-icon
+        viewBox="0 0 8 8"
+        width="24"
+        height="24"
+        aria-hidden="true"
+        shape-rendering="crispEdges"
+        fill="currentColor"
+      >
+        {Array.from(logoCells, (cell, index) => (
+          <rect x={index % 8} y={Math.floor(index / 8)} width="1" height="1" opacity={cell === '1' ? 1 : 0} />
+        ))}
+      </svg>
     </a>
     <Label class="min-w-0 flex-1 truncate text-center text-fg">
       <span data-nav-label-text>{navLabel}</span>
@@ -49,16 +70,75 @@ const monogram = siteName
   </nav>
 </header>
 
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    [data-pill-icon] rect {
+      transition-property: opacity;
+      transition-duration: 300ms;
+    }
+  }
+</style>
+
 <script>
-  // Follows the sections with data-nav-label: the label shows the one crossing the middle of the screen.
-  const label = document.querySelector<HTMLElement>('[data-nav-label-text]');
-  const sections = document.querySelectorAll<HTMLElement>('section[data-nav-label]');
-  if (label && sections.length > 0 && 'IntersectionObserver' in window) {
+  import { scramble } from '@/lib/motion';
+  import { PIXEL_ICONS, PILL_SECTIONS, sectionKey } from '@/lib/pixel-icons';
+
+  type PillIcon = keyof typeof PIXEL_ICONS;
+
+  const pill = document.querySelector<HTMLElement>('[data-site-pill]');
+  const labelHolder = document.querySelector<HTMLElement>('[data-nav-label-text]');
+  const icon = document.querySelector<SVGSVGElement>('[data-pill-icon]');
+  const sections = document.querySelectorAll<HTMLElement>('section[data-nav-label], section[data-pill]');
+  const labels: Record<string, { text: string; icon: PillIcon }> = JSON.parse(
+    pill?.dataset['pillLabels'] ?? '{}',
+  );
+  const rects = Array.from(icon?.querySelectorAll<SVGRectElement>('rect') ?? []);
+  let currentText = labelHolder?.textContent ?? '';
+  let currentIcon: PillIcon = 'logo';
+
+  // Cells are in row-major order, the same order the server rendered them.
+  function showIcon(name: PillIcon): void {
+    if (name === currentIcon) return;
+    currentIcon = name;
+    const grid = PIXEL_ICONS[name];
+    rects.forEach((rect, index) => {
+      const row = grid[Math.floor(index / 8)] ?? '';
+      rect.style.transitionDelay = `${Math.round(Math.random() * 100)}ms`;
+      rect.style.opacity = row.charAt(index % 8) === '1' ? '1' : '0';
+    });
+  }
+
+  function showLabel(text: string): void {
+    if (!labelHolder || text === currentText) return;
+    currentText = text;
+    const span = document.createElement('span');
+    span.textContent = text;
+    labelHolder.replaceChildren(span);
+    scramble(span);
+  }
+
+  // The label and icon follow the section crossing the middle of the screen.
+  if (labelHolder && sections.length > 0 && 'IntersectionObserver' in window) {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          const text = (entry.target as HTMLElement).dataset['navLabel'];
-          if (entry.isIntersecting && text) label.textContent = text;
+          if (!entry.isIntersecting) continue;
+          const section = entry.target as HTMLElement;
+          const key = sectionKey(
+            section.dataset['pill'],
+            section.getAttribute('aria-labelledby'),
+            section.id,
+          );
+          if (Object.hasOwn(PILL_SECTIONS, key) && Object.hasOwn(labels, key)) {
+            const entryLabel = labels[key];
+            if (entryLabel) {
+              showLabel(entryLabel.text);
+              showIcon(entryLabel.icon);
+            }
+          } else if (section.dataset['navLabel']) {
+            showLabel(section.dataset['navLabel']);
+            showIcon('logo');
+          }
         }
       },
       { rootMargin: '-45% 0px -50% 0px' },
