@@ -9,6 +9,10 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 
 - The case study of this site and the server status no longer say where the site is hosted (T20.1).
 
+### Removed
+
+- Unused components and the old sorting-line helper (T20.3).
+
 ### Fixed
 
 - Leukemia case study: the app runs a MobileNetV2 + CBAM model, separate from the three compared models; the diagram shows it too (T20.1).
