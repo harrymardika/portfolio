@@ -11,8 +11,8 @@ diagram:
     - { id: schema, label: Zod schemas, note: bad data fails, col: 1, row: 0 }
     - { id: build, label: Astro, note: "site and PDFs, EN/ID", col: 2, row: 0 }
     - { id: ci, label: CI checks, note: tests and Lighthouse, col: 2, row: 1 }
-    - { id: image, label: Docker images, note: pulled by the server, col: 1, row: 1 }
-    - { id: live, label: Live site, note: Cloudflare Tunnel, col: 0, row: 1 }
+    - { id: image, label: Docker images, note: published by CI, col: 1, row: 1 }
+    - { id: live, label: Live site, note: after checks pass, col: 0, row: 1 }
   edges:
     - { from: content, to: schema }
     - { from: schema, to: build }

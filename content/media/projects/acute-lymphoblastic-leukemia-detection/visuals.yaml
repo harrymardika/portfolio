@@ -11,12 +11,13 @@ diagram:
     - { id: augmentation, label: Augmentation, col: 1, row: 0 }
     - { id: three-models, label: Three models, note: "VGG16 ×2, custom CNN", col: 2, row: 0 }
     - { id: comparison, label: Comparison, note: "accuracy, size, speed", col: 2, row: 1 }
-    - { id: web-app, label: Web app, note: Streamlit, col: 1, row: 1 }
+    - { id: uploaded-image, label: Upload, note: one smear image, col: 0, row: 1 }
+    - { id: web-app, label: Streamlit app, note: MobileNetV2 + CBAM, col: 1, row: 1 }
   edges:
     - { from: smear-images, to: augmentation }
     - { from: augmentation, to: three-models }
     - { from: three-models, to: comparison }
-    - { from: comparison, to: web-app }
+    - { from: uploaded-image, to: web-app }
 result:
   type: bars
   label: Accuracy

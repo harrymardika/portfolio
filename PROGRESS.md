@@ -3,7 +3,7 @@
 > Satu-satunya sumber kebenaran tentang status proyek. **Perbarui setiap kali menyelesaikan atau menghentikan tugas.**
 > Legenda: `[ ]` belum · `[~]` sedang dikerjakan (tulis siapa) · `[x]` selesai · `[!]` terblokir (tulis alasannya)
 
-**Terakhir diperbarui:** 2026-12-24 · **Fase aktif:** tidak ada (rilis 2.1.0 menutup Fase 17 dan 19) · **Tugas berikutnya:** hal yang menunggu pemilik di log sesi 2026-12-24
+**Terakhir diperbarui:** 2026-12-24 · **Fase aktif:** Fase 20 (perapian setelah 2.1.0) · **Tugas berikutnya:** T20.2 dan T20.3 (menunggu pemilik), lalu T20.5
 
 ## Ringkasan
 
@@ -29,6 +29,7 @@
 | 17 | Gambar proyek (3 per proyek) dan Portfolio PDF bergambar (`docs/12-v2.md` §D) | ✅ Selesai 2026-12-24 (rilis 2.1.0, bersama Fase 19) |
 | 18 | **Versi 2**: tampilan ala lamalama.com, ruangan 3D diganti (`docs/12-v2.md` §E, ADR 0021) | ✅ Selesai, rilis **2.0.0** tayang 2026-12-20 (PR #40, tag `v2.0.0`) |
 | 19 | **v2.1**: kesetiaan penuh pada lamalama.com: skala huruf, loader, kursor, gerak saat scroll, transisi halaman, halftone, logo (`docs/13-v2-fidelity.md`, ADR 0025) | ✅ Selesai 2026-12-24 (rilis 2.1.0) |
+| 20 | Perapian setelah 2.1.0: koreksi isi, panel kanan, bersih-bersih, uji Firefox/Safari, gambar untuk draf AI | Berjalan |
 
 Progres keseluruhan: **Fase 0–14 dan 16 selesai (Fase 15 dibatalkan); situs online sejak 2026-10-06, chatbot dan formulir kesan & pesan sejak 2026-10-09, tampilan Giok → Nila sejak 2026-10-10, beranda "full 3D" sejak 2026-10-13, Decklify lengkap, CV per posisi dengan proyek pilihan, tracker permintaan, dan AI editor Kind words sejak 2026-10-30 (rilis 1.7.0). Berikutnya Fase 17–18 (versi 2): `docs/12-v2.md`**
 
@@ -131,6 +132,22 @@ Rencana lengkap, hasil pengamatan, spesifikasi, dan pembagian file per pekerja a
 
 Kriteria penerimaan, file yang terdampak, dan risiko tiap tugas: `docs/13-v2-fidelity.md` §6–8.
 
+## Fase 20: perapian setelah 2.1.0
+
+Tindak lanjut dari penutupan Fase 19 (permintaan pemilik 2026-12-24: tambahan masuk ke perencanaan fase berikutnya).
+
+- [x] **T20.1** Koreksi isi: tanpa penyebutan hosting, model aplikasi leukemia (D64, D65): selesai 2026-12-24, belum tayang
+  - Kriteria: studi kasus situs ini (EN/ID, gambar, tag, metrik) dan label status server tidak menyebut tempat atau perangkat hosting; studi kasus leukemia menyebut aplikasi Streamlit memakai MobileNetV2 + CBAM, terpisah dari tiga model yang dibandingkan, juga di diagramnya; `bun run verify` lulus.
+- [!] **T20.2** Panel kanan: **menunggu pilihan pemilik** (melipat seperti sekarang, atau selalu terbuka seperti D55)
+  - Kriteria: pilihan dicatat sebagai keputusan; bila berubah, panel tidak menutupi teks atau tombol di 1024, 1280, dan 1440 px; tes `layout.spec.ts` diperbarui.
+- [!] **T20.3** Bersih-bersih: **menunggu izin pemilik untuk menghapus**
+  - Kriteria: `ProjectRow.astro`, `Icon.astro`, `MediaFrame.astro`, `DownloadIcon.astro`, dan `sortingLine()` beserta tesnya dihapus setelah dipastikan tidak dipakai; worktree `portfolio-wt-*`, branch `wt/*`, dan branch `phase/19` dihapus setelah dipastikan sudah di-merge.
+- [ ] **T20.4** Uji langsung di Firefox dan Safari (iPhone)
+  - Kriteria: beranda, menu, panel, transisi halaman, Projects, dan formulir pesan dicoba; temuan diperbaiki atau dicatat. Butuh perangkat pemilik, atau `firefox` di daftar izin lean-ctx.
+- [ ] **T20.5** Draf studi kasus AI ikut membuat `visuals.yaml` (sisa T17.3)
+  - Kriteria: draf baru dari `scripts/draft-case-studies.ts` punya data gambar yang lolos skema dan hanya memakai fakta dari README, sehingga tes gambar lulus tanpa pekerjaan manual; tetap berupa pull request yang ditinjau pemilik.
+- [ ] **T20.Z** Penutupan Fase 20 (AGENTS.md §2a)
+
 ## Keputusan pemilik
 
 Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
@@ -199,6 +216,8 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 | D61 | Foto profil (issue #43, 2026-12-24) | **Foto asli** dengan latar krem dan warna arang/krem, wajah tidak diubah, plus versi halftone; **hanya di website**, PDF tetap memakai foto berlatar biru (D3) |
 | D62 | Gambar proyek (2026-12-24) | Gambar ke-36 studi kasus (T17.3) **disetujui** |
 | D63 | Teks beranda (2026-12-24) | Teks "WHAT I DO." **disetujui**: EN "I find the problem worth solving, build the model that can solve it, and stay until people use it." / ID "Saya mencari masalah yang layak diselesaikan, membangun model yang mampu menyelesaikannya, dan mengawalnya sampai benar-benar dipakai." (judul ID "YANG SAYA KERJAKAN."; kolom AI & ML, PRODUCT, DATA & CLOUD). Intro beranda **disetujui**: EN "I take AI products from a user problem to launch. As founder of Decklify, I led a five-person team from idea to a live AI SaaS in 3 months, and to the PIMNAS 2026 finals." / ID "Saya membawa produk AI dari masalah pengguna sampai diluncurkan. Sebagai pendiri Decklify, saya memimpin tim lima orang dari ide hingga SaaS AI yang tayang dalam 3 bulan, lalu ke final PIMNAS 2026." |
+| D64 | Hosting (2026-12-24) | Situs **tidak menyebut** hosting atau server yang dipakai situs ini (studi kasus, gambar, label status) |
+| D65 | Studi kasus leukemia (2026-12-24) | Aplikasi Streamlit memakai **MobileNetV2 + CBAM** |
 | D37 | Pindah server | **`decklify-server`** (berbagi host dengan Decklify), laptop rumah dimatikan; project compose `harry-portfolio` terpisah, port 8082, tunnel Cloudflare sendiri; baris `image prune` di `update.sh` dibiarkan (2026-12-14) |
 
 **Dijawab pemilik 2026-10-10 sebelum pergi** (Fase 13 dikerjakan tanpa pemilik):
@@ -225,6 +244,11 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 ## Log sesi
 
 Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / belum / langkah berikutnya / catatan. Entri terbaru di atas. Simpan sekitar 5 entri terakhir di sini; entri yang lebih lama dipindah ke [`docs/progress-archive.md`](docs/progress-archive.md) agar file ini tetap ringkas.
+
+### 2026-12-24 · Claude Code (Opus) · T20.1 koreksi isi dan rencana Fase 20
+
+- **Selesai di branch `feat/T20.1-content-fixes`:** penyebutan hosting dihapus dari studi kasus situs ini dan label status; aplikasi leukemia ditulis memakai MobileNetV2 + CBAM; dua diagram dibuat ulang. `bun run verify` lulus (999 unit, 627 e2e).
+- **Belum:** merge ke `main` dan deploy (menunggu izin pemilik); pilihan panel (T20.2); izin menghapus (T20.3).
 
 ### 2026-12-24 · Claude Code (Opus; manajer Sonnet, pekerja, dan 4 reviewer paralel) · T17.3–T17.4, T19.0b–T19.11, penutupan · ringkasan Fase 17 dan 19
 - **Dibangun:** logo HM berpiksel dan ikon situs; warna, grid, dan skala huruf v2.1; modul gerak sendiri (reveal, acak teks, garis, Lenis); loader sekali per sesi; transisi halaman dither; pil, menu, panel kartu, label kursor, bilah info; hero halftone; beranda dengan baris proyek yang membuka di tempat dan "What I do"; Projects dengan bilah filter mengambang; studi kasus, About, Statistik, pesan, CV, 404 bergaya sama; 3 gambar untuk ke-36 studi kasus; Portfolio PDF bergambar.
