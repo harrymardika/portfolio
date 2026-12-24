@@ -1,4 +1,5 @@
 ---
+import Button from '@/components/ui/Button.astro';
 import Label from '@/components/ui/Label.astro';
 /**
  * Where a plain form post (no JavaScript) lands after /api/messages (T12.2, ADR 0017): invalid, refused,
@@ -27,27 +28,26 @@ const text = t['messages.notSent.text'].replaceAll('{name}', profile.name);
   profile={profile}
   noindex
 >
-  <div class="ll-container mx-auto grid max-w-[680px] gap-10 pt-20 pb-24">
-    <header class="grid gap-6">
-      <Label as="p" class="text-muted">
+  <div class="ll-container ll-grid content-start gap-y-10 pt-20 pb-24">
+    <header class="col-span-full grid justify-items-start gap-6 lg:col-span-8">
+      <Label as="p" scramble class="text-muted">
         {profile.name}
       </Label>
-      <h1 class="font-display text-display uppercase after:content-['.']">{t['messages.notSent.title']}</h1>
+      <h1
+        class="font-display text-display uppercase after:content-['.'] [&:has([data-reveal-visual])]:after:content-none"
+        data-reveal="lines"
+      >
+        {t['messages.notSent.title']}
+      </h1>
       <p class="text-lead text-muted">{text}</p>
     </header>
-    <p class="flex flex-wrap gap-3">
-      <a
-        href={localizePath('/messages/', locale)}
-        class="inline-flex min-h-11 items-center border border-fg px-5 font-mono text-label text-fg uppercase hover:bg-fg hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
-      >
+    <p class="col-span-full flex flex-wrap gap-3">
+      <Button href={localizePath('/messages/', locale)} arrow={false}>
         {t['messages.backToForm']}
-      </a>
-      <a
-        href={localizePath('/', locale)}
-        class="inline-flex min-h-11 items-center bg-fg px-5 font-mono text-label text-bg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
-      >
+      </Button>
+      <Button href={localizePath('/', locale)} variant="filled">
         {t['messages.backHome']}
-      </a>
+      </Button>
     </p>
   </div>
 </PageLayout>

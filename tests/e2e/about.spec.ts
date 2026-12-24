@@ -83,6 +83,30 @@ test('the header links to About', async ({ page }) => {
   await expect(page).toHaveURL(/\/about\/$/);
 });
 
+test('the first screen shows the portrait, and the fixed panel covers none of its text', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The panel is desktop only.');
+  for (const width of [1024, 1440]) {
+    await page.setViewportSize({ width, height: 768 });
+    await page.goto('/about/');
+    await expect(page.locator('main header img:visible')).toHaveCount(1);
+    const panel = await page.locator('[data-site-panel]').boundingBox();
+    if (!panel) throw new Error('the panel is not shown');
+    for (const text of await page.locator('main header :is(h1, p)').all()) {
+      const box = await text.boundingBox();
+      if (!box) throw new Error('header text is not shown');
+      const overlaps =
+        box.x < panel.x + panel.width &&
+        box.x + box.width > panel.x &&
+        box.y < panel.y + panel.height &&
+        box.y + box.height > panel.y;
+      expect(overlaps).toBe(false);
+    }
+  }
+});
+
 for (const path of ['/about/', '/id/about/']) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`${path} has no serious accessibility violations (${colorScheme})`, async ({ page }) => {
