@@ -1,7 +1,8 @@
 ---
 /**
- * Journey on the home page (docs/12-v2.md §E2, D43): the title, then one row per milestone (year · title ·
- * subtitle). A milestone with a source opens its story in MilestoneDetail (Popover API, works without JS).
+ * Journey on the home page (docs/12-v2.md §E2, D43): the title, then one row per milestone ([ year ], title,
+ * subtitle on the right) under a line that draws on scroll. A milestone with a source opens its story in
+ * MilestoneDetail (Popover API, works without JS).
  */
 import MilestoneDetail from './MilestoneDetail.astro';
 import Label from '@/components/ui/Label.astro';
@@ -17,11 +18,10 @@ interface Props {
 const { locale, copy, entries } = Astro.props;
 const t = UI[locale];
 const title = stripEmphasis(localize(copy.title, locale));
-const rowClass =
-  'grid w-full gap-x-8 gap-y-2 border-b border-line py-6 text-left md:grid-cols-[8rem_minmax(0,1fr)_16rem] md:items-baseline md:py-8';
-const yearClass = 'font-mono text-label text-muted tabular-nums';
-const titleClass = 'font-display text-statement';
-const subtitleClass = 'font-mono text-label text-muted uppercase';
+const rowClass = 'grid w-full gap-x-6 gap-y-3 py-8 text-left md:grid-cols-12 md:items-start md:py-12';
+const yearClass = 'tabular-nums md:col-span-2';
+const titleClass = 'text-statement md:col-span-6';
+const subtitleClass = 'text-lead text-muted md:col-span-4';
 ---
 
 <section
@@ -37,7 +37,7 @@ const subtitleClass = 'font-mono text-label text-muted uppercase';
     </h2>
   </div>
 
-  <ol class="border-t border-line">
+  <ol>
     {entries.map(({ milestone, source }) => {
       const popoverId = `milestone-${milestone.id}`;
       const year = milestone.year;
@@ -45,20 +45,21 @@ const subtitleClass = 'font-mono text-label text-muted uppercase';
       const subtitle = localize(milestone.subtitle, locale);
       return (
         <li>
+          <span aria-hidden="true" data-reveal="draw" class="block h-px bg-line" />
           {source ? (
             <button
               type="button"
               popovertarget={popoverId}
               class={`${rowClass} cursor-pointer hover:bg-line focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-fg`}
             >
-              <span class={yearClass}>{year}</span>
+              <Label class={yearClass}>{year}</Label>
               <span class={titleClass}>{heading}</span>
               <span class={subtitleClass}>{subtitle}</span>
               <span class="sr-only">: {t['journey.openDetail']}</span>
             </button>
           ) : (
             <div class={rowClass}>
-              <span class={yearClass}>{year}</span>
+              <Label class={yearClass}>{year}</Label>
               <span class={titleClass}>{heading}</span>
               <span class={subtitleClass}>{subtitle}</span>
             </div>

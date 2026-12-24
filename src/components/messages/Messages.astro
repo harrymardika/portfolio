@@ -1,10 +1,11 @@
 ---
 /**
- * "Kind words" / "Kesan & pesan" on the home page (docs/12-v2.md §E2, T9.4, D15): one large quote per
- * message from content/messages.yaml, with the writer, role and relationship in mono, and a bordered
+ * "Kind words" / "Kesan & pesan" on the home page (docs/12-v2.md §E2, T9.4, D15): one large, indented quote
+ * per message from content/messages.yaml, with the writer, role and relationship in mono, and a
  * button to leave a message (T12.2). While the list is empty only the invitation shows. A message without
  * an Indonesian version is shown in English and marked lang="en".
  */
+import Button from '@/components/ui/Button.astro';
 import Label from '@/components/ui/Label.astro';
 import { isFallback, localize, type LocalizedText, type Message } from '@/lib/content';
 import { localizePath, type Locale, UI } from '@/lib/i18n';
@@ -38,7 +39,7 @@ const details = (item: Message): LocalizedText[] =>
         <li class="border-t border-line py-10 first:border-t-0 first:pt-0">
           <figure class="grid gap-6">
             <blockquote
-              class="text-statement md:max-w-[34ch]"
+              class="indent-[calc((100%+0.625rem)/6)] text-statement-xl lg:max-w-[30ch]"
               lang={isFallback(item.message, locale) ? 'en' : undefined}
             >
               <p>“{localize(item.message, locale)}”</p>
@@ -68,12 +69,7 @@ const details = (item: Message): LocalizedText[] =>
   <div class="grid gap-6 border-t border-line pt-10 md:max-w-[40rem]">
     <p class="text-lead text-muted">{t['messages.invite'].replaceAll('{name}', ownerName)}</p>
     <div>
-      <a
-        href={localizePath('/messages/', locale)}
-        class="inline-flex min-h-11 items-center border border-fg px-5 font-mono text-label text-fg uppercase hover:bg-fg hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
-      >
-        {t['messages.leave']} <span aria-hidden="true">( + )</span>
-      </a>
+      <Button href={localizePath('/messages/', locale)}>{t['messages.leave']}</Button>
     </div>
   </div>
 </section>

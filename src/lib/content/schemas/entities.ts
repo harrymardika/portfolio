@@ -61,6 +61,8 @@ export const profileSchema = z.strictObject({
   headline: localizedText,
   tagline: localizedText,
   summary: localizedText,
+  /** Short intro under the hero on the home page (T19.6). */
+  intro: localizedText,
   location: z.string().trim().min(1),
   email: z.email(),
   photo: z.string().trim().min(1),
@@ -88,7 +90,35 @@ export const profileSchema = z.strictObject({
       .refine((list) => new Set(list.map((c) => c.id)).size === list.length, 'Category ids must be unique')
       .default([]),
   }),
+  /** The "What I do" section on the home page (T19.6): three columns, each linked to one project category. */
+  services: z.strictObject({
+    title: localizedText,
+    statement: localizedText,
+    columns: z
+      .array(
+        z.strictObject({
+          label: localizedText,
+          /** Skill group ids from skills.yaml, shown under the label. */
+          skills: z.array(slug).min(1),
+          /** A category id from `projects.categories`; the column links to that filter on /projects/. */
+          filter: slug,
+        }),
+      )
+      .length(3, 'The services section shows exactly 3 columns'),
+  }),
   contact: z.strictObject({ title: localizedText, intro: localizedText }),
+}).superRefine((profile, ctx) => {
+  // Kept as a refinement on the object (not a wrapper) so `profileSchema.shape` still works.
+  const categoryIds = new Set(profile.projects.categories.map((category) => category.id));
+  profile.services.columns.forEach((column, index) => {
+    if (!categoryIds.has(column.filter)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `"${column.filter}" is not a category id in projects.categories`,
+        path: ['services', 'columns', index, 'filter'],
+      });
+    }
+  });
 });
 
 export const experienceSchema = z

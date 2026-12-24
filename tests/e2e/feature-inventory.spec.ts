@@ -19,6 +19,10 @@ const contentFile = (name: string) => join(import.meta.dirname, '..', '..', 'con
 interface Profile {
   name: string;
   stats: unknown[];
+  services: {
+    title: Record<Locale, string>;
+    columns: { label: Record<Locale, string>; filter: string }[];
+  };
   socials: { platform: string; url: string }[];
 }
 const profile = load(readFileSync(contentFile('profile.yaml'), 'utf8')) as Profile;
@@ -134,13 +138,23 @@ for (const locale of LOCALES) {
           projects.locator(`a[href="${path(`/projects/${project.slug}/`)}"]`).first(),
         ).toBeVisible();
       }
-      const allProjects = new RegExp(
-        `^${t['home.allProjects'].replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace('\\{count\\}', '\\d+')}$`,
-      );
+      // T19.6: the text link became the sticky "All work" button; its name still carries the total.
+      const allProjects = new RegExp(`^${t['home.allWork']} \\( \\d+ \\)$`);
       await expect(projects.getByRole('link', { name: allProjects })).toHaveAttribute(
         'href',
         path('/projects/'),
       );
+
+      // "What I do." (T19.6): the title, and one chip per column that opens a filtered project list.
+      const how = page.locator('#how');
+      await expect(how.getByRole('heading', { level: 2 })).toHaveText(profile.services.title[locale]);
+      for (const column of profile.services.columns) {
+        await expect(how.getByRole('link', { name: column.label[locale] })).toHaveAttribute(
+          'href',
+          `${path('/projects/')}?filter=${column.filter}`,
+        );
+        await expect(how.getByRole('heading', { level: 3, name: column.label[locale] })).toBeAttached();
+      }
 
       const messages = page.locator('#messages');
       await expect(messages.getByRole('heading', { name: t['nav.section.words'] })).toBeVisible();

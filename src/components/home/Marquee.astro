@@ -1,10 +1,11 @@
 ---
 /**
  * Marquee of organisations (docs/12-v2.md §E2): the names are passed in (unique organisations from
- * experience.yaml), separated by a star. The track is doubled and moves by half its width; the
+ * experience.yaml), as plain text with wide gaps. The track is doubled and moves by half its width; the
  * second copy is hidden from screen readers. WCAG 2.2.2: it pauses on hover and while focus is inside,
  * and a button (JavaScript only) pauses it for good. Still for prefers-reduced-motion.
  */
+import Label from '@/components/ui/Label.astro';
 import { type Locale, UI } from '@/lib/i18n';
 
 interface Props {
@@ -18,28 +19,16 @@ const { locale, label, items } = Astro.props;
 const t = UI[locale];
 ---
 
-<section aria-label={label} class="marquee flex flex-col overflow-hidden border-y border-line pt-5 pb-2">
+<section aria-label={label} class="marquee flex flex-col gap-6 overflow-hidden pt-12 pb-4">
+  <Label class="ll-container">{label}</Label>
   <div class="marquee-track flex w-max">
-    <ul class="flex shrink-0 items-center">
-      {items.map((item) => (
-        <li class="flex shrink-0 items-center font-display text-statement-sm font-bold whitespace-nowrap uppercase">
-          <span>{item}</span>
-          <span aria-hidden="true" class="mx-6">
-            ✦
-          </span>
-        </li>
-      ))}
-    </ul>
-    <ul class="flex shrink-0 items-center" aria-hidden="true">
-      {items.map((item) => (
-        <li class="flex shrink-0 items-center font-display text-statement-sm font-bold whitespace-nowrap uppercase">
-          <span>{item}</span>
-          <span aria-hidden="true" class="mx-6">
-            ✦
-          </span>
-        </li>
-      ))}
-    </ul>
+    {[false, true].map((copy) => (
+      <ul class="flex shrink-0 items-center" aria-hidden={copy ? 'true' : undefined}>
+        {items.map((item) => (
+          <li class="shrink-0 px-10 text-statement-sm whitespace-nowrap lg:px-20">{item}</li>
+        ))}
+      </ul>
+    ))}
   </div>
   <button
     type="button"
@@ -67,7 +56,7 @@ const t = UI[locale];
 
 <style>
   .marquee-track {
-    animation: marquee 40s linear infinite;
+    animation: marquee 70s linear infinite;
   }
 
   .marquee:hover .marquee-track,

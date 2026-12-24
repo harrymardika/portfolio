@@ -6,6 +6,7 @@ import {
   experienceSchema,
   isValidRange,
   localizedText,
+  profileSchema,
   slug,
   messageSchema,
   publicationSchema,
@@ -13,6 +14,42 @@ import {
   yearOrYearMonth,
 } from '@/lib/content/schemas';
 import { publicationLink, publicationVenue } from '@/lib/content/publications';
+
+describe('profileSchema services', () => {
+  const category = { id: 'computer-vision', label: { en: 'Computer Vision' }, tags: ['YOLO'] };
+  const column = (filter: string) => ({ label: { en: 'AI & ML' }, skills: ['ai-ml'], filter });
+  const profile = (columns: ReturnType<typeof column>[]) => ({
+    name: 'Ada Lovelace',
+    role: { en: 'AI Product Manager' },
+    headline: { en: 'Hello *there.*' },
+    tagline: { en: 'Tagline' },
+    summary: { en: 'Summary' },
+    intro: { en: 'Intro' },
+    location: 'Jakarta, Indonesia',
+    email: 'ada@example.com',
+    photo: 'media/ada.jpg',
+    socials: [{ platform: 'github', url: 'https://github.com/ada' }],
+    stats: [1, 2, 3].map((n) => ({ value: String(n), label: { en: 'stat' } })),
+    journey: { title: { en: 'Journey' }, intro: { en: 'Intro' } },
+    projects: { intro: { en: 'Projects' }, categories: [category] },
+    services: { title: { en: 'What I do.' }, statement: { en: 'Statement' }, columns },
+    contact: { title: { en: 'Contact' }, intro: { en: 'Say hi' } },
+  });
+
+  it('accepts three columns whose filters are category ids', () => {
+    expect(profileSchema.safeParse(profile([column('computer-vision'), column('computer-vision'), column('computer-vision')])).success).toBe(true);
+  });
+
+  it('rejects a column whose filter is not a category id, and says which column', () => {
+    const result = profileSchema.safeParse(profile([column('computer-vision'), column('web'), column('computer-vision')]));
+    expect(result.success).toBe(false);
+    expect(result.error?.issues.map((issue) => issue.path.join('.'))).toEqual(['services.columns.1.filter']);
+  });
+
+  it('requires exactly three columns', () => {
+    expect(profileSchema.safeParse(profile([column('computer-vision'), column('computer-vision')])).success).toBe(false);
+  });
+});
 
 describe('localizedText', () => {
   it('accepts English only, with Indonesian optional', () => {

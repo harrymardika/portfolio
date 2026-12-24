@@ -16,6 +16,7 @@ const profile = profileSchema.parse({
   headline: { en: "Let's build *something*", id: 'Mari membangun *sesuatu*' },
   tagline: { en: 'Tagline' },
   summary: { en: 'Built **real** products.' },
+  intro: { en: 'Intro' },
   location: 'Jakarta, Indonesia',
   email: 'ada@example.com',
   photo: 'media/ada.jpg',
@@ -29,7 +30,23 @@ const profile = profileSchema.parse({
     { value: '+45', label: { en: 'NPS' } },
   ],
   journey: { title: { en: 'Journey' }, intro: { en: 'Intro' } },
-  projects: { intro: { en: 'Projects' } },
+  projects: {
+    intro: { en: 'Projects' },
+    categories: [
+      { id: 'ai', label: { en: 'AI' }, tags: ['YOLO'] },
+      { id: 'product', label: { en: 'Product' }, tags: ['Next.js'] },
+      { id: 'data', label: { en: 'Data' }, tags: ['Time Series'] },
+    ],
+  },
+  services: {
+    title: { en: 'What I do.' },
+    statement: { en: 'Statement' },
+    columns: [
+      { label: { en: 'AI & ML' }, skills: ['ai-ml'], filter: 'ai' },
+      { label: { en: 'Product' }, skills: ['web-product'], filter: 'product' },
+      { label: { en: 'Data' }, skills: ['data'], filter: 'data' },
+    ],
+  },
   contact: { title: { en: 'Contact' }, intro: { en: 'Say hi' } },
 });
 
