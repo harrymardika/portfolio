@@ -1,0 +1,36 @@
+{
+  "frames": [
+    {
+      "id": "profile",
+      "tone": "photo",
+      "width": 128,
+      "height": 160
+    },
+    {
+      "id": "aksara",
+      "tone": "ink",
+      "width": 160,
+      "height": 107
+    },
+    {
+      "id": "stocks",
+      "tone": "ink",
+      "width": 160,
+      "height": 107
+    }
+  ],
+  "stills": {
+    "hero": {
+      "width": 640,
+      "height": 800
+    },
+    "panel": {
+      "width": 136,
+      "height": 200
+    },
+    "wide": {
+      "width": 1440,
+      "height": 720
+    }
+  }
+}
