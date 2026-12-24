@@ -3,7 +3,7 @@
 > Satu-satunya sumber kebenaran tentang status proyek. **Perbarui setiap kali menyelesaikan atau menghentikan tugas.**
 > Legenda: `[ ]` belum · `[~]` sedang dikerjakan (tulis siapa) · `[x]` selesai · `[!]` terblokir (tulis alasannya)
 
-**Terakhir diperbarui:** 2026-12-24 · **Fase aktif:** Fase 20 (perapian setelah 2.1.0) · **Tugas berikutnya:** T20.3 (hapus kode tak terpakai, sudah diizinkan), lalu T20.5
+**Terakhir diperbarui:** 2026-12-24 · **Fase aktif:** Fase 20 (perapian setelah 2.1.0) · **Tugas berikutnya:** cek deploy T20.1 dan T20.3 di situs live, lalu T20.5
 
 ## Ringkasan
 
@@ -140,7 +140,7 @@ Tindak lanjut dari penutupan Fase 19 (permintaan pemilik 2026-12-24: tambahan ma
   - Kriteria: studi kasus situs ini (EN/ID, gambar, tag, metrik) dan label status server tidak menyebut tempat atau perangkat hosting; studi kasus leukemia menyebut aplikasi Streamlit memakai MobileNetV2 + CBAM, terpisah dari tiga model yang dibandingkan, juga di diagramnya; `bun run verify` lulus.
 - [x] **T20.2** Panel kanan: **tetap melipat** (D66, pilihan pemilik 2026-12-24)
   - Kriteria: pilihan dicatat sebagai keputusan; bila berubah, panel tidak menutupi teks atau tombol di 1024, 1280, dan 1440 px; tes `layout.spec.ts` diperbarui.
-- [ ] **T20.3** Bersih-bersih: **diizinkan pemilik 2026-12-24**; worktree dan branch dihapus hari itu; kode dihapus di branch `chore/T20.3-cleanup` (merge setelah `bun run verify` lulus)
+- [x] **T20.3** Bersih-bersih: selesai 2026-12-24 (diizinkan pemilik)
   - Kriteria: `ProjectRow.astro`, `Icon.astro`, `MediaFrame.astro`, `DownloadIcon.astro`, dan `sortingLine()` beserta tesnya dihapus setelah dipastikan tidak dipakai; worktree `portfolio-wt-*`, branch `wt/*`, dan branch `phase/19` dihapus setelah dipastikan sudah di-merge.
 - [ ] **T20.4** Uji langsung di Firefox dan Safari (iPhone)
   - Kriteria: beranda, menu, panel, transisi halaman, Projects, dan formulir pesan dicoba; temuan diperbaiki atau dicatat. Butuh perangkat pemilik, atau `firefox` di daftar izin lean-ctx.
@@ -250,7 +250,7 @@ Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / be
 
 - **Selesai di branch `feat/T20.1-content-fixes`:** penyebutan hosting dihapus dari studi kasus situs ini dan label status; aplikasi leukemia ditulis memakai MobileNetV2 + CBAM; dua diagram dibuat ulang. `bun run verify` lulus (999 unit, 627 e2e).
 - **Izin pemilik 2026-12-24:** merge, deploy, dan hapus semua yang ada di T20.3; panel tetap melipat (D66).
-- **Langkah berikutnya:** cek Deploy di GitHub Actions sukses dan situs live memuat koreksi T20.1 (server menarik image sendiri tiap 10 menit); lalu hapus kode di T20.3, `bun run verify`, merge.
+- **Langkah berikutnya:** cek Deploy di GitHub Actions sukses dan situs live memuat koreksi T20.1 (server menarik image sendiri tiap 10 menit). T20.3 selesai (997 unit, 627 e2e lulus). Berikutnya T20.5; T20.4 butuh perangkat pemilik.
 
 ### 2026-12-24 · Claude Code (Opus; manajer Sonnet, pekerja, dan 4 reviewer paralel) · T17.3–T17.4, T19.0b–T19.11, penutupan · ringkasan Fase 17 dan 19
 - **Dibangun:** logo HM berpiksel dan ikon situs; warna, grid, dan skala huruf v2.1; modul gerak sendiri (reveal, acak teks, garis, Lenis); loader sekali per sesi; transisi halaman dither; pil, menu, panel kartu, label kursor, bilah info; hero halftone; beranda dengan baris proyek yang membuka di tempat dan "What I do"; Projects dengan bilah filter mengambang; studi kasus, About, Statistik, pesan, CV, 404 bergaya sama; 3 gambar untuk ke-36 studi kasus; Portfolio PDF bergambar.
