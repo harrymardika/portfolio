@@ -1,0 +1,48 @@
+---
+/**
+ * Motif for text: eight rows of word blocks, like a paragraph. One run of words is picked out in the
+ * foreground with an accent underline. Abstract bars only: no letters.
+ */
+import { random } from '@/lib/visuals/random';
+
+interface Props {
+  seed: number;
+}
+
+const { seed } = Astro.props;
+const next = random(seed);
+const LEFT = 120;
+const RIGHT = 1380;
+const HEIGHT = 44;
+const LINE = 88;
+const GAP = 26;
+const HIGHLIGHT_ROW = 2;
+const rows = Array.from({ length: 8 }, (_, index) => {
+  const end = RIGHT - next() * 240;
+  const words: { x: number; width: number }[] = [];
+  let x = LEFT;
+  while (end - x >= 60) {
+    const width = Math.min(end - x, 70 + next() * 160);
+    words.push({ x, width });
+    x += width + GAP;
+  }
+  return { y: 240 + index * LINE, words };
+});
+const highlight = rows[HIGHLIGHT_ROW]?.words.slice(1, 4) ?? [];
+const underlineX1 = highlight.reduce((min, word) => Math.min(min, word.x), RIGHT);
+const underlineX2 = highlight.reduce((max, word) => Math.max(max, word.x + word.width), LEFT);
+const underlineY = 240 + HIGHLIGHT_ROW * LINE + HEIGHT + 18;
+---
+
+{rows.map((line, r) =>
+  line.words.map((word, w) => (
+    <rect
+      x={word.x}
+      y={line.y}
+      width={word.width}
+      height={HEIGHT}
+      class={r === HIGHLIGHT_ROW && w >= 1 && w <= 3 ? 'v-fg' : 'v-muted'}
+    />
+  )),
+)}
+<path d={`M${underlineX1} ${underlineY} H${underlineX2}`} class="s-accent" stroke-width="14" />

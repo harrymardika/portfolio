@@ -1,0 +1,46 @@
+---
+/**
+ * Motif for forecasting: a drawn history as pixel columns, then the horizon still to be predicted.
+ * The shape is decoration from the seed, not the project's data: it has no axis or numbers.
+ */
+import { random } from '@/lib/visuals/random';
+
+interface Props {
+  seed: number;
+}
+
+const { seed } = Astro.props;
+const next = random(seed);
+const step = 40;
+const base = 880;
+let level = 0.35;
+const columns = Array.from({ length: 33 }, (_, index) => {
+  level = Math.min(0.92, Math.max(0.14, level + (next() - 0.46) * 0.17));
+  return { x: 80 + index * step, height: Math.round((level * 620) / step) * step };
+});
+const history = columns.slice(0, 24);
+// The last drawn point of the history, where the forecast starts.
+const now = columns[23] ?? { x: 80, height: 0 };
+const forecast = columns.slice(24);
+const line = (list: typeof columns) => list.map((c) => `${c.x + 16},${base - c.height - 40}`).join(' ');
+const split = now.x + step - 4;
+---
+
+{history.map((column) =>
+  Array.from({ length: column.height / step }, (_, row) => (
+    <rect x={column.x + 8} y={base - (row + 1) * step + 8} width="16" height="16" class="v-muted" />
+  )),
+)}
+<rect
+  x={split}
+  y="200"
+  width={1420 - split}
+  height={base - 200}
+  class="s-muted"
+  stroke-width="3"
+  stroke-dasharray="12 12"
+/>
+<polyline points={line(history)} class="s-fg" stroke-width="18" stroke-linejoin="bevel" />
+<polyline points={line([now, ...forecast])} class="s-accent" stroke-width="18" stroke-dasharray="30 18" />
+<rect x={now.x - 2} y={base - now.height - 58} width="36" height="36" class="v-fg" />
+<rect x="80" y={base + 8} width="1340" height="6" class="v-fg" />

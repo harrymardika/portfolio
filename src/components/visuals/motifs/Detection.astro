@@ -1,0 +1,61 @@
+---
+/**
+ * Motif for detection: three solid pixel clusters, each framed by a corner-bracket box.
+ * The middle box is the accent one, with a solid tab on its top edge. Abstract: no labels or numbers.
+ */
+import { random } from '@/lib/visuals/random';
+
+interface Props {
+  seed: number;
+}
+
+const { seed } = Astro.props;
+const next = random(seed);
+const CELL = 48;
+const SPAN = CELL * 4;
+const PAD = 36;
+const LEG = 56;
+const corner = (x: number, y: number, dx: number, dy: number) =>
+  `M${x} ${y + dy * LEG} V${y} H${x + dx * LEG}`;
+
+const layout = [
+  { cx: 260, cy: 330, tone: 'v-fg', accent: false },
+  { cx: 660, cy: 600, tone: 'v-muted', accent: true },
+  { cx: 1050, cy: 360, tone: 'v-fg', accent: false },
+];
+const clusters = layout.map((spot) => {
+  const x0 = spot.cx + (next() - 0.5) * 60 - SPAN / 2;
+  const y0 = spot.cy + (next() - 0.5) * 60 - SPAN / 2;
+  const cells = Array.from({ length: 16 }, (_, index) => {
+    const col = index % 4;
+    const row = Math.floor(index / 4);
+    const core = col > 0 && col < 3 && row > 0 && row < 3;
+    return { x: x0 + col * CELL + 2, y: y0 + row * CELL + 2, on: core || next() > 0.35 };
+  }).filter((cell) => cell.on);
+  return {
+    ...spot,
+    cells,
+    left: x0 - PAD,
+    top: y0 - PAD,
+    right: x0 + SPAN + PAD,
+    bottom: y0 + SPAN + PAD,
+  };
+});
+---
+
+{clusters.map((c) => (
+  <g>
+    {c.cells.map((cell) => (
+      <rect x={cell.x} y={cell.y} width={CELL - 4} height={CELL - 4} class={c.tone} />
+    ))}
+    <g class={c.accent ? 's-accent' : 's-fg'} stroke-width="14">
+      <path d={corner(c.left, c.top, 1, 1)} />
+      <path d={corner(c.right, c.top, -1, 1)} />
+      <path d={corner(c.left, c.bottom, 1, -1)} />
+      <path d={corner(c.right, c.bottom, -1, -1)} />
+    </g>
+    {c.accent && (
+      <rect x={(c.left + c.right) / 2 - 36} y={c.top - 12} width="72" height="24" class="v-accent" />
+    )}
+  </g>
+))}

@@ -1,0 +1,47 @@
+---
+/**
+ * Motif for a chat: four speech blocks alternate left and right, each with a square tail. They hold
+ * bars instead of words. The last block carries three square dots, one of them the accent.
+ */
+import { random } from '@/lib/visuals/random';
+
+interface Props {
+  seed: number;
+}
+
+const { seed } = Astro.props;
+const next = random(seed);
+const HEIGHT = 116;
+const TAIL = 36;
+const bubbles = Array.from({ length: 4 }, (_, index) => {
+  const right = index % 2 === 1;
+  const width = 560 + Math.floor(next() * 3) * 60;
+  const x = right ? 1380 - width : 120;
+  const y = 200 + index * 170;
+  const bars =
+    index === 3
+      ? []
+      : [0, 1].map((line) => ({ x: x + 40, y: y + 32 + line * 48, width: 160 + next() * (width - 260) }));
+  return { x, y, width, right, bars, tail: right ? x + width - 96 : x + 60, last: index === 3 };
+});
+---
+
+{bubbles.map((b) => (
+  <g>
+    <rect x={b.x} y={b.y} width={b.width} height={HEIGHT} class={b.right ? 'v-fg' : 'v-muted'} />
+    <rect x={b.tail} y={b.y + HEIGHT} width={TAIL} height={TAIL} class={b.right ? 'v-fg' : 'v-muted'} />
+    {b.bars.map((bar) => (
+      <rect x={bar.x} y={bar.y} width={bar.width} height="24" class="v-bg" />
+    ))}
+    {b.last &&
+      [0, 1, 2].map((dot) => (
+        <rect
+          x={b.x + 40 + dot * 60}
+          y={b.y + HEIGHT / 2 - 18}
+          width="36"
+          height="36"
+          class={dot === 2 ? 'v-accent' : 'v-bg'}
+        />
+      ))}
+  </g>
+))}

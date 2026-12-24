@@ -1,0 +1,83 @@
+---
+/**
+ * Motif for classification: one tile per class (5 across), one of them picked out by the classifier's
+ * corner marks. With `glyphs`, each tile holds a character; without, a small pixel pattern.
+ */
+import { random } from '@/lib/visuals/random';
+
+interface Props {
+  seed: number;
+  glyphs?: string | undefined;
+}
+
+const { seed, glyphs } = Astro.props;
+const next = random(seed);
+const chars = glyphs ? [...glyphs] : [];
+const count = chars.length || 20;
+const columns = 5;
+const rows = Math.ceil(count / columns);
+const size = Math.min(1340 / columns, 750 / rows);
+const tileWidth = 1340 / columns;
+// Base characters are 0.55 em tall from the baseline; the offset above centers them on that height.
+const glyphSize = size * 0.9;
+const pick = Math.floor(next() * count);
+const tiles = Array.from({ length: count }, (_, index) => ({
+  x: 80 + (index % columns) * tileWidth,
+  y: 175 + Math.floor(index / columns) * size,
+  pixels: Array.from({ length: 16 }, () => next() > 0.55),
+}));
+const corner = (x: number, y: number, dx: number, dy: number) => `M${x} ${y + dy * 54} V${y} H${x + dx * 54}`;
+const chosen = tiles[pick] ?? { x: 0, y: 0 };
+---
+
+{tiles.map((tile, index) => (
+  <g>
+    <rect
+      x={tile.x + 8}
+      y={tile.y + 8}
+      width={tileWidth - 16}
+      height={size - 16}
+      class={index === pick ? 'v-fg' : 'v-bg'}
+    />
+    {index !== pick && (
+      <rect
+        x={tile.x + 8}
+        y={tile.y + 8}
+        width={tileWidth - 16}
+        height={size - 16}
+        class="s-muted"
+        stroke-width="2"
+        opacity="0.6"
+      />
+    )}
+    {chars[index] ? (
+      <text
+        x={tile.x + tileWidth / 2}
+        y={tile.y + size / 2 + glyphSize * 0.275}
+        text-anchor="middle"
+        font-size={glyphSize}
+        class={`v-glyph ${index === pick ? 'v-bg' : 'v-fg'}`}
+      >
+        {chars[index]}
+      </text>
+    ) : (
+      tile.pixels.map((on, cell) =>
+        on ? (
+          <rect
+            x={tile.x + tileWidth / 2 - 60 + (cell % 4) * 30}
+            y={tile.y + size / 2 - 60 + Math.floor(cell / 4) * 30}
+            width="30"
+            height="30"
+            class={index === pick ? 'v-bg' : 'v-fg'}
+          />
+        ) : null,
+      )
+    )}
+  </g>
+))}
+<g class="s-accent" stroke-width="16">
+  <path d={corner(chosen.x - 6, chosen.y - 6, 1, 1)} />
+  <path d={corner(chosen.x + tileWidth + 6, chosen.y - 6, -1, 1)} />
+  <path d={corner(chosen.x - 6, chosen.y + size + 6, 1, -1)} />
+  <path d={corner(chosen.x + tileWidth + 6, chosen.y + size + 6, -1, -1)} />
+</g>
