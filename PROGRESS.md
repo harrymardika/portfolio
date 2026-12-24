@@ -3,7 +3,7 @@
 > Satu-satunya sumber kebenaran tentang status proyek. **Perbarui setiap kali menyelesaikan atau menghentikan tugas.**
 > Legenda: `[ ]` belum · `[~]` sedang dikerjakan (tulis siapa) · `[x]` selesai · `[!]` terblokir (tulis alasannya)
 
-**Terakhir diperbarui:** 2026-12-24 · **Fase aktif:** Fase 20 (perapian setelah 2.1.0) · **Tugas berikutnya:** T20.2 dan T20.3 (menunggu pemilik), lalu T20.5
+**Terakhir diperbarui:** 2026-12-24 · **Fase aktif:** Fase 20 (perapian setelah 2.1.0) · **Tugas berikutnya:** T20.3 (hapus kode tak terpakai, sudah diizinkan), lalu T20.5
 
 ## Ringkasan
 
@@ -136,11 +136,11 @@ Kriteria penerimaan, file yang terdampak, dan risiko tiap tugas: `docs/13-v2-fid
 
 Tindak lanjut dari penutupan Fase 19 (permintaan pemilik 2026-12-24: tambahan masuk ke perencanaan fase berikutnya).
 
-- [x] **T20.1** Koreksi isi: tanpa penyebutan hosting, model aplikasi leukemia (D64, D65): selesai 2026-12-24, belum tayang
+- [x] **T20.1** Koreksi isi: tanpa penyebutan hosting, model aplikasi leukemia (D64, D65): selesai 2026-12-24
   - Kriteria: studi kasus situs ini (EN/ID, gambar, tag, metrik) dan label status server tidak menyebut tempat atau perangkat hosting; studi kasus leukemia menyebut aplikasi Streamlit memakai MobileNetV2 + CBAM, terpisah dari tiga model yang dibandingkan, juga di diagramnya; `bun run verify` lulus.
-- [!] **T20.2** Panel kanan: **menunggu pilihan pemilik** (melipat seperti sekarang, atau selalu terbuka seperti D55)
+- [x] **T20.2** Panel kanan: **tetap melipat** (D66, pilihan pemilik 2026-12-24)
   - Kriteria: pilihan dicatat sebagai keputusan; bila berubah, panel tidak menutupi teks atau tombol di 1024, 1280, dan 1440 px; tes `layout.spec.ts` diperbarui.
-- [!] **T20.3** Bersih-bersih: **menunggu izin pemilik untuk menghapus**
+- [ ] **T20.3** Bersih-bersih: **diizinkan pemilik 2026-12-24**; worktree dan branch dihapus hari itu, penghapusan kode belum
   - Kriteria: `ProjectRow.astro`, `Icon.astro`, `MediaFrame.astro`, `DownloadIcon.astro`, dan `sortingLine()` beserta tesnya dihapus setelah dipastikan tidak dipakai; worktree `portfolio-wt-*`, branch `wt/*`, dan branch `phase/19` dihapus setelah dipastikan sudah di-merge.
 - [ ] **T20.4** Uji langsung di Firefox dan Safari (iPhone)
   - Kriteria: beranda, menu, panel, transisi halaman, Projects, dan formulir pesan dicoba; temuan diperbaiki atau dicatat. Butuh perangkat pemilik, atau `firefox` di daftar izin lean-ctx.
@@ -218,6 +218,7 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 | D63 | Teks beranda (2026-12-24) | Teks "WHAT I DO." **disetujui**: EN "I find the problem worth solving, build the model that can solve it, and stay until people use it." / ID "Saya mencari masalah yang layak diselesaikan, membangun model yang mampu menyelesaikannya, dan mengawalnya sampai benar-benar dipakai." (judul ID "YANG SAYA KERJAKAN."; kolom AI & ML, PRODUCT, DATA & CLOUD). Intro beranda **disetujui**: EN "I take AI products from a user problem to launch. As founder of Decklify, I led a five-person team from idea to a live AI SaaS in 3 months, and to the PIMNAS 2026 finals." / ID "Saya membawa produk AI dari masalah pengguna sampai diluncurkan. Sebagai pendiri Decklify, saya memimpin tim lima orang dari ide hingga SaaS AI yang tayang dalam 3 bulan, lalu ke final PIMNAS 2026." |
 | D64 | Hosting (2026-12-24) | Situs **tidak menyebut** hosting atau server yang dipakai situs ini (studi kasus, gambar, label status) |
 | D65 | Studi kasus leukemia (2026-12-24) | Aplikasi Streamlit memakai **MobileNetV2 + CBAM** |
+| D66 | Panel kanan (2026-12-24) | **Tetap melipat** di luar layar pertama beranda (mengubah D55) |
 | D37 | Pindah server | **`decklify-server`** (berbagi host dengan Decklify), laptop rumah dimatikan; project compose `harry-portfolio` terpisah, port 8082, tunnel Cloudflare sendiri; baris `image prune` di `update.sh` dibiarkan (2026-12-14) |
 
 **Dijawab pemilik 2026-10-10 sebelum pergi** (Fase 13 dikerjakan tanpa pemilik):
@@ -248,7 +249,8 @@ Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / be
 ### 2026-12-24 · Claude Code (Opus) · T20.1 koreksi isi dan rencana Fase 20
 
 - **Selesai di branch `feat/T20.1-content-fixes`:** penyebutan hosting dihapus dari studi kasus situs ini dan label status; aplikasi leukemia ditulis memakai MobileNetV2 + CBAM; dua diagram dibuat ulang. `bun run verify` lulus (999 unit, 627 e2e).
-- **Belum:** merge ke `main` dan deploy (menunggu izin pemilik); pilihan panel (T20.2); izin menghapus (T20.3).
+- **Izin pemilik 2026-12-24:** merge, deploy, dan hapus semua yang ada di T20.3; panel tetap melipat (D66).
+- **Langkah berikutnya:** cek Deploy di GitHub Actions sukses dan situs live memuat koreksi T20.1 (server menarik image sendiri tiap 10 menit); lalu hapus kode di T20.3, `bun run verify`, merge.
 
 ### 2026-12-24 · Claude Code (Opus; manajer Sonnet, pekerja, dan 4 reviewer paralel) · T17.3–T17.4, T19.0b–T19.11, penutupan · ringkasan Fase 17 dan 19
 - **Dibangun:** logo HM berpiksel dan ikon situs; warna, grid, dan skala huruf v2.1; modul gerak sendiri (reveal, acak teks, garis, Lenis); loader sekali per sesi; transisi halaman dither; pil, menu, panel kartu, label kursor, bilah info; hero halftone; beranda dengan baris proyek yang membuka di tempat dan "What I do"; Projects dengan bilah filter mengambang; studi kasus, About, Statistik, pesan, CV, 404 bergaya sama; 3 gambar untuk ke-36 studi kasus; Portfolio PDF bergambar.
