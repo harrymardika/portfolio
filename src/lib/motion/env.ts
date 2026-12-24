@@ -5,3 +5,12 @@ export const FINE_POINTER = '(hover: hover) and (pointer: fine)';
 export const READY_CLASS = 'motion-ready';
 
 export const prefersReducedMotion = (): boolean => window.matchMedia(REDUCED_MOTION).matches;
+
+/** Dispatched on `document` when the intro loader stops covering the page (src/lib/loader). */
+export const LOADER_DONE_EVENT = 'loader:done';
+
+/** Resolves once the page is not covered by the intro loader; at once when there is none. */
+export const whenLoaderDone = (): Promise<void> =>
+  document.documentElement.hasAttribute('data-loader')
+    ? new Promise((resolve) => document.addEventListener(LOADER_DONE_EVENT, () => resolve(), { once: true }))
+    : Promise.resolve();
