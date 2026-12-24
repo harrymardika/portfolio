@@ -1,0 +1,30 @@
+# Pictures of this case study: bun scripts/generate-project-visuals.ts aksara-jawa-yolo
+cover:
+  motif: class-grid
+  label: 20 characters
+  # The 20 basic characters, ha na ca ra ka to nga.
+  glyphs: ꦲꦤꦕꦫꦏꦢꦠꦱꦮꦭꦥꦝꦗꦪꦚꦩꦒꦧꦛꦔ
+  source: content/projects/aksara-jawa-yolo.md#approach
+diagram:
+  label: Pipeline
+  source: content/projects/aksara-jawa-yolo.md#approach
+  nodes:
+    - { id: images, label: Characters, note: 20 basic classes, col: 0, row: 0 }
+    - { id: prep, label: Preprocess, note: automatic, col: 1, row: 0 }
+    - { id: model, label: YOLO26 nano, note: fine-tuned in PyTorch, col: 2, row: 0 }
+    - { id: weights, label: Conv weights, note: recorded each epoch, col: 2, row: 1 }
+    - { id: views, label: Visual tools, note: kernels and softmax, col: 1, row: 1 }
+  edges:
+    - { from: images, to: prep }
+    - { from: prep, to: model }
+    - { from: model, to: weights }
+    - { from: weights, to: views }
+result:
+  type: bars
+  label: Result
+  max: 100
+  note: 'Test set: 25 images, 20 characters'
+  items:
+    - { label: Test accuracy, value: 96, display: 96%, source: content/projects/aksara-jawa-yolo.md#result }
+    - { label: Macro F1 (test), value: 97, display: '0.97', source: content/projects/aksara-jawa-yolo.md#result }
+    - { label: Peak validation accuracy, value: 99.6, display: 99.6%, source: content/projects/aksara-jawa-yolo.md#result }

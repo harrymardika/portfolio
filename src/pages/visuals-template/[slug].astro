@@ -1,0 +1,43 @@
+---
+/**
+ * Template for the project pictures, never part of the site: it only exists in the throwaway build of
+ * scripts/generate-project-visuals.ts (VISUALS_TEMPLATE=1), which screenshots each SVG to WebP.
+ */
+import '@fontsource/noto-sans-javanese/javanese-400.css';
+import '@fontsource/sometype-mono/latin-500.css';
+
+import Cover from '@/components/visuals/Cover.astro';
+import Diagram from '@/components/visuals/Diagram.astro';
+import Frame from '@/components/visuals/Frame.astro';
+import Result from '@/components/visuals/Result.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { readVisuals, visualsSlugs } from '@/lib/visuals/load';
+import { seedFrom } from '@/lib/visuals/random';
+
+export function getStaticPaths() {
+  if (process.env['VISUALS_TEMPLATE'] !== '1') return [];
+  return visualsSlugs(process.cwd()).map((slug) => ({ params: { slug } }));
+}
+
+const slug = String(Astro.params.slug);
+const { cover, diagram, result } = readVisuals(process.cwd(), slug);
+---
+
+<BaseLayout
+  locale="en"
+  title="Project visuals template"
+  noindex
+  linkAlternates={false}
+  forceTheme="dark"
+  track={false}
+>
+  <Frame kind="cover" label={cover.label}>
+    <Cover cover={cover} seed={seedFrom(slug)} />
+  </Frame>
+  <Frame kind="diagram" label={diagram.label}>
+    <Diagram diagram={diagram} />
+  </Frame>
+  <Frame kind="result" label={result.label}>
+    <Result result={result} />
+  </Frame>
+</BaseLayout>

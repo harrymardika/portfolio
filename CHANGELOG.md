@@ -6,6 +6,7 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 ## [Unreleased]
 
 ### Added
+- `bun run visuals` draws the three pictures of a case study (cover, diagram, result) from a `visuals.yaml` whose numbers must name their source; first two sets: Aksara Jawa YOLO and BCA Stock LSTM (T17.2).
 - Motion core (`src/lib/motion/`): line and fade reveals, drawn lines, mono text scramble, media fade-in, and Lenis smooth scrolling for mouse users; everything stays readable without JavaScript and still under reduced motion. New `Button` and `MediaFrame` components and a link variant of `Chip` (T19.2).
 
 ### Changed

@@ -1,0 +1,25 @@
+# Pictures of this case study: bun scripts/generate-project-visuals.ts bca-stock-lstm
+cover:
+  motif: time-series
+  label: Forecast
+  source: content/projects/bca-stock-lstm.md#summary
+diagram:
+  label: Pipeline
+  source: content/projects/bca-stock-lstm.md#summary
+  nodes:
+    - { id: prices, label: BBCA.JK, note: 20 years of prices, col: 0, row: 1 }
+    - { id: tensorflow, label: LSTM, note: "TensorFlow, KerasTuner", col: 1, row: 0 }
+    - { id: pytorch, label: LSTM, note: "PyTorch, Optuna", col: 1, row: 2 }
+    - { id: forecast, label: Forecast, note: next 30 days, col: 2, row: 1 }
+  edges:
+    - { from: prices, to: tensorflow }
+    - { from: prices, to: pytorch }
+    - { from: tensorflow, to: forecast }
+    - { from: pytorch, to: forecast }
+result:
+  type: bars
+  label: RMSE, lower is better
+  max: 0.02
+  items:
+    - { label: Training, value: 0.0052, display: '0.0052', source: content/projects/bca-stock-lstm.md#metrics }
+    - { label: Validation, value: 0.0186, display: '0.0186', source: content/projects/bca-stock-lstm.md#metrics }

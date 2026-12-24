@@ -183,6 +183,26 @@ Isi (body) dalam Markdown, versi English. `summary`, `role`, dan label metrik su
 title: Decklify
 ---
 
+### `media/projects/<slug>/visuals.yaml` (T17.2, D25)
+Bahan untuk **membuat** tiga gambar proyek (`cover.webp`, `diagram.webp`, `result.webp`, ukuran 1500×1000) di folder yang sama. Skemanya di `src/lib/visuals/schema.ts`. Setelah mengubah YAML ini, atau setelah token warna/huruf berubah, jalankan di komputer lalu commit hasilnya:
+
+```bash
+bun scripts/generate-project-visuals.ts                    # semua proyek yang punya visuals.yaml
+bun scripts/generate-project-visuals.ts aksara-jawa-yolo   # satu proyek
+```
+
+Lalu daftarkan ketiganya di `images` pada frontmatter studi kasus (dengan `alt`). Skrip tidak jalan saat build; hasil WebP yang di-commit yang dipakai. Masukan yang sama menghasilkan byte yang sama pada komputer yang sama.
+
+| Bagian | Isi |
+|---|---|
+| `cover` | `motif`, `label`, `source`; `glyphs` (opsional, hanya `class-grid`: satu karakter per kelas) |
+| `diagram` | `label`, `source`, `nodes` (2–7; `id`, `label` ≤ 15 huruf, `note` ≤ 22 huruf, `col` 0–2, `row` 0–2), `edges` (`from`, `to`). Simpul **terakhir** di daftar diwarnai penuh (hasil akhir) |
+| `result` | `type: bars` (`label`, `max`, `note`, 1–3 `items`: `label`, `value`, `display`, `source`) atau `type: list` untuk proyek **tanpa angka** (2–4 `items`: `label`, `source`) |
+
+**Motif sampul:** `class-grid` (klasifikasi), `detection` (deteksi objek), `time-series` (prakiraan), `text` (NLP), `pipeline` (alur data/ETL/IoT), `chat` (chatbot), `heatmap` (analisis/interpretasi), `clusters` (pengelompokan/rekomendasi). Sampul abstrak: tidak boleh menyerupai screenshot atau data asli.
+
+**Jujur (wajib):** setiap angka dan klaim harus tertulis di studi kasus atau repo. `source` menunjuk ke `content/projects/<slug>.md#<bagian>` (judul bagian, atau nama field frontmatter seperti `summary`/`metrics`) atau URL `https://github.com/...`. `display` ditulis persis seperti di studi kasus; tes `tests/unit/visuals/` memeriksanya. Teks di gambar berbahasa Inggris dan sesingkat mungkin; penjelasan EN/ID ada di `alt`.
+
 ## Masalah
 ...
 ```

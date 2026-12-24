@@ -11,6 +11,22 @@ metrics:
   - { value: "99.6%", label: { en: peak validation accuracy, id: akurasi validasi puncak } }
 links:
   repo: https://github.com/harrymardika/aksara-jawa
+images:
+  - src: media/projects/aksara-jawa-yolo/cover.webp
+    alt:
+      en: "The 20 basic Javanese characters in a grid, one of them framed as the class being recognised"
+      id: "20 karakter dasar aksara Jawa dalam kisi, satu di antaranya dibingkai sebagai kelas yang sedang dikenali"
+    kind: cover
+  - src: media/projects/aksara-jawa-yolo/diagram.webp
+    alt:
+      en: "Pipeline: 20 character classes, automatic preprocessing, a YOLO26 nano classifier, convolution weights recorded each epoch, and visual tools for kernels and softmax"
+      id: "Alur: 20 kelas karakter, prapemrosesan otomatis, klasifikasi YOLO26 nano, bobot konvolusi direkam tiap epoch, dan alat visual untuk kernel serta softmax"
+    kind: diagram
+  - src: media/projects/aksara-jawa-yolo/result.webp
+    alt:
+      en: "Bar chart: 96% test accuracy, 0.97 macro F1, and 99.6% peak validation accuracy, on a test set of 25 images"
+      id: "Grafik batang: akurasi uji 96%, macro F1 0,97, dan akurasi validasi puncak 99,6%, pada data uji 25 citra"
+    kind: result
 featured: false
 draft: false
 ---

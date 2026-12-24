@@ -1,0 +1,61 @@
+---
+/** The flow or architecture diagram: boxes on a grid, joined by orthogonal arrows. */
+import { layoutDiagram, NODE } from '@/lib/visuals/layout';
+import type { DiagramSpec } from '@/lib/visuals/schema';
+
+interface Props {
+  diagram: DiagramSpec;
+}
+
+const { boxes, arrows } = layoutDiagram(Astro.props.diagram);
+// The last box in file order is the outcome; it is the filled one.
+const outcome = boxes.at(-1)?.id;
+// The arrow head sits on the last point and follows the last segment.
+const head = (points: [number, number][]) => {
+  const [fromX, fromY] = points.at(-2) ?? [0, 0];
+  const [toX, toY] = points.at(-1) ?? [0, 0];
+  return `translate(${toX} ${toY}) rotate(${(Math.atan2(toY - fromY, toX - fromX) * 180) / Math.PI})`;
+};
+---
+
+{arrows.map((arrow) => (
+  <g>
+    <polyline
+      points={arrow.points.map((point) => point.join(',')).join(' ')}
+      class="s-muted"
+      stroke-width="5"
+    />
+    <path d="M0 0 L-22 -13 L-22 13 Z" class="v-muted" transform={head(arrow.points)} />
+  </g>
+))}
+{boxes.map((box) => {
+  const filled = box.id === outcome;
+  return (
+    <g>
+      <rect x={box.x} y={box.y} width={NODE.width} height={NODE.height} class={filled ? 'v-fg' : 'v-bg'} />
+      {!filled && (
+        <rect x={box.x} y={box.y} width={NODE.width} height={NODE.height} class="s-fg" stroke-width="3" />
+      )}
+      <text
+        x={box.x + NODE.width / 2}
+        y={box.y + (box.note ? 98 : NODE.height / 2 + 18)}
+        text-anchor="middle"
+        font-size="52"
+        class={`v-display ${filled ? 'v-bg' : 'v-fg'}`}
+      >
+        {box.label}
+      </text>
+      {box.note && (
+        <text
+          x={box.x + NODE.width / 2}
+          y={box.y + 156}
+          text-anchor="middle"
+          font-size="28"
+          class={`v-mono ${filled ? 'v-bg' : 'v-muted'}`}
+        >
+          {box.note}
+        </text>
+      )}
+    </g>
+  );
+})}

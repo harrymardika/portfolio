@@ -1,0 +1,75 @@
+---
+/** The result: the case study's own numbers as zero-based bars, or a list of what was delivered. */
+import { CANVAS, MARGIN } from '@/lib/visuals/canvas';
+import { barLength } from '@/lib/visuals/scale';
+import type { ResultSpec } from '@/lib/visuals/schema';
+
+interface Props {
+  result: ResultSpec;
+}
+
+const { result } = Astro.props;
+const width = CANVAS.width - 2 * MARGIN;
+// Room under the label and above the note.
+const top = 190;
+const bottom = result.note ? 870 : 920;
+const rowHeight = (bottom - top) / result.items.length;
+const rowTop = (index: number) => top + index * rowHeight + rowHeight / 2;
+// Bars end before the column that holds the values.
+const track = width - 490;
+---
+
+{result.type === 'bars'
+  ? result.items.map((item, index) => (
+      <g>
+        <text x={MARGIN} y={rowTop(index) - 48} font-size="42" class="v-mono v-muted">
+          {item.label}
+        </text>
+        <rect
+          x={MARGIN}
+          y={rowTop(index) - 14}
+          width={track}
+          height="72"
+          class="s-muted"
+          stroke-width="2"
+          stroke-dasharray="4 8"
+        />
+        <rect
+          x={MARGIN}
+          y={rowTop(index) - 14}
+          width={barLength(item.value, result.max, track)}
+          height="72"
+          class="v-fg"
+        />
+        <rect
+          x={MARGIN + barLength(item.value, result.max, track)}
+          y={rowTop(index) - 14}
+          width="10"
+          height="72"
+          class="v-accent"
+        />
+        <text
+          x={MARGIN + width}
+          y={rowTop(index) + 58}
+          text-anchor="end"
+          font-size="124"
+          class="v-display v-fg"
+        >
+          {item.display}
+        </text>
+      </g>
+    ))
+  : result.items.map((item, index) => (
+      <g>
+        <rect x={MARGIN} y={rowTop(index) - 20} width="40" height="40" class="v-fg" />
+        <text x={MARGIN + 88} y={rowTop(index) + 20} font-size="60" class="v-display v-fg">
+          {item.label}
+        </text>
+        <rect x={MARGIN} y={top + (index + 1) * rowHeight} width={width} height="2" class="v-muted" />
+      </g>
+    ))}
+{result.note && (
+  <text x={MARGIN} y={CANVAS.height - MARGIN} font-size="34" class="v-mono v-muted">
+    {result.note}
+  </text>
+)}

@@ -109,13 +109,16 @@ Aturan:
 │   │   ├── seo/                 # og (nama gambar pratinjau), sitemap/robots, json-ld, html (baca HTML build) (murni); person.ts (khusus Astro)
 │   │   ├── ai/                  # penyedia model bersama (Gemini, Groq): dipakai draf AI dan chatbot (ADR 0013, 0014, 0015)
 │   │   ├── drafts/              # draf studi kasus AI: candidates, prompt, schema (pengaman), markdown, providers, run
+│   │   ├── motion/              # gerak (ADR 0025): reveal, draw, scramble, media, smooth-scroll (Lenis); dipasang BaseLayout, lewat atribut data-*
+│   │   ├── visuals/             # gambar proyek (T17.2): schema visuals.yaml, load, layout diagram, scale grafik, random ber-seed
 │   │   └── assistant/           # chatbot (ADR 0014): knowledge (skema), sections + project-sections + text (konten → teks),
 │   │                            #   budget (token, versi ringkas, cek path, PHONE_PATTERN), ask (permintaan, prompt,
 │   │                            #   pemeriksa jawaban), limits (batas pemakaian), chat (sisi browser: obrolan per tab,
 │   │                            #   body permintaan, membaca jawaban), eval (penilai uji T11.5); tanpa API Node
 │   ├── components/
 │   │   ├── layout/              # Header, Footer, LangSwitch, ThemeToggle, MobileMenu, SkipLink, StatsBeacon
-│   │   ├── ui/                  # Icon, DownloadIcon, RichText (generik, tanpa domain)
+│   │   ├── ui/                  # Button, Chip, Label, MediaFrame, Icon, DownloadIcon, RichText (generik, tanpa domain)
+│   │   ├── visuals/             # Frame, Cover (+ motifs/), Diagram, Result: SVG gambar proyek, hanya untuk visuals-template
 │   │   ├── home/                  # bagian beranda v2 (T18.3): urutan bagian di 12-v2.md §E2
 │   │   ├── hero/                  # Hero.astro, HeroPrints.astro (pola titik hero, foto + lembar aksara)
 │   │   ├── journey/             # Journey.astro (timeline HTML), MilestoneDetail (dialog)
@@ -138,14 +141,15 @@ Aturan:
 │   │   │   │   messages/review.astro (tinjau privat ber-token, noindex, tanpa statistik)
 │   │   │   └── print/cv.astro, print/cv/[variant].astro, print/portfolio.astro; cv.astro (daftar CV per posisi)
 │   │   ├── 404.astro, robots.txt.ts, assistant-knowledge.json.ts (sumber pengetahuan chatbot, hanya saat build)
-│   │   └── og-template.astro    # templat gambar pratinjau (dipotret saat build)
-│   ├── styles/                  # tokens.css, global.css
+│   │   ├── og-template.astro    # templat gambar pratinjau (dipotret saat build)
+│   │   └── visuals-template/    # templat gambar proyek; hanya ada saat `bun run visuals` (VISUALS_TEMPLATE=1)
+│   ├── styles/                  # tokens.css, global.css, motion.css
 │   └── data/generated/          # output script build (di-gitignore)
 ├── services/stats/              # service statistik (Bun + bun:sqlite): store, handler, server; juga antrean kesan & pesan
 │                                #   (messages, messages-store: messages.sqlite terpisah, token, ADR 0017)
 ├── services/assistant/          # chatbot "Tanya Harry" (Bun, tanpa penyimpanan): handler (POST /api/ask, health),
 │                                #   routes (penyedia + pengetahuan, dipakai juga uji), server
-├── scripts/                     # fetch-github, generate-pdf, generate-og, generate-sitemap, generate-knowledge, generate-csp, precompress,
+├── scripts/                     # fetch-github, generate-pdf, generate-og, generate-project-visuals (gambar studi kasus, hasilnya di-commit; T17.2), generate-sitemap, generate-knowledge, generate-csp, precompress,
 │                                #   serve-build, lighthouse-summary, draft-case-studies, stats-report, check-tokens,
 │                                #   assistant-eval (uji chatbot T11.5); kind-words (PR + notifikasi kesan & pesan, T12.4);
 │                                #   lib/static-server.ts (server build untuk Chromium), lib/compression.ts

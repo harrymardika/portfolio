@@ -1,0 +1,50 @@
+---
+/**
+ * Motif for clustering: three groups of square points around separate centres. Two groups are solid
+ * (foreground and muted), one is hollow. One point of the muted group is the accent.
+ */
+import { random } from '@/lib/visuals/random';
+
+interface Props {
+  seed: number;
+}
+
+const { seed } = Astro.props;
+const next = random(seed);
+const PITCH = 72;
+const SPREAD = 200;
+const groups = [
+  { cx: 360, cy: 440, count: 14, tone: 'v-fg' },
+  { cx: 1100, cy: 360, count: 14, tone: 'v-muted' },
+  { cx: 800, cy: 720, count: 11, tone: 's-fg' },
+].map((group) => {
+  const taken = new Set<string>();
+  const points: { x: number; y: number }[] = [];
+  for (let attempt = 0; attempt < 200 && points.length < group.count; attempt++) {
+    const x = Math.round((group.cx + (next() + next() - 1) * SPREAD) / PITCH) * PITCH;
+    const y = Math.round((group.cy + (next() + next() - 1) * SPREAD) / PITCH) * PITCH;
+    const key = `${x},${y}`;
+    if (!taken.has(key)) {
+      taken.add(key);
+      points.push({ x, y });
+    }
+  }
+  return { ...group, points };
+});
+---
+
+{groups.map((group) =>
+  group.points.map((p, index) =>
+    group.tone === 's-fg' ? (
+      <rect x={p.x} y={p.y} width="42" height="42" class="s-fg" stroke-width="14" />
+    ) : (
+      <rect
+        x={p.x}
+        y={p.y}
+        width="56"
+        height="56"
+        class={group.tone === 'v-muted' && index === 0 ? 'v-accent' : group.tone}
+      />
+    ),
+  ),
+)}
