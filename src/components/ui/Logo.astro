@@ -1,0 +1,21 @@
+---
+/** The HM pixel mark in the current text color; decorative, so the link or heading around it names it. */
+import { gridPath, LOGO_GRID, LOGO_SIZE } from '@/lib/brand/logo';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<svg
+  viewBox={`0 0 ${LOGO_SIZE} ${LOGO_SIZE}`}
+  class:list={['shrink-0', className]}
+  fill="currentColor"
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d={gridPath(LOGO_GRID)}></path>
+</svg>

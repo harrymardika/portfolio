@@ -77,6 +77,18 @@ Kedua komponen **tidak memuat teks sendiri**. Teks datang dari pemanggil: label 
 
 Tombol teks seperti `( + )` dan `( − )` memakai mono. Garis tebal memakai `--fg`.
 
+### Logo (D56, D59)
+
+- **Bentuk:** varian B "Tumpuk": H di atas M dalam dua tiang tebal, di grid **8×8** kotak, satu warna, tanpa teks.
+- **Satu sumber:** `LOGO_GRID` di `src/lib/brand/logo.ts`. `Logo.astro`, pil, loader, gambar pratinjau, dan ikon semuanya dibuat dari data itu. Setelah mengubahnya jalankan `bun run brand` (membuat `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`; hasilnya di-commit dan dicek `tests/unit/brand.test.ts`).
+- **Ukuran:** minimum 16 px, kelipatan 8 px agar tiap kotak tepat di piksel. Jarak aman satu kotak di sekelilingnya (kecuali `favicon.svg`, yang memenuhi bidangnya).
+- **Warna:** `--fg` di situs; favicon mengikuti tema browser.
+- **Larangan:** jangan diputar, diberi gradasi, dibuat garis luar, atau dihaluskan sudutnya.
+
+### Foto profil (D61)
+
+Website memakai `content/media/profile-web.webp` (latar krem, warna arang/krem), dibuat dari foto asli `profile.jpg` dengan `bun run photo`; wajah tidak diubah. PDF tetap memakai foto asli lewat `photo_print`.
+
 ## 7. Grid, layout, dan spasi
 
 | | < 1024 px | ≥ 1024 px |

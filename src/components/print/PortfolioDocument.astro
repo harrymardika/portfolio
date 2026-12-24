@@ -90,7 +90,13 @@ const moreSummary = (item: ProjectItem): string =>
       </p>
     </div>
     <div class="pf-photo">
-      <Image src={contentImage(profile.photo)} alt={profile.name} width={560} height={560} loading="eager" />
+      <Image
+        src={contentImage(profile.photo_print ?? profile.photo)}
+        alt={profile.name}
+        width={560}
+        height={560}
+        loading="eager"
+      />
     </div>
   </section>
 

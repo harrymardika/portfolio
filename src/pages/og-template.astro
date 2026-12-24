@@ -5,6 +5,7 @@
  * language through the data-og-* elements, and saves a screenshot to /og/*.jpg.
  * v2 look (docs/12-v2.md §E2): dark, dot pattern, mono label, display title. Always dark (forceTheme).
  */
+import Logo from '@/components/ui/Logo.astro';
 import Label from '@/components/ui/Label.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { localize } from '@/lib/content';
@@ -34,8 +35,8 @@ const host = Astro.site.host;
       class="pointer-events-none absolute inset-0 bg-[radial-gradient(var(--dot)_1px,transparent_1px)] bg-[length:22px_22px]"
     ></div>
     <div class="relative flex items-center gap-4">
+      <Logo class="size-10" />
       <Label class="text-[22px] tracking-wide text-fg">{host}</Label>
-      <span aria-hidden="true" class="size-3 rounded-full bg-fg"></span>
     </div>
     <div class="relative grid content-center">
       <h1

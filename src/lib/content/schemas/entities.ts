@@ -64,6 +64,8 @@ export const profileSchema = z.strictObject({
   location: z.string().trim().min(1),
   email: z.email(),
   photo: z.string().trim().min(1),
+  /** Photo of the PDFs; empty = the same as `photo`. */
+  photo_print: z.string().trim().min(1).nullish(),
   status_badge: localizedText.nullish(),
   socials: z
     .array(

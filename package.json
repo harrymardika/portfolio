@@ -16,6 +16,8 @@
     "astro": "astro",
     "fetch:github": "bun scripts/fetch-github.ts",
     "pdf": "bun scripts/generate-pdf.ts",
+    "brand": "bun scripts/generate-brand.ts",
+    "photo": "bun scripts/generate-profile-photo.ts",
     "visuals": "bun scripts/generate-project-visuals.ts",
     "og": "bun scripts/generate-og.ts",
     "sitemap": "bun scripts/generate-sitemap.ts",

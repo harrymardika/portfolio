@@ -106,7 +106,13 @@ content:
         required: true
       - { name: location, label: Lokasi, type: string, required: true }
       - { name: email, label: Email, type: string, required: true }
-      - { name: photo, label: Foto, type: image, required: true }
+      - { name: photo, label: Foto (website), type: image, required: true }
+      - {
+          name: photo_print,
+          label: Foto (PDF),
+          description: Kosongkan bila sama dengan foto website.,
+          type: image,
+        }
       - name: status_badge
         label: Badge status di hero
         description: Kosongkan agar tidak tampil (keputusan D2).

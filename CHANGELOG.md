@@ -6,6 +6,8 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 ## [Unreleased]
 
 ### Added
+- A new logo: an H stacked on an M in an 8×8 pixel grid, with matching browser and home screen icons (the old green and gold ones are gone) and social preview cards (T19.1b, D59).
+- A profile photo that fits the site: the same photo on a cream background in charcoal and cream, on the website only; the PDFs keep the original (#43, D61).
 - `bun run visuals` draws the three pictures of a case study (cover, diagram, result) from a `visuals.yaml` whose numbers must name their source; first two sets: Aksara Jawa YOLO and BCA Stock LSTM (T17.2).
 - Motion core (`src/lib/motion/`): line and fade reveals, drawn lines, mono text scramble, media fade-in, and Lenis smooth scrolling for mouse users; everything stays readable without JavaScript and still under reduced motion. New `Button` and `MediaFrame` components and a link variant of `Chip` (T19.2).
 

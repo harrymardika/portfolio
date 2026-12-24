@@ -36,7 +36,9 @@ summary:
 
 location: Jakarta, Indonesia
 email: harrymardika48@gmail.com
-photo: media/profile.jpg
+# Website photo, made from profile.jpg by `bun run photo` (issue #43). The PDFs keep the original.
+photo: media/profile-web.webp
+photo_print: media/profile.jpg
 
 # Decision D2 in PROGRESS.md. Leave empty to hide.
 status_badge:
