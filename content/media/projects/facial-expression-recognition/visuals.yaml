@@ -1,0 +1,28 @@
+# Pictures of this case study: bun run visuals facial-expression-recognition
+cover:
+  motif: class-grid
+  label: Facial expressions
+  source: content/projects/facial-expression-recognition.md#summary
+diagram:
+  label: Two pipelines
+  source: content/projects/facial-expression-recognition.md#approach
+  nodes:
+    - { id: face-images, label: Face images, note: "48×48 grayscale", col: 0, row: 0 }
+    - { id: custom-cnn, label: Custom CNN, note: trained from scratch, col: 1, row: 0 }
+    - { id: mobilenetv2, label: MobileNetV2, note: transfer learning, col: 1, row: 1 }
+    - { id: evaluation, label: Evaluation, note: confusion matrices, col: 2, row: 0 }
+    - { id: best-model, label: Best model, note: saved for inference, col: 2, row: 1 }
+  edges:
+    - { from: face-images, to: custom-cnn }
+    - { from: face-images, to: mobilenetv2 }
+    - { from: custom-cnn, to: evaluation }
+    - { from: mobilenetv2, to: evaluation }
+    - { from: evaluation, to: best-model }
+result:
+  type: bars
+  label: Accuracy
+  max: 100
+  note: "Seven emotions, imbalanced classes"
+  items:
+    - { label: Custom CNN, value: 59.3, display: "59.3%", source: content/projects/facial-expression-recognition.md#result }
+    - { label: MobileNetV2, value: 54.7, display: "54.7%", source: content/projects/facial-expression-recognition.md#result }

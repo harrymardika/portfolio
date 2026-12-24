@@ -12,6 +12,7 @@ import {
   itemYear,
   localize,
   localizeNumber,
+  orderedImages,
   splitEmphasis,
   type Award,
   type Milestone,
@@ -33,6 +34,8 @@ interface FeaturedProject {
   Content: AstroComponentFactory;
   /** True when an Indonesian page shows the English body (no translation yet). */
   isFallback: boolean;
+  /** Too long for one page: the text continues on a second one after its first section. */
+  isLong: boolean;
 }
 
 interface Props {
@@ -53,18 +56,31 @@ const headline = splitEmphasis(localize(profile.headline, locale));
 const site = siteUrl.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const awardDate = (date: string): string => (date.length === 4 ? date : formatYearMonth(date, locale));
 const topAwards = awards.slice(0, 5);
-/** 4 columns × 4 rows fit one landscape page. */
+/** 4 columns × 2 rows with pictures fit one landscape page. */
+const MORE_PER_PAGE = 8;
 const MORE_LIMIT = 16;
+const shownMore = more.slice(0, MORE_LIMIT);
+const morePages = Array.from({ length: Math.ceil(shownMore.length / MORE_PER_PAGE) }, (_, page) =>
+  shownMore.slice(page * MORE_PER_PAGE, (page + 1) * MORE_PER_PAGE),
+);
+/**
+ * The cover and the result picture; the diagram only fits beside a text that continues on a second page.
+ * Printed as JPEG: Chromium copies it into the PDF as is, and re-encodes WebP much larger.
+ */
+const pictures = (item: ProjectItem) =>
+  item.kind === 'local' ? orderedImages(item.project).filter((image) => image.kind !== 'diagram') : [];
 const contacts = profile.socials.map((social) => ({
   label: SOCIAL_LABELS[social.platform],
   value: social.handle ?? social.url,
   href: social.url,
 }));
+const diagram = (item: ProjectItem) =>
+  item.kind === 'local' ? item.project.images.filter((image) => image.kind === 'diagram') : [];
 const moreTitle = (item: ProjectItem): string =>
   item.kind === 'local' ? item.project.title : (item.repo.title ?? item.repo.name);
 const moreSummary = (item: ProjectItem): string =>
   item.kind === 'local'
-    ? localize(item.project.summary, locale)
+    ? localize(item.project.summary, locale).replaceAll('`', '')
     : item.repo.summary
       ? localize(item.repo.summary, locale)
       : (item.repo.description ?? '');
@@ -183,58 +199,111 @@ const moreSummary = (item: ProjectItem): string =>
   </section>
 
   <!-- 4. One page per featured project -->
-  {featured.map(({ item, Content, isFallback }, index) => (
-    <section class="pf-page pf-project">
-      <p class="pf-eyebrow">
-        {String(index + 3).padStart(2, '0')} · {t['portfolio.selected']}
-      </p>
-      <div class="pf-two">
-        <div class="pf-stack">
-          <h2>{item.project.title}</h2>
-          <p class="pf-lead">{localize(item.project.summary, locale)}</p>
-          <p class="pf-muted-ink">
-            {localize(item.project.role, locale)} · {item.project.year}
-          </p>
-          {item.project.metrics.length > 0 && (
-            <ul class="pf-stats">
-              {item.project.metrics.map((metric) => (
-                <li>
-                  <span class="pf-stat-value">{localizeNumber(metric.value, locale)}</span>
-                  <span class="pf-muted-ink">{localize(metric.label, locale)}</span>
-                </li>
+  {featured.map(({ item, Content, isFallback, isLong }, index) => (
+    <>
+      <section class="pf-page pf-project">
+        <p class="pf-eyebrow">
+          {String(index + 3).padStart(2, '0')} · {t['portfolio.selected']}
+        </p>
+        <div class="pf-two">
+          <div class="pf-stack">
+            <h2>{item.project.title}</h2>
+            <p class="pf-lead">{localize(item.project.summary, locale)}</p>
+            <p class="pf-muted-ink">
+              {localize(item.project.role, locale)} · {item.project.year}
+            </p>
+            {item.project.metrics.length > 0 && (
+              <ul class="pf-stats">
+                {item.project.metrics.map((metric) => (
+                  <li>
+                    <span class="pf-stat-value">{localizeNumber(metric.value, locale)}</span>
+                    <span class="pf-muted-ink">{localize(metric.label, locale)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <ul class="pf-tags">
+              {itemTags(item).map((tag) => (
+                <li>{tag}</li>
               ))}
             </ul>
-          )}
-          <ul class="pf-tags">
-            {itemTags(item).map((tag) => (
-              <li>{tag}</li>
-            ))}
-          </ul>
-          {(item.project.links.live ?? item.project.links.repo) && (
-            <p class="pf-link">{item.project.links.live ?? item.project.links.repo}</p>
-          )}
+            <div class="pf-shots">
+              {pictures(item).map((image) => (
+                <Image
+                  src={contentImage(image.src)}
+                  alt={localize(image.alt, locale)}
+                  width={720}
+                  height={480}
+                  format="jpeg"
+                  quality={85}
+                  loading="eager"
+                />
+              ))}
+            </div>
+            {(item.project.links.live ?? item.project.links.repo) && (
+              <p class="pf-link">{item.project.links.live ?? item.project.links.repo}</p>
+            )}
+          </div>
+          <div class:list={['pf-body', isLong && 'pf-body-start']} lang={isFallback ? 'en' : undefined}>
+            {isFallback && (
+              <p class="pf-muted-ink" lang={locale}>
+                {t['projects.englishOnly']}
+              </p>
+            )}
+            <Content />
+            {isLong &&
+              diagram(item).map((image) => (
+                <Image
+                  class="pf-diagram"
+                  src={contentImage(image.src)}
+                  alt={localize(image.alt, locale)}
+                  width={960}
+                  height={640}
+                  format="jpeg"
+                  quality={85}
+                  loading="eager"
+                />
+              ))}
+          </div>
         </div>
-        <div class="pf-body" lang={isFallback ? 'en' : undefined}>
-          {isFallback && (
-            <p class="pf-muted-ink" lang={locale}>
-              {t['projects.englishOnly']}
-            </p>
-          )}
-          <Content />
-        </div>
-      </div>
-    </section>
+      </section>
+      {isLong && (
+        <section class="pf-page">
+          <p class="pf-eyebrow">
+            {String(index + 3).padStart(2, '0')} · {item.project.title}
+          </p>
+          <div class="pf-body pf-body-rest" lang={isFallback ? 'en' : undefined}>
+            <Content />
+          </div>
+        </section>
+      )}
+    </>
   ))}
 
   <!-- 5. More projects -->
-  {more.length > 0 && (
+  {morePages.map((items) => (
     <section class="pf-page">
       <p class="pf-eyebrow">
         {String(featured.length + 3).padStart(2, '0')} · {t['portfolio.more']}
       </p>
       <ul class="pf-grid">
-        {more.slice(0, MORE_LIMIT).map((item) => (
+        {items.map((item) => (
           <li>
+            {pictures(item).length > 0 && (
+              <div class="pf-shots">
+                {pictures(item).map((image) => (
+                  <Image
+                    src={contentImage(image.src)}
+                    alt={localize(image.alt, locale)}
+                    width={480}
+                    height={320}
+                    format="jpeg"
+                    quality={85}
+                    loading="eager"
+                  />
+                ))}
+              </div>
+            )}
             <strong>{moreTitle(item)}</strong>
             <span class="pf-small">{moreSummary(item)}</span>
             <span class="pf-muted-ink pf-small">
@@ -249,7 +318,7 @@ const moreSummary = (item: ProjectItem): string =>
         ))}
       </ul>
     </section>
-  )}
+  ))}
 
   <!-- 6. Skills and contact -->
   <section class="pf-page pf-dark">
@@ -452,6 +521,16 @@ const moreSummary = (item: ProjectItem): string =>
     display: grid;
   }
 
+  .pf-project .pf-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4mm;
+  }
+
+  .pf-project .pf-stats li {
+    align-content: start;
+  }
+
   .pf-stat-value {
     font-family: var(--font-print-mono);
     font-size: 20pt;
@@ -559,6 +638,58 @@ const moreSummary = (item: ProjectItem): string =>
   .pf-body :global(ul) {
     list-style: disc;
     padding-left: 4.5mm;
+  }
+
+  .pf-shots {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2mm;
+  }
+
+  .pf-shots :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: 1mm;
+  }
+
+  /* A long case study: its first section and the diagram, then the rest in two columns. */
+  .pf-body-start > :global(h2:nth-of-type(n + 2)),
+  .pf-body-start > :global(h2:nth-of-type(2) ~ :not(img)) {
+    display: none;
+  }
+
+  .pf-body-rest > :global(:not(h2:nth-of-type(2), h2:nth-of-type(2) ~ *)) {
+    display: none;
+  }
+
+  .pf-body-rest {
+    flex: 1;
+    min-height: 0;
+    columns: 2;
+    column-gap: 14mm;
+    column-fill: auto;
+    border-left: 0;
+    padding-left: 0;
+    font-size: 10pt;
+  }
+
+  .pf-body-rest > :global(h2:nth-of-type(2)) {
+    margin-top: 0;
+  }
+
+  .pf-body-rest :global(h2) {
+    break-after: avoid;
+  }
+
+  .pf-diagram {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 8mm;
+    border-radius: 1mm;
   }
 
   .pf-grid {

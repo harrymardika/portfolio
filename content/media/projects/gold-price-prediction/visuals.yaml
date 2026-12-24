@@ -1,0 +1,27 @@
+# Pictures of this case study: bun run visuals gold-price-prediction
+cover:
+  motif: time-series
+  label: "Gold, 1994 to 2023"
+  source: content/projects/gold-price-prediction.md#summary
+diagram:
+  label: Workflow
+  source: content/projects/gold-price-prediction.md#approach
+  nodes:
+    - { id: n-30-years, label: "30 years", note: "15 variables", col: 0, row: 0 }
+    - { id: features, label: Features, note: PCA and selection, col: 1, row: 0 }
+    - { id: n-70-models, label: "70+ models", note: "PyCaret, scikit-learn", col: 2, row: 0 }
+    - { id: tuning, label: Tuning, note: cross-validation, col: 2, row: 1 }
+    - { id: best-model, label: Best model, note: Lasso LARS, col: 1, row: 1 }
+  edges:
+    - { from: n-30-years, to: features }
+    - { from: features, to: n-70-models }
+    - { from: n-70-models, to: tuning }
+    - { from: tuning, to: best-model }
+result:
+  type: bars
+  label: "R² score"
+  max: 1
+  note: "Lasso LARS has a MAPE of 3.16%"
+  items:
+    - { label: Lasso LARS, value: 0.9899, display: "0.9899", source: content/projects/gold-price-prediction.md#result }
+    - { label: Gradient Boosting, value: 0.9609, display: "0.9609", source: content/projects/gold-price-prediction.md#result }

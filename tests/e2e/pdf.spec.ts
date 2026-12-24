@@ -39,13 +39,13 @@ const CASES: { file: string; maxPages: number; maxBytes: number; mustContain: st
   },
   {
     file: 'Harry-Mardika-Portfolio-EN.pdf',
-    maxPages: 8,
+    maxPages: 10,
     maxBytes: 3_000_000,
     mustContain: ['Selected work'],
   },
   {
     file: 'Harry-Mardika-Portfolio-ID.pdf',
-    maxPages: 8,
+    maxPages: 10,
     maxBytes: 3_000_000,
     mustContain: ['Karya pilihan'],
   },

@@ -1,0 +1,29 @@
+# Pictures of this case study: bun run visuals chatbot-rag-universitas-gunadarma
+cover:
+  motif: chat
+  label: Answers with sources
+  source: content/projects/chatbot-rag-universitas-gunadarma.md#summary
+diagram:
+  label: RAG pipeline
+  source: content/projects/chatbot-rag-universitas-gunadarma.md#approach
+  nodes:
+    - { id: sites, label: Campus sites, note: crawled, col: 0, row: 0 }
+    - { id: chunks, label: Chunks, note: split and indexed, col: 1, row: 0 }
+    - { id: search, label: Hybrid search, note: vector + TF-IDF, col: 2, row: 0 }
+    - { id: api, label: FastAPI, note: "LangChain, cached", col: 2, row: 1 }
+    - { id: ui, label: Two clients, note: React and Chainlit, col: 1, row: 1 }
+    - { id: answer, label: Answer, note: with its sources, col: 0, row: 1 }
+  edges:
+    - { from: sites, to: chunks }
+    - { from: chunks, to: search }
+    - { from: search, to: api }
+    - { from: api, to: ui }
+    - { from: ui, to: answer }
+result:
+  type: list
+  label: What it delivers
+  items:
+    - { label: Answers with source citations, source: content/projects/chatbot-rag-universitas-gunadarma.md#result }
+    - { label: Hybrid vector and TF-IDF search, source: content/projects/chatbot-rag-universitas-gunadarma.md#result }
+    - { label: Semantic cache for repeat queries, source: content/projects/chatbot-rag-universitas-gunadarma.md#result }
+    - { label: React and Chainlit interfaces, source: content/projects/chatbot-rag-universitas-gunadarma.md#result }

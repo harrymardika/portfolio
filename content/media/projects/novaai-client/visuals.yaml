@@ -1,0 +1,27 @@
+# Pictures of this case study: bun run visuals novaai-client
+cover:
+  motif: chat
+  label: Text and images
+  source: content/projects/novaai-client.md#summary
+diagram:
+  label: Architecture
+  source: content/projects/novaai-client.md#approach
+  nodes:
+    - { id: prompt, label: Prompt, note: text or image, col: 0, row: 0 }
+    - { id: react-app, label: React app, note: Clerk sign-in, col: 1, row: 0 }
+    - { id: gemini, label: Gemini, note: "1.5 Flash", col: 2, row: 0 }
+    - { id: saved-chats, label: Saved chats, note: MongoDB, col: 1, row: 1 }
+    - { id: live-answer, label: Live answer, note: streamed, col: 2, row: 1 }
+  edges:
+    - { from: prompt, to: react-app }
+    - { from: react-app, to: gemini }
+    - { from: react-app, to: saved-chats }
+    - { from: gemini, to: live-answer }
+result:
+  type: list
+  label: What it delivers
+  items:
+    - { label: Streaming answers in Markdown, source: content/projects/novaai-client.md#result }
+    - { label: Image prompts with ImageKit, source: content/projects/novaai-client.md#result }
+    - { label: Sign-in with Clerk, source: content/projects/novaai-client.md#result }
+    - { label: Synced chat history, source: content/projects/novaai-client.md#result }

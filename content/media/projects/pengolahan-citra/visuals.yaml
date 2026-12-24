@@ -1,0 +1,27 @@
+# Pictures of this case study: bun run visuals pengolahan-citra
+cover:
+  motif: heatmap
+  label: "Pixels, processed"
+  source: content/projects/pengolahan-citra.md#summary
+diagram:
+  label: Clean architecture
+  source: content/projects/pengolahan-citra.md#approach
+  nodes:
+    - { id: browser, label: Browser, note: HTML5 Canvas, col: 0, row: 0 }
+    - { id: handlers, label: Handlers, note: Go web server, col: 1, row: 0 }
+    - { id: services, label: Services, note: parallel goroutines, col: 1, row: 1 }
+    - { id: models, label: Models, col: 0, row: 1 }
+    - { id: live-preview, label: Live preview, note: about 30 FPS, col: 2, row: 1 }
+  edges:
+    - { from: browser, to: handlers }
+    - { from: handlers, to: services }
+    - { from: services, to: models }
+    - { from: services, to: live-preview }
+result:
+  type: list
+  label: What it delivers
+  items:
+    - { label: "Live brightness, zoom, rotation", source: content/projects/pengolahan-citra.md#result }
+    - { label: Histograms and Otsu threshold, source: content/projects/pengolahan-citra.md#result }
+    - { label: Sobel edge detection, source: content/projects/pengolahan-citra.md#result }
+    - { label: "Smooth at ~30 FPS", source: content/projects/pengolahan-citra.md#result }

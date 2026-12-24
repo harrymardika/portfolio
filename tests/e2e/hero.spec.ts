@@ -88,9 +88,9 @@ test('the pictures change by themselves, and the pause button stops them', async
   await expect.poll(() => snapshot(page), { timeout: 9000 }).not.toBe(first);
 
   const toggle = page.locator(`${hero} [data-hero-toggle]`);
-  await expect(toggle).toHaveAccessibleName('Pause scrolling');
+  await expect(toggle).toHaveAccessibleName('Pause animation');
   await toggle.press('Enter');
-  await expect(toggle).toHaveAccessibleName('Resume scrolling');
+  await expect(toggle).toHaveAccessibleName('Play animation');
   // Let a running transition finish, then nothing may change for longer than one cycle.
   await page.waitForTimeout(1500);
   const paused = await snapshot(page);
@@ -101,6 +101,8 @@ test('the pictures change by themselves, and the pause button stops them', async
 test('the hero never blocks clicks, also with the pointer over it', async ({ page, isMobile }) => {
   await gotoWithCanvas(page);
   if (!isMobile) await page.mouse.move(600, 300);
+  // The intro loader covers the page on a first visit, on purpose; it goes away by itself.
+  await expect(page.locator('.loader')).toHaveCount(0);
   const hit = await page.locator(`${hero} [data-hero-toggle]`).evaluate((button) => {
     const box = button.getBoundingClientRect();
     return button.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));

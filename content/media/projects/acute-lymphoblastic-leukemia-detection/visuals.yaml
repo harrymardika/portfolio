@@ -1,0 +1,28 @@
+# Pictures of this case study: bun run visuals acute-lymphoblastic-leukemia-detection
+cover:
+  motif: class-grid
+  label: Blood cell classes
+  source: content/projects/acute-lymphoblastic-leukemia-detection.md#summary
+diagram:
+  label: Workflow
+  source: content/projects/acute-lymphoblastic-leukemia-detection.md#approach
+  nodes:
+    - { id: smear-images, label: Smear images, note: "3,256 images", col: 0, row: 0 }
+    - { id: augmentation, label: Augmentation, col: 1, row: 0 }
+    - { id: three-models, label: Three models, note: "VGG16 ×2, custom CNN", col: 2, row: 0 }
+    - { id: comparison, label: Comparison, note: "accuracy, size, speed", col: 2, row: 1 }
+    - { id: web-app, label: Web app, note: Streamlit, col: 1, row: 1 }
+  edges:
+    - { from: smear-images, to: augmentation }
+    - { from: augmentation, to: three-models }
+    - { from: three-models, to: comparison }
+    - { from: comparison, to: web-app }
+result:
+  type: bars
+  label: Accuracy
+  max: 100
+  note: The custom CNN has only 127 K parameters
+  items:
+    - { label: VGG16 fine-tuned, value: 98.62, display: "98.62%", source: content/projects/acute-lymphoblastic-leukemia-detection.md#metrics }
+    - { label: VGG16 baseline, value: 98.31, display: "98.31%", source: content/projects/acute-lymphoblastic-leukemia-detection.md#metrics }
+    - { label: Custom CNN, value: 95, display: "95.0%", source: content/projects/acute-lymphoblastic-leukemia-detection.md#metrics }

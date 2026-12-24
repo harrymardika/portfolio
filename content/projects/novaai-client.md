@@ -17,6 +17,22 @@ tags:
 metrics: []
 links:
   repo: https://github.com/harrymardika/novaai-client
+images:
+  - src: media/projects/novaai-client/cover.webp
+    alt:
+      en: "Abstract chat of four speech blocks without words"
+      id: "Percakapan abstrak dari empat balok ucapan tanpa kata"
+    kind: cover
+  - src: media/projects/novaai-client/diagram.webp
+    alt:
+      en: "Architecture: text or image prompts go through a React app with Clerk sign-in to Gemini 1.5 Flash, which streams the answer; chats are saved in MongoDB"
+      id: "Arsitektur: perintah teks atau gambar masuk lewat aplikasi React dengan login Clerk ke Gemini Flash yang mengalirkan jawaban; percakapan disimpan di MongoDB"
+    kind: diagram
+  - src: media/projects/novaai-client/result.webp
+    alt:
+      en: "List of results: streaming answers in Markdown, image prompts with ImageKit, sign-in with Clerk, and synced chat history"
+      id: "Daftar hasil: jawaban mengalir dalam Markdown, perintah gambar dengan ImageKit, login dengan Clerk, dan riwayat percakapan yang tersinkron"
+    kind: result
 featured: false
 draft: false
 ---

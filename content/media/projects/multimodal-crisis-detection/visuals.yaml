@@ -1,0 +1,28 @@
+# Pictures of this case study: bun run visuals multimodal-crisis-detection
+cover:
+  motif: heatmap
+  label: "Face, pose, speech"
+  source: content/projects/multimodal-crisis-detection.md#summary
+diagram:
+  label: Pipeline
+  source: content/projects/multimodal-crisis-detection.md#approach
+  nodes:
+    - { id: face, label: Face, note: MobileNetV3, col: 0, row: 0 }
+    - { id: pose, label: Body pose, note: MobileNetV3, col: 0, row: 1 }
+    - { id: speech, label: Speech, note: Indonesian NLP, col: 0, row: 2 }
+    - { id: fusion, label: Fusion, note: precision-tuned, col: 1, row: 1 }
+    - { id: edge, label: Hailo-8L, note: "8-bit, compiled to HEF", col: 2, row: 1 }
+  edges:
+    - { from: face, to: fusion }
+    - { from: pose, to: fusion }
+    - { from: speech, to: fusion }
+    - { from: fusion, to: edge }
+result:
+  type: bars
+  label: Result
+  max: 100
+  note: "35% fewer life-critical false negatives"
+  items:
+    - { label: Accuracy, value: 92.5, display: "92.5%", source: content/projects/multimodal-crisis-detection.md#result }
+    - { label: AUC, value: 96, display: "0.96", source: content/projects/multimodal-crisis-detection.md#result }
+    - { label: F1, value: 92, display: "0.92", source: content/projects/multimodal-crisis-detection.md#result }

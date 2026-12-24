@@ -11,6 +11,16 @@ metrics:
 links:
   repo: https://github.com/dompet-juara
 images:
+  - src: media/projects/dompet-juara/cover.webp
+    alt:
+      en: "Abstract picture of three groups of points, standing for types of spending behaviour"
+      id: "Gambar abstrak tiga kelompok titik yang melambangkan jenis perilaku pengeluaran"
+    kind: cover
+  - src: media/projects/dompet-juara/diagram.webp
+    alt:
+      en: "ML pipeline: income and expense records, data preparation, a TensorFlow classifier of financial behavior, FastAPI serving, and personalized tips"
+      id: "Alur ML: catatan pemasukan dan pengeluaran, penyiapan data, klasifikasi perilaku keuangan dengan TensorFlow, penyajian lewat FastAPI, dan saran personal"
+    kind: diagram
   - src: media/projects/dompet-juara-dashboard.webp
     alt:
       en: "Dompet Juara's financial dashboard: income, spending, and balance for a chosen period, with charts"

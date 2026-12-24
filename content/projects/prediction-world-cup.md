@@ -29,6 +29,22 @@ metrics:
       id: catatan pertandingan internasional dalam dataset
 links:
   repo: https://github.com/harrymardika/prediction-world-cup
+images:
+  - src: media/projects/prediction-world-cup/cover.webp
+    alt:
+      en: "Abstract picture of three groups of points, one point highlighted"
+      id: "Gambar abstrak tiga kelompok titik, satu titik disorot"
+    kind: cover
+  - src: media/projects/prediction-world-cup/diagram.webp
+    alt:
+      en: "Workflow: matches since August 2018 are merged with FIFA rankings and recent form, used to tune a Random Forest, and the tournament bracket is simulated"
+      id: "Alur kerja: pertandingan sejak Agustus 2018 digabung dengan peringkat FIFA dan performa terkini, dipakai menyetel Random Forest, lalu bagan turnamen disimulasikan"
+    kind: diagram
+  - src: media/projects/prediction-world-cup/result.webp
+    alt:
+      en: "Bar chart of Random Forest accuracy: test 70.50% and training 84.34%"
+      id: "Grafik batang akurasi Random Forest: uji 70,50% dan pelatihan 84,34%"
+    kind: result
 featured: false
 draft: false
 ---

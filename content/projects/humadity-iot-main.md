@@ -17,6 +17,22 @@ tags:
 metrics: []
 links:
   repo: https://github.com/harrymardika/humadity_IoT-main
+images:
+  - src: media/projects/humadity-iot-main/cover.webp
+    alt:
+      en: "Abstract picture of four sources merging into one block that feeds an ordered grid"
+      id: "Gambar abstrak empat sumber yang menyatu dalam satu blok lalu mengisi kisi yang teratur"
+    kind: cover
+  - src: media/projects/humadity-iot-main/diagram.webp
+    alt:
+      en: "Architecture: an ESP32 reads temperature and humidity from a DHT11 sensor and posts it every 2 seconds to a Flask API that keeps the latest reading; MQTT is the alternative route"
+      id: "Arsitektur: ESP32 membaca suhu dan kelembapan dari sensor DHT11 dan mengirimnya setiap 2 detik ke API Flask yang menyimpan bacaan terakhir; MQTT adalah jalur alternatif"
+    kind: diagram
+  - src: media/projects/humadity-iot-main/result.webp
+    alt:
+      en: "List of results: ESP32 firmware with NTP time, handling of invalid sensor readings, a Flask REST API, and an MQTT client as an alternative"
+      id: "Daftar hasil: firmware ESP32 dengan waktu NTP, penanganan bacaan sensor yang tidak valid, REST API Flask, dan klien MQTT sebagai alternatif"
+    kind: result
 featured: false
 draft: false
 ---

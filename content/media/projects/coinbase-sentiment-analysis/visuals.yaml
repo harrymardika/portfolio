@@ -1,0 +1,29 @@
+# Pictures of this case study: bun run visuals coinbase-sentiment-analysis
+cover:
+  motif: text
+  label: App reviews
+  source: content/projects/coinbase-sentiment-analysis.md#summary
+diagram:
+  label: Workflow
+  source: content/projects/coinbase-sentiment-analysis.md#approach
+  nodes:
+    - { id: reviews, label: Reviews, note: "30 k+ scraped", col: 0, row: 0 }
+    - { id: labels, label: Labels, note: VADER and ratings, col: 1, row: 0 }
+    - { id: balancing, label: Balancing, note: "10 k per class", col: 2, row: 0 }
+    - { id: features, label: Features, note: "TF-IDF, FastText", col: 2, row: 1 }
+    - { id: five-models, label: Five models, note: classic ML and deep, col: 1, row: 1 }
+    - { id: best-model, label: Best model, note: LightGBM, col: 0, row: 1 }
+  edges:
+    - { from: reviews, to: labels }
+    - { from: labels, to: balancing }
+    - { from: balancing, to: features }
+    - { from: features, to: five-models }
+    - { from: five-models, to: best-model }
+result:
+  type: bars
+  label: Test accuracy
+  max: 100
+  note: Best of five models
+  items:
+    - { label: LightGBM, value: 92.63, display: "92.63%", source: content/projects/coinbase-sentiment-analysis.md#result }
+    - { label: Target, value: 92, display: "92%", source: content/projects/coinbase-sentiment-analysis.md#result }

@@ -29,6 +29,22 @@ metrics:
       id: Catatan suhu harian Jepang
 links:
   repo: https://github.com/harrymardika/DailyTemperature-LSTM
+images:
+  - src: media/projects/dailytemperature-lstm/cover.webp
+    alt:
+      en: "Abstract pixel columns like a temperature history, followed by the days still to predict"
+      id: "Kolom piksel abstrak seperti riwayat suhu, diikuti hari-hari yang akan diprediksi"
+    kind: cover
+  - src: media/projects/dailytemperature-lstm/diagram.webp
+    alt:
+      en: "Workflow: 27,798 records for Japan are cleaned with the IQR rule, cut into 100-day windows, and fed to a 5-layer stacked LSTM that forecasts the daily average temperature"
+      id: "Alur kerja: 27.798 catatan untuk Jepang dibersihkan dengan aturan IQR, dipotong menjadi jendela 100 hari, lalu masuk ke LSTM bertumpuk 5 lapis yang memprediksi suhu rata-rata harian"
+    kind: diagram
+  - src: media/projects/dailytemperature-lstm/result.webp
+    alt:
+      en: "Bar chart of min-max scaled MAE, lower is better: training 0.0497 and validation 0.0440, both under the 0.05 target"
+      id: "Grafik batang MAE berskala min-max, makin kecil makin baik: pelatihan 0,0497 dan validasi 0,0440, keduanya di bawah target 0,05"
+    kind: result
 featured: false
 draft: false
 ---

@@ -21,6 +21,22 @@ metrics:
       id: Akurasi pengujian pada 6 kelas
 links:
   repo: https://github.com/harrymardika/scientific-image-classification
+images:
+  - src: media/projects/scientific-image-classification/cover.webp
+    alt:
+      en: "Abstract grid of pixel patterns, one of them picked out by the classifier"
+      id: "Kisi abstrak berisi pola piksel, satu di antaranya dipilih oleh model klasifikasi"
+    kind: cover
+  - src: media/projects/scientific-image-classification/diagram.webp
+    alt:
+      en: "Workflow: images in six classes are capped at 2,000 per large class, augmented, used for MobileNetV2 transfer learning, and exported to TF-Lite and TensorFlow.js"
+      id: "Alur kerja: citra enam kelas dibatasi 2.000 per kelas besar, diaugmentasi, dipakai untuk transfer learning MobileNetV2, lalu diekspor ke TF-Lite dan TensorFlow.js"
+    kind: diagram
+  - src: media/projects/scientific-image-classification/result.webp
+    alt:
+      en: "Bar chart: 96.34% test accuracy across six scientific image classes"
+      id: "Grafik batang: akurasi uji 96,34% pada enam kelas citra ilmiah"
+    kind: result
 featured: false
 draft: false
 ---

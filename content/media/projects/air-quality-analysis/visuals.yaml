@@ -1,0 +1,25 @@
+# Pictures of this case study: bun run visuals air-quality-analysis
+cover:
+  motif: heatmap
+  label: Four years of air
+  source: content/projects/air-quality-analysis.md#summary
+diagram:
+  label: Workflow
+  source: content/projects/air-quality-analysis.md#approach
+  nodes:
+    - { id: n-12-csv-files, label: "12 CSV files", note: one per station, col: 0, row: 0 }
+    - { id: cleaning, label: Cleaning, note: fill missing values, col: 1, row: 0 }
+    - { id: analysis, label: Analysis, note: six questions, col: 2, row: 0 }
+    - { id: dashboard, label: Dashboard, note: Streamlit, col: 2, row: 1 }
+  edges:
+    - { from: n-12-csv-files, to: cleaning }
+    - { from: cleaning, to: analysis }
+    - { from: analysis, to: dashboard }
+result:
+  type: list
+  label: What it delivers
+  items:
+    - { label: "420,768 cleaned hourly records", source: content/projects/air-quality-analysis.md#result }
+    - { label: Six questions answered in charts, source: content/projects/air-quality-analysis.md#result }
+    - { label: Dashboard with threshold alerts, source: content/projects/air-quality-analysis.md#result }
+    - { label: CSV export, source: content/projects/air-quality-analysis.md#result }

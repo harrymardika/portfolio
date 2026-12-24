@@ -29,6 +29,22 @@ metrics:
       id: Jumlah baris file asli
 links:
   repo: https://github.com/harrymardika/pengolahan-citra
+images:
+  - src: media/projects/pengolahan-citra/cover.webp
+    alt:
+      en: "Abstract grid of squares in different shades, one square outlined"
+      id: "Kisi abstrak dari kotak-kotak dengan tingkat terang berbeda, satu kotak diberi garis tepi"
+    kind: cover
+  - src: media/projects/pengolahan-citra/diagram.webp
+    alt:
+      en: "Clean architecture: an HTML5 Canvas page calls Go handlers, services with parallel goroutines, and models, and shows a live preview at about 30 FPS"
+      id: "Clean architecture: halaman HTML5 Canvas memanggil handler Go, service dengan goroutine paralel, dan model, lalu menampilkan pratinjau langsung sekitar 30 FPS"
+    kind: diagram
+  - src: media/projects/pengolahan-citra/result.webp
+    alt:
+      en: "List of results: live brightness, zoom, and rotation, histograms and Otsu thresholding, Sobel edge detection, and smooth performance at about 30 FPS"
+      id: "Daftar hasil: kecerahan, zoom, dan rotasi langsung, histogram dan ambang Otsu, deteksi tepi Sobel, serta kinerja lancar sekitar 30 FPS"
+    kind: result
 featured: false
 draft: false
 ---

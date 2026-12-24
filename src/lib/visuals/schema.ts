@@ -122,11 +122,12 @@ const listSchema = z.strictObject({
 
 export const visualsSchema = z.strictObject({
   cover: coverSchema,
-  diagram: diagramSchema,
-  result: z.discriminatedUnion('type', [barsSchema, listSchema]),
+  /** Left out when the case study shows a real picture of that kind instead (a sketch, a screenshot). */
+  diagram: diagramSchema.optional(),
+  result: z.discriminatedUnion('type', [barsSchema, listSchema]).optional(),
 });
 
 export type Visuals = z.infer<typeof visualsSchema>;
 export type CoverMotif = (typeof COVER_MOTIFS)[number];
-export type DiagramSpec = Visuals['diagram'];
-export type ResultSpec = Visuals['result'];
+export type DiagramSpec = NonNullable<Visuals['diagram']>;
+export type ResultSpec = NonNullable<Visuals['result']>;

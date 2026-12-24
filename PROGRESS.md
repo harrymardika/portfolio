@@ -3,7 +3,7 @@
 > Satu-satunya sumber kebenaran tentang status proyek. **Perbarui setiap kali menyelesaikan atau menghentikan tugas.**
 > Legenda: `[ ]` belum · `[~]` sedang dikerjakan (tulis siapa) · `[x]` selesai · `[!]` terblokir (tulis alasannya)
 
-**Terakhir diperbarui:** 2026-12-20 · **Fase aktif:** Fase 19 (v2.1, kesetiaan pada lamalama.com) · **Tugas berikutnya:** T19.0b (pratinjau logo HM berpiksel), lalu T19.1 (D45–D56 diterima 2026-12-20); Fase 17 dikerjakan bersamaan dengan Fase 19 (D57)
+**Terakhir diperbarui:** 2026-12-24 · **Fase aktif:** Fase 19 (v2.1) bersama sisa Fase 17 · **Tugas berikutnya:** gelombang C (T19.6–T19.9)
 
 ## Ringkasan
 
@@ -68,9 +68,9 @@ Tiga gambar per studi kasus (sampul, diagram, hasil), jujur dan dibuat skrip; ti
   - Kriteria: field `images` di frontmatter studi kasus (`src`, `alt` EN/ID, `kind`: `cover`/`diagram`/`result`) di skema + Pages CMS; galeri di halaman studi kasus (EN/ID, `loading="lazy"` di luar layar pertama, ukuran tetap tanpa CLS); sampul di daftar Projects; tes: setiap gambar ada filenya dan punya `alt` EN; dua gambar lama (reclaimyt, dompet-juara) dipakai; tes tidak mengasumsikan jumlah proyek.
 - [x] **T17.2** Skrip `scripts/generate-project-visuals.ts`: skrip dan 2 contoh selesai 2026-12-24, **gaya disetujui pemilik 2026-12-24**
   - Kriteria: pola `generate-og.ts` (halaman template Astro + Chromium Playwright → WebP), tanpa dependency baru; masukan `content/media/projects/<slug>/visuals.yaml` (motif sampul, simpul/panah diagram, data grafik) divalidasi skema; warna dari token desain; hasil di-commit; dijalankan ulang menghasilkan file yang sama; diuji pada 2 proyek dan ditinjau pemilik sebelum T17.3.
-- [ ] **T17.3** Isi gambar untuk semua studi kasus
+- [x] **T17.3** Isi gambar untuk semua studi kasus: selesai 2026-12-24, 36 studi kasus; gambar asli Reclaimyt dan Dompet Juara tetap dipakai; **menunggu tinjauan pemilik sebelum rilis**. Belum: draf AI (T8.2) belum membuat `visuals.yaml` sendiri, jadi draf baru harus diberi gambar sebelum di-merge (tes `tests/unit/visuals/` menolaknya)
   - Kriteria: setiap studi kasus terbit punya tepat 3 gambar; data diagram dan grafik hanya dari studi kasus/repo (sumber dicatat di `visuals.yaml`); tes "setiap studi kasus terbit punya 3 gambar" diaktifkan; dikerjakan per batch (±7 proyek) dan tiap batch ditinjau pemilik; draf AI baru (T8.2) ikut membuat `visuals.yaml`.
-- [ ] **T17.4** Portfolio PDF bergambar
+- [x] **T17.4** Portfolio PDF bergambar: selesai 2026-12-24 (10 halaman, ±1,6 MB); sekalian memperbaiki isi Decklify yang terpotong
   - Kriteria: setiap proyek di Portfolio PDF EN/ID menampilkan sampul dan gambar hasil (diagram bila muat); ukuran PDF wajar (target dicatat di `docs/09-pdf-generation.md`); CV PDF dan tujuh varian tetap tanpa gambar (ATS); tes PDF diperbarui.
 
 ---
@@ -114,11 +114,11 @@ Rencana lengkap, hasil pengamatan, spesifikasi, dan pembagian file per pekerja a
 - [x] **T19.0** Tinjauan pemilik: semua usul D45–D56 diterima 2026-12-20 ("semua usul diterima"); Fase 17 bersamaan (D57); aturan AI (D58); ADR 0025 *Accepted*
 - [x] **T19.0b** Desain logo sederhana ala lamalama (tanda piksel satu warna di grid 8×8, bukan "LL"): D56 = A (monogram **HM** berpiksel): pratinjau 3–4 varian HM, pemilik memilih satu (permintaan pemilik 2026-12-20). **Dipilih pemilik 2026-12-24: varian B "Tumpuk"** (H di atas M dalam dua tiang tebal yang sama)
 - [x] **T19.1** Token, grid 12/6 kolom, skala huruf baru (H1 72 px, judul seksi 80 px, nama proyek 20 px, teks 16/1,4, label mono 10 px), font, aksen (§5.1–5.3)
-- [~] (Claude Code, Opus) **T19.1b** Logo dan favicon: `Logo.astro` di pil, favicon v1 hijau-emas diganti, PNG 32/180 px dari satu data grid, logotype di bilah info dan OG (§5.6)
+- [x] **T19.1b** Logo dan favicon: `Logo.astro` di pil, favicon v1 hijau-emas diganti, PNG 32/180 px dari satu data grid, logotype di bilah info dan OG (§5.6)
 - [x] **T19.2** Inti gerak `src/lib/motion/` (reveal per baris, acak teks mono, garis tergambar, media), `Button`, `MediaFrame`, smooth scroll (§5.4–5.5)
-- [~] (Claude Code, manajer 1) **T19.3** Loader (persen + grid piksel, sekali per sesi) dan transisi halaman dither (gelombang B, pekerja 1)
-- [~] (Claude Code, manajer 2) **T19.4** Pil (blur, logo piksel per seksi, teks diacak), menu yang memanjang dari pil, panel kanan yang menutup saat scroll, label kursor, bilah info (gelombang B, pekerja 2)
-- [~] (Claude Code, manajer 3) **T19.5** Hero halftone: skrip peta luminans, kanvas 2D dengan glitch, gangguan kursor, larut saat scroll (gelombang B, pekerja 3)
+- [x] **T19.3** Loader (persen + grid piksel, sekali per sesi) dan transisi halaman dither (gelombang B, pekerja 1)
+- [x] **T19.4** Pil (blur, logo piksel per seksi, teks diacak), menu yang memanjang dari pil, panel kanan yang menutup saat scroll, label kursor, bilah info (gelombang B, pekerja 2)
+- [x] **T19.5** Hero halftone: skrip peta luminans, kanvas 2D dengan glitch, gangguan kursor, larut saat scroll (gelombang B, pekerja 3)
 - [ ] **T19.6** Beranda: intro menjorok, baris proyek yang terbuka di tempat dengan galeri, tombol lengket, "WHAT I DO.", organisasi, Journey, Kind words, kontak (gelombang C, pekerja 1)
 - [ ] **T19.7** Projects: judul tengah, baris bersama, bilah filter mengambang (gelombang C, pekerja 2)
 - [ ] **T19.8** Studi kasus: `↖ BACK TO WORK`, judul 80 px, galeri dua kolom (gelombang C, pekerja 3)
@@ -197,6 +197,8 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 | D59 | Logo final (2026-12-24) | Varian **B "Tumpuk"** dari T19.0b: H di atas M dalam dua tiang tebal; data di `src/lib/brand/logo.ts` |
 | D60 | Gaya gambar proyek (2026-12-24) | Contoh Aksara Jawa YOLO dan BCA Stock LSTM **disetujui**; 34 studi kasus lain memakai gaya yang sama (T17.3) |
 | D61 | Foto profil (issue #43, 2026-12-24) | **Foto asli** dengan latar krem dan warna arang/krem, wajah tidak diubah, plus versi halftone; **hanya di website**, PDF tetap memakai foto berlatar biru (D3) |
+| D62 | Gambar proyek (2026-12-24) | Gambar ke-36 studi kasus (T17.3) **disetujui** |
+| D63 | Teks beranda (2026-12-24) | Teks "WHAT I DO." **disetujui**: EN "I find the problem worth solving, build the model that can solve it, and stay until people use it." / ID "Saya mencari masalah yang layak diselesaikan, membangun model yang mampu menyelesaikannya, dan mengawalnya sampai benar-benar dipakai." (judul ID "YANG SAYA KERJAKAN."; kolom AI & ML, PRODUCT, DATA & CLOUD). Intro beranda **disetujui**: EN "I take AI products from a user problem to launch. As founder of Decklify, I led a five-person team from idea to a live AI SaaS in 3 months, and to the PIMNAS 2026 finals." / ID "Saya membawa produk AI dari masalah pengguna sampai diluncurkan. Sebagai pendiri Decklify, saya memimpin tim lima orang dari ide hingga SaaS AI yang tayang dalam 3 bulan, lalu ke final PIMNAS 2026." |
 | D37 | Pindah server | **`decklify-server`** (berbagi host dengan Decklify), laptop rumah dimatikan; project compose `harry-portfolio` terpisah, port 8082, tunnel Cloudflare sendiri; baris `image prune` di `update.sh` dibiarkan (2026-12-14) |
 
 **Dijawab pemilik 2026-10-10 sebelum pergi** (Fase 13 dikerjakan tanpa pemilik):

@@ -17,6 +17,22 @@ tags:
 metrics: []
 links:
   repo: https://github.com/harrymardika/coinbase-sentiment-analysis
+images:
+  - src: media/projects/coinbase-sentiment-analysis/cover.webp
+    alt:
+      en: "Abstract rows of word blocks like a review, one run of words highlighted"
+      id: "Baris balok kata abstrak seperti ulasan, satu rangkaian kata disorot"
+    kind: cover
+  - src: media/projects/coinbase-sentiment-analysis/diagram.webp
+    alt:
+      en: "Workflow: more than 30 thousand reviews are labeled, balanced to 10 thousand per class, turned into TF-IDF and FastText features, and used to compare five models; LightGBM is the best"
+      id: "Alur kerja: lebih dari 30 ribu ulasan diberi label, diseimbangkan menjadi 10 ribu per kelas, diubah menjadi fitur TF-IDF dan FastText, dan dipakai membandingkan lima model; LightGBM terbaik"
+    kind: diagram
+  - src: media/projects/coinbase-sentiment-analysis/result.webp
+    alt:
+      en: "Bar chart of test accuracy: LightGBM reached 92.63% against a target of 92%"
+      id: "Grafik batang akurasi uji: LightGBM mencapai 92,63% dari target 92%"
+    kind: result
 featured: false
 draft: false
 ---

@@ -1,0 +1,27 @@
+# Pictures of this case study: bun run visuals trash-classification
+cover:
+  motif: class-grid
+  label: Recyclable or not
+  source: content/projects/trash-classification.md#summary
+diagram:
+  label: Workflow
+  source: content/projects/trash-classification.md#approach
+  nodes:
+    - { id: images, label: Images, note: "12,000 at 200×200", col: 0, row: 0 }
+    - { id: augmentation, label: Augmentation, col: 1, row: 0 }
+    - { id: efficientnet, label: EfficientNet, note: "V2M, ImageNet weights", col: 2, row: 0 }
+    - { id: extra-layers, label: Extra layers, note: with dropout, col: 2, row: 1 }
+    - { id: tf-lite, label: TF Lite, note: for mobile and edge, col: 1, row: 1 }
+  edges:
+    - { from: images, to: augmentation }
+    - { from: augmentation, to: efficientnet }
+    - { from: efficientnet, to: extra-layers }
+    - { from: extra-layers, to: tf-lite }
+result:
+  type: bars
+  label: Accuracy
+  max: 100
+  note: After 34 epochs
+  items:
+    - { label: Validation, value: 93, display: "93.00%", source: content/projects/trash-classification.md#result }
+    - { label: Training, value: 97.06, display: "97.06%", source: content/projects/trash-classification.md#result }

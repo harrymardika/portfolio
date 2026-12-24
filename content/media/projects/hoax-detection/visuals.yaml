@@ -1,0 +1,26 @@
+# Pictures of this case study: bun run visuals hoax-detection
+cover:
+  motif: text
+  label: Real news or hoax
+  source: content/projects/hoax-detection.md#summary
+diagram:
+  label: MLOps pipeline
+  source: content/projects/hoax-detection.md#summary
+  nodes:
+    - { id: news-text, label: News text, note: Indonesian, col: 0, row: 0 }
+    - { id: tfx-pipeline, label: TFX pipeline, col: 1, row: 0 }
+    - { id: cnn-model, label: CNN model, col: 2, row: 0 }
+    - { id: serving, label: Serving, note: TensorFlow Serving, col: 2, row: 1 }
+    - { id: monitoring, label: Monitoring, note: "Prometheus, Grafana", col: 1, row: 1 }
+  edges:
+    - { from: news-text, to: tfx-pipeline }
+    - { from: tfx-pipeline, to: cnn-model }
+    - { from: cnn-model, to: serving }
+    - { from: serving, to: monitoring }
+result:
+  type: bars
+  label: Accuracy
+  max: 100
+  items:
+    - { label: Validation, value: 81.2, display: "81.2%", source: content/projects/hoax-detection.md#metrics }
+    - { label: Training, value: 89.6, display: "89.6%", source: content/projects/hoax-detection.md#metrics }

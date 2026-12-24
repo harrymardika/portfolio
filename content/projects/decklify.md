@@ -12,6 +12,22 @@ metrics:
   - { value: "45", label: { en: "paid transactions in October 2026, mostly launch vouchers", id: "transaksi berbayar Oktober 2026, sebagian besar voucher peluncuran" } }
 links:
   live: https://decklify.id
+images:
+  - src: media/projects/decklify/cover.webp
+    alt:
+      en: "Abstract picture of prompts and documents merging into one pipeline that lays out slides"
+      id: "Gambar abstrak perintah dan dokumen yang menyatu dalam satu alur lalu menjadi susunan slide"
+    kind: cover
+  - src: media/projects/decklify/diagram.webp
+    alt:
+      en: "Architecture: a prompt, PDF, or old PPTX goes through a Next.js studio and a Go API with PostgreSQL to an AI pipeline that drafts the story, applies a template, and returns an editable deck"
+      id: "Arsitektur: perintah, PDF, atau PPTX lama masuk lewat studio Next.js dan API Go dengan PostgreSQL ke pipeline AI yang menyusun cerita, menerapkan templat, lalu menghasilkan slide yang bisa disunting"
+    kind: diagram
+  - src: media/projects/decklify/result.webp
+    alt:
+      en: "Bar chart of user ratings out of 10 from 38 respondents: ease of use 8.39 and relevance 8.26, with an NPS of +45"
+      id: "Grafik batang penilaian pengguna skala 10 dari 38 responden: kemudahan 8,39 dan relevansi 8,26, dengan NPS +45"
+    kind: result
 featured: true
 order: 1
 draft: false

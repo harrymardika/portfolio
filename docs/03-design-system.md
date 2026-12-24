@@ -16,7 +16,7 @@ Semua warna memakai token ini. Nilai mentah (hex, `rgba`) hanya boleh ditulis di
 | `--fg` | `#F9F4EB` | `#1A1C1C` | teks utama, garis tebal |
 | `--muted` | `#A9A49B` | `#5C5851` | teks sekunder (≥ 4,5:1) |
 | `--line` | `--fg` 20% | `--fg` 20% | garis baris dan tombol |
-| `--dot` | `--fg` 13% | `--fg` 14% | pola titik hero |
+| `--dot` | `--fg` 13% | `--fg` 14% | pola titik di kartu OG dan gambar proyek |
 | `--pill` | `#0E0F10` | `#E6E0D5` | navigasi pil, daftar di panel |
 | `--card` / `--card-fg` | `#D9D4CB` / `#1A1C1C` | `#1A1C1C` / `#F3EEE4` | kartu "Get in touch", tombol CTA terisi |
 | `--chip` / `--chip-fg` | `#000000` / `#F9F4EB` | `#1A1C1C` / `#F9F4EB` | chip tag |
@@ -88,6 +88,7 @@ Tombol teks seperti `( + )` dan `( − )` memakai mono. Garis tebal memakai `--f
 ### Foto profil (D61)
 
 Website memakai `content/media/profile-web.webp` (latar krem, warna arang/krem), dibuat dari foto asli `profile.jpg` dengan `bun run photo`; wajah tidak diubah. PDF tetap memakai foto asli lewat `photo_print`.
+- **Mengganti foto:** timpa `content/media/profile.jpg` (latar polos), jalankan `bun run photo` dan `bun run halftone`, lalu commit hasilnya. Crop dan kontras halftone ada di `src/lib/halftone/sources.ts`.
 
 ## 7. Grid, layout, dan spasi
 

@@ -29,6 +29,22 @@ metrics:
       id: skor F1 keseluruhan
 links:
   repo: https://github.com/harrymardika/facial-expression-recognition
+images:
+  - src: media/projects/facial-expression-recognition/cover.webp
+    alt:
+      en: "Abstract grid of pixel patterns, one of them picked out by the classifier"
+      id: "Kisi abstrak berisi pola piksel, satu di antaranya dipilih oleh model klasifikasi"
+    kind: cover
+  - src: media/projects/facial-expression-recognition/diagram.webp
+    alt:
+      en: "Two pipelines: 48×48 grayscale face images train a custom CNN and a MobileNetV2 transfer-learning model; both are evaluated and the best one is saved"
+      id: "Dua alur: citra wajah grayscale 48×48 melatih CNN kustom dan model transfer learning MobileNetV2; keduanya dievaluasi dan yang terbaik disimpan"
+    kind: diagram
+  - src: media/projects/facial-expression-recognition/result.webp
+    alt:
+      en: "Bar chart of accuracy over seven emotions: custom CNN 59.3% and MobileNetV2 54.7%"
+      id: "Grafik batang akurasi untuk tujuh emosi: CNN kustom 59,3% dan MobileNetV2 54,7%"
+    kind: result
 featured: false
 draft: false
 ---

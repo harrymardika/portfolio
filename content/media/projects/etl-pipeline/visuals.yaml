@@ -1,0 +1,29 @@
+# Pictures of this case study: bun run visuals etl-pipeline
+cover:
+  motif: pipeline
+  label: "Scrape, clean, load"
+  source: content/projects/etl-pipeline.md#summary
+diagram:
+  label: Pipeline
+  source: content/projects/etl-pipeline.md#approach
+  nodes:
+    - { id: web-pages, label: Web pages, note: paginated catalog, col: 0, row: 0 }
+    - { id: extract, label: Extract, note: BeautifulSoup, col: 0, row: 1 }
+    - { id: transform, label: Transform, note: "Pandas, USD to IDR", col: 1, row: 1 }
+    - { id: csv, label: CSV, col: 2, row: 0 }
+    - { id: google-sheets, label: Google Sheets, note: gspread, col: 2, row: 1 }
+    - { id: postgresql, label: PostgreSQL, note: psycopg2, col: 2, row: 2 }
+  edges:
+    - { from: web-pages, to: extract }
+    - { from: extract, to: transform }
+    - { from: transform, to: csv }
+    - { from: transform, to: google-sheets }
+    - { from: transform, to: postgresql }
+result:
+  type: list
+  label: What it delivers
+  items:
+    - { label: Scraper for paginated catalogs, source: content/projects/etl-pipeline.md#result }
+    - { label: "Cleaning, IDR prices, one schema", source: content/projects/etl-pipeline.md#result }
+    - { label: "CSV, Sheets, and PostgreSQL", source: content/projects/etl-pipeline.md#result }
+    - { label: Unit tests with coverage reports, source: content/projects/etl-pipeline.md#result }

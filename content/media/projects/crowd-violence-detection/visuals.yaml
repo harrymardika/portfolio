@@ -1,0 +1,28 @@
+# Pictures of this case study: bun run visuals crowd-violence-detection
+cover:
+  motif: detection
+  label: Live camera feeds
+  source: content/projects/crowd-violence-detection.md#summary
+diagram:
+  label: Pipeline
+  source: content/projects/crowd-violence-detection.md#approach
+  nodes:
+    - { id: streams, label: RTSP streams, note: several at once, col: 0, row: 0 }
+    - { id: grid, label: Lazy grid, note: "5 active cells of 3×3", col: 1, row: 0 }
+    - { id: models, label: YOLO + TSM, note: action recognition, col: 2, row: 0 }
+    - { id: track, label: ByteTrack, note: consistent identities, col: 2, row: 1 }
+    - { id: reason, label: Gemini API, note: multimodal reasoning, col: 1, row: 1 }
+    - { id: out, label: Live insights, note: in real time, col: 0, row: 1 }
+  edges:
+    - { from: streams, to: grid }
+    - { from: grid, to: models }
+    - { from: models, to: track }
+    - { from: track, to: reason }
+    - { from: reason, to: out }
+result:
+  type: bars
+  label: Result
+  max: 100
+  note: Accurate tracking maintained
+  items:
+    - { label: Less compute overhead, value: 45, display: "45%", source: content/projects/crowd-violence-detection.md#result }

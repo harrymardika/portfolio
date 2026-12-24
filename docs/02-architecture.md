@@ -32,7 +32,7 @@ Prinsip utama:
 1. **Statis terlebih dahulu.** Semua halaman di-render saat build dan disajikan Caddy. Proses aplikasi di runtime hanya dua layanan kecil: statistik + antrean kesan & pesan (`services/stats/`, ADR 0009, 0017) dan chatbot (`services/assistant/`, ADR 0014); jika keduanya mati, situs tetap utuh. Ini cepat, aman, dan cocok dengan cache CDN.
 2. **Satu sumber data.** `content/` adalah satu-satunya tempat isi. Web, CV, dan Portfolio membaca data yang sama.
 3. **Validasi saat build.** Data salah berarti build gagal, sehingga tidak pernah sampai ke production.
-4. **Tanpa 3D (v2, D44).** HTML statis sudah lengkap; satu-satunya animasi JS di klien adalah kanvas kecil pola titik di hero.
+4. **Tanpa 3D (v2, D44).** HTML statis sudah lengkap; gerak di klien hanya tambahan: kanvas 2D halftone di hero, loader, dan `src/lib/motion/` (ADR 0025).
 
 ## 2. Tech stack
 
@@ -110,6 +110,9 @@ Aturan:
 │   │   ├── ai/                  # penyedia model bersama (Gemini, Groq): dipakai draf AI dan chatbot (ADR 0013, 0014, 0015)
 │   │   ├── drafts/              # draf studi kasus AI: candidates, prompt, schema (pengaman), markdown, providers, run
 │   │   ├── motion/              # gerak (ADR 0025): reveal, draw, scramble, media, smooth-scroll (Lenis); dipasang BaseLayout, lewat atribut data-*
+│   │   ├── loader/              # loader pembuka (sekali per sesi): waktu, grid piksel, larut
+│   │   ├── halftone/            # mesin kanvas halftone (createPlayer) dan pengaturan sumber gambarnya
+│   │   ├── cursor/              # label yang mengikuti kursor (data-cursor)
 │   │   ├── visuals/             # gambar proyek (T17.2): schema visuals.yaml, load, layout diagram, scale grafik, random ber-seed
 │   │   └── assistant/           # chatbot (ADR 0014): knowledge (skema), sections + project-sections + text (konten → teks),
 │   │                            #   budget (token, versi ringkas, cek path, PHONE_PATTERN), ask (permintaan, prompt,
@@ -120,7 +123,7 @@ Aturan:
 │   │   ├── ui/                  # Button, Chip, Label, MediaFrame, Icon, DownloadIcon, RichText (generik, tanpa domain)
 │   │   ├── visuals/             # Frame, Cover (+ motifs/), Diagram, Result: SVG gambar proyek, hanya untuk visuals-template
 │   │   ├── home/                  # bagian beranda v2 (T18.3): urutan bagian di 12-v2.md §E2
-│   │   ├── hero/                  # Hero.astro, HeroPrints.astro (pola titik hero, foto + lembar aksara)
+│   │   ├── hero/                  # Hero.astro + hero.ts (kanvas halftone), HalftoneImage.astro (gambar diam: hero, panel, wide)
 │   │   ├── journey/             # Journey.astro (timeline HTML), MilestoneDetail (dialog)
 │   │   ├── projects/            # ProjectRow + ProjectIndex (baris indeks, beranda), ProjectCard + ProjectGrid (kartu, /projects/ sampai T15.1),
 │   │   │                        #   ProjectFilter (cari + bidang), SelectedProjects
@@ -201,7 +204,10 @@ bun run build
 Sejak v2 (ADR 0021, D44) situs tidak memakai 3D: Three.js, `src/scenes/`, dan `src/components/room/` sudah dihapus (T18.7). Tidak ada WebGL, tidak ada skrip keputusan di `<head>`, dan tidak ada atribut `data-room*` atau `--room-*`.
 
 - **Beranda** (`src/pages/[...locale]/index.astro`) disusun dari bagian-bagian di `src/components/home/`, lalu komponen per fitur (`hero/`, `journey/`, `projects/SelectedProjects.astro`, `messages/Messages.astro`, `contact/`). Urutan dan isi bagian: [12 v2](12-v2.md) §E2. Isi dan teks tetap dari `content/` dan `src/lib/i18n/`.
-- **Satu-satunya animasi JS di klien** adalah kanvas 2D kecil di hero yang menggerakkan pola titik setelah LCP. Ia mati untuk *reduced motion* dan tidak ada tanpa JS. Semua gerak lain (marquee, transisi, hover) memakai CSS.
+- **Hero halftone** (`src/lib/halftone/`): kanvas 2D yang mulai setelah `load`. *Reduced motion* dan tanpa JS memakai gambar diam. Peta dan gambar di `src/assets/halftone/` dibuat `bun run halftone`.
+- **Loader** (`src/lib/loader/`): diputuskan skrip kecil di `BaseLayout.astro` sebelum halaman tampil, sekali per sesi, maksimal 2,5 detik. Elemen `data-loader-wait` ditunggu sampai mendapat `data-loader-ready`; `document` mengirim `loader:done`.
+- **Transisi halaman** (`src/styles/transitions.css`): View Transitions antar dokumen. `html[data-vt]` hanya ada selama transisi, agar efek blur pil tidak hilang.
+- **Label kursor** (`src/lib/cursor/`): beri `data-cursor="Teks"` pada elemen mana pun.
 - **Halaman tetap utuh tanpa JS**: judul, isi, dan tautan sudah ada di HTML statis. Tidak ada modul yang harus dimuat agar halaman terbaca.
 - **Layout** dipakai bersama lewat `PageLayout` → `BaseLayout` (`src/layouts/`). Props hanya `locale`, `title`, `description`, `noindex`, `linkAlternates`, `forceTheme`, `track`, `jsonLd`, `navLabel`, dan `profile`. Tema disimpan di `localStorage` dan diterapkan sebelum first paint lewat skrip inline kecil di `BaseLayout`; skrip ini masuk ke CSP lewat hash (`scripts/generate-csp.ts`).
 

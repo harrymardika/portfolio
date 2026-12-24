@@ -6,17 +6,23 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 ## [Unreleased]
 
 ### Added
+- Pictures for every case study: a cover, a diagram, and a result with alt text in English and Indonesian; a test checks each number against its case study (T17.3).
+- The Portfolio PDF shows the cover and result picture of every project (T17.4).
+- An intro loader, once per session, at most 2.5 seconds, and skipped by any key or click; pages change with a pixel dither (T19.3).
+- A new navigation pill whose icon and label follow the section, a menu that extends it, a cursor label, and an info bar that closes the first screen (T19.4).
+- The home hero is a halftone portrait that alternates with two project pictures, reacts to the pointer, and can be paused; a still picture shows without JavaScript or with reduced motion (T19.5).
 - A new logo: an H stacked on an M in an 8×8 pixel grid, with matching browser and home screen icons (the old green and gold ones are gone) and social preview cards (T19.1b, D59).
 - A profile photo that fits the site: the same photo on a cream background in charcoal and cream, on the website only; the PDFs keep the original (#43, D61).
 - `bun run visuals` draws the three pictures of a case study (cover, diagram, result) from a `visuals.yaml` whose numbers must name their source; first two sets: Aksara Jawa YOLO and BCA Stock LSTM (T17.2).
 - Motion core (`src/lib/motion/`): line and fade reveals, drawn lines, mono text scramble, media fade-in, and Lenis smooth scrolling for mouse users; everything stays readable without JavaScript and still under reduced motion. New `Button` and `MediaFrame` components and a link variant of `Chip` (T19.2).
 
 ### Changed
+- The side panel no longer groups everything under "Downloads": Get in touch, This is me, Download CV, Portfolio PDF, Ask Harry, and Leave a message are separate cards (T19.4).
 - New v2.1 look: warmer charcoal and cream, a 12/6-column page grid, a calmer type scale (72 px hero title instead of 176 px, 20 px project names), Host Grotesk for all text, Sometype Mono for labels, and red only on the clock dot; the PDFs are unchanged (T19.1).
 - The statistics beacon no longer pulls Zod into every page: about 24 KB gzip less JavaScript on all pages except Statistics (T19.2).
 
 ### Fixed
-- The aksara detection box on the home page: the letter no longer spills out of the box on phones, and the box no longer sits under the Downloads panel at 1440 px.
+- The Portfolio PDF cut off most of the Decklify case study, including its results; long case studies now continue on a second page (T17.4).
 
 ## [2.0.0] - 2026-12-20
 
