@@ -1,0 +1,26 @@
+# Pictures of this case study: bun run visuals xss-detection
+cover:
+  motif: text
+  label: Safe or malicious
+  source: content/projects/xss-detection.md#summary
+diagram:
+  label: Model
+  source: content/projects/xss-detection.md#summary
+  nodes:
+    - { id: web-input, label: Web input, col: 0, row: 0 }
+    - { id: preprocessing, label: Preprocessing, note: for script payloads, col: 1, row: 0 }
+    - { id: vectorize, label: Vectorize, note: TextVectorization, col: 2, row: 0 }
+    - { id: embedding, label: Embedding, note: and deep layers, col: 2, row: 1 }
+    - { id: verdict, label: Verdict, note: safe or malicious, col: 1, row: 1 }
+  edges:
+    - { from: web-input, to: preprocessing }
+    - { from: preprocessing, to: vectorize }
+    - { from: vectorize, to: embedding }
+    - { from: embedding, to: verdict }
+result:
+  type: bars
+  label: Result
+  max: 100
+  note: Trained on a public XSS dataset
+  items:
+    - { label: Validation accuracy, value: 98.97, display: "98.97%", source: content/projects/xss-detection.md#metrics }

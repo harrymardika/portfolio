@@ -5,8 +5,40 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-24
+
+Closer to lamalama.com: motion, a halftone hero, and pictures for every case study.
+
+### Added
+- Home page in the v2.1 style: an indented intro, project rows that open in place with their pictures and a link to the case study, and a new "What I do" section with links to the matching project filter (T19.6, D63).
+- The "AI & ML" chip opens all projects, because no single project category covers it (T19.6).
+- A floating filter and search bar on the Projects page (T19.7).
+- Case studies start with a "Back to work" link and a large title, and show their pictures in two columns (T19.8).
+- About opens with a halftone portrait; experience, education, and awards are rows with drawn lines (T19.9).
+- A test keeps the JavaScript of every page within its budget: 30 KB gzip on the home page, 20 KB elsewhere (T19.11).
+- Pictures for every case study: a cover, a diagram, and a result with alt text in English and Indonesian; a test checks each number against its case study (T17.3).
+- The Portfolio PDF shows the cover and result picture of every project (T17.4).
+- An intro loader, once per session, at most 2.5 seconds, and skipped by any key or click; pages change with a pixel dither (T19.3).
+- A new navigation pill whose icon and label follow the section, a menu that extends it, a cursor label, and an info bar that closes the first screen (T19.4).
+- The home hero is a halftone portrait that alternates with two project pictures, reacts to the pointer, and can be paused; a still picture shows without JavaScript or with reduced motion (T19.5).
+- A new logo: an H stacked on an M in an 8×8 pixel grid, with matching browser and home screen icons (the old green and gold ones are gone) and social preview cards (T19.1b, D59).
+- A profile photo that fits the site: the same photo on a cream background in charcoal and cream, on the website only; the PDFs keep the original (#43, D61).
+- `bun run visuals` draws the three pictures of a case study (cover, diagram, result) from a `visuals.yaml` whose numbers must name their source; first two sets: Aksara Jawa YOLO and BCA Stock LSTM (T17.2).
+- Motion core (`src/lib/motion/`): line and fade reveals, drawn lines, mono text scramble, media fade-in, and Lenis smooth scrolling for mouse users; everything stays readable without JavaScript and still under reduced motion. New `Button` and `MediaFrame` components and a link variant of `Chip` (T19.2).
+
+### Changed
+- The side panel no longer groups everything under "Downloads": Get in touch, This is me, Download CV, Portfolio PDF, Ask Harry, and Leave a message are separate cards (T19.4).
+- New v2.1 look: warmer charcoal and cream, a 12/6-column page grid, a calmer type scale (72 px hero title instead of 176 px, 20 px project names), Host Grotesk for all text, Sometype Mono for labels, and red only on the clock dot; the PDFs are unchanged (T19.1).
+- Statistics, the message pages, CVs by role, and 404 follow the v2.1 style; their buttons are the shared `Button` (T19.9).
+- The case study of this site describes its own motion modules instead of the removed 3D scenes.
+- The statistics beacon no longer pulls Zod into every page: about 24 KB gzip less JavaScript on all pages except Statistics (T19.2).
+
 ### Fixed
-- The aksara detection box on the home page: the letter no longer spills out of the box on phones, and the box no longer sits under the Downloads panel at 1440 px.
+- The side panel no longer covers the text while reading: past the first screen of the home page, and on every other page, its cards fold into "Get in touch" and open on hover or keyboard focus (T19.10).
+- Sticky bars no longer hide a focused project row, long links and page names no longer widen the Statistics and message review pages on phones, and the page behind the open menu stays still (T19.11).
+- The project search box stays on screen when nothing matches, and the picture strips swipe on phones and are no longer cut at 1024 px (T19.10).
+- Blurred bars and overlays also work in Safari 16 and 17, and the menu stays closed in browsers without the Popover API (T19.11).
+- The Portfolio PDF cut off most of the Decklify case study, including its results; long case studies now continue on a second page (T17.4).
 
 ## [2.0.0] - 2026-12-20
 

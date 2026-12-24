@@ -17,6 +17,22 @@ tags:
 metrics: []
 links:
   repo: https://github.com/harrymardika/etl-pipeline
+images:
+  - src: media/projects/etl-pipeline/cover.webp
+    alt:
+      en: "Abstract picture of four sources merging into one block that feeds an ordered grid"
+      id: "Gambar abstrak empat sumber yang menyatu dalam satu blok lalu mengisi kisi yang teratur"
+    kind: cover
+  - src: media/projects/etl-pipeline/diagram.webp
+    alt:
+      en: "Pipeline: catalog pages are scraped with BeautifulSoup, cleaned with Pandas, converted from USD to IDR, and loaded into CSV, Google Sheets, and PostgreSQL"
+      id: "Alur: halaman katalog diambil dengan BeautifulSoup, dibersihkan dengan Pandas, dikonversi dari USD ke IDR, lalu dimuat ke CSV, Google Sheets, dan PostgreSQL"
+    kind: diagram
+  - src: media/projects/etl-pipeline/result.webp
+    alt:
+      en: "List of results: a scraper for paginated catalogs, cleaning with prices in rupiah and one schema, loading into CSV, Google Sheets, and PostgreSQL, and unit tests with coverage reports"
+      id: "Daftar hasil: scraper untuk katalog berhalaman, pembersihan dengan harga rupiah dan satu skema, pemuatan ke CSV, Google Sheets, dan PostgreSQL, serta tes unit dengan laporan cakupan"
+    kind: result
 featured: false
 draft: false
 ---

@@ -21,6 +21,22 @@ metrics:
       id: pengguna unik
 links:
   repo: https://github.com/harrymardika/Movie-Recommendation-System
+images:
+  - src: media/projects/movie-recommendation-system/cover.webp
+    alt:
+      en: "Abstract picture of three groups of points, one point highlighted"
+      id: "Gambar abstrak tiga kelompok titik, satu titik disorot"
+    kind: cover
+  - src: media/projects/movie-recommendation-system/diagram.webp
+    alt:
+      en: "Two approaches: data on 9,742 movies feeds content-based filtering with cosine similarity and collaborative filtering with K-Means and deep learning; both give suggestions"
+      id: "Dua pendekatan: data 9.742 film dipakai penyaringan berbasis konten dengan cosine similarity dan penyaringan kolaboratif dengan K-Means dan deep learning; keduanya memberi rekomendasi"
+    kind: diagram
+  - src: media/projects/movie-recommendation-system/result.webp
+    alt:
+      en: "List of results: suggestions by genre similarity, suggestions by rating behavior, and a dataset of 100,836 ratings from 610 users"
+      id: "Daftar hasil: rekomendasi dari kemiripan genre, rekomendasi dari pola penilaian, dan dataset 100.836 penilaian dari 610 pengguna"
+    kind: result
 featured: false
 draft: false
 ---

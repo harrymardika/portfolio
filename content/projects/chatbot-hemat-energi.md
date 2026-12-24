@@ -24,6 +24,22 @@ metrics:
       id: batas maksimum token output
 links:
   repo: https://github.com/harrymardika/chatbot-hemat-energi
+images:
+  - src: media/projects/chatbot-hemat-energi/cover.webp
+    alt:
+      en: "Abstract chat of four speech blocks without words"
+      id: "Percakapan abstrak dari empat balok ucapan tanpa kata"
+    kind: cover
+  - src: media/projects/chatbot-hemat-energi/diagram.webp
+    alt:
+      en: "Diagram: a typed or suggested question goes through Streamlit, which keeps the context, and system instructions limited to energy and water, to Gemini 1.5 Flash, which answers in Indonesian"
+      id: "Diagram: pertanyaan yang diketik atau disarankan masuk lewat Streamlit yang menyimpan konteks dan instruksi sistem khusus energi dan air, lalu Gemini Flash menjawab dalam bahasa Indonesia"
+    kind: diagram
+  - src: media/projects/chatbot-hemat-energi/result.webp
+    alt:
+      en: "List of results: advice for home and industry, off-topic questions rejected, and 5 suggestions drawn from 42 questions"
+      id: "Daftar hasil: saran untuk rumah tangga dan industri, pertanyaan di luar topik ditolak, dan 5 saran dari 42 pertanyaan"
+    kind: result
 featured: false
 draft: false
 ---

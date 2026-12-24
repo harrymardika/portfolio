@@ -1,0 +1,49 @@
+---
+/**
+ * Motif for a pipeline: four sources merge through thick orthogonal lines into one block, which feeds
+ * an ordered grid of squares. The last filled square of the grid is the accent. Abstract: no labels.
+ */
+import { random } from '@/lib/visuals/random';
+
+interface Props {
+  seed: number;
+}
+
+const { seed } = Astro.props;
+const next = random(seed);
+const MID = 500;
+// Every source turns into the same vertical line, so no two lines run side by side.
+const BUS = 400;
+const sources = [280, 430, 570, 720].map((cy) => {
+  const size = 72 + Math.floor(next() * 3) * 8;
+  return { x: 120, cy, size };
+});
+const block = { x: 620, y: 370, width: 320, height: 260 };
+const GRID = { cols: 4, rows: 4, size: 56, pitch: 80, x: 1100, y: 352 };
+const filled = 10 + Math.floor(next() * 4);
+const squares = Array.from({ length: GRID.cols * GRID.rows }, (_, index) => ({
+  x: GRID.x + (index % GRID.cols) * GRID.pitch,
+  y: GRID.y + Math.floor(index / GRID.cols) * GRID.pitch,
+  on: index < filled,
+  accent: index === filled - 1,
+}));
+---
+
+{sources.map((s) => (
+  <g>
+    <rect x={s.x} y={s.cy - s.size / 2} width={s.size} height={s.size} class="v-muted" />
+    <path d={`M${s.x + s.size} ${s.cy} H${BUS} V${MID} H${block.x}`} class="s-fg" stroke-width="24" />
+  </g>
+))}
+<rect x={block.x} y={block.y} width={block.width} height={block.height} class="v-fg" />
+<path d={`M${block.x + block.width} ${MID} H${GRID.x - 10}`} class="s-fg" stroke-width="24" />
+{squares.map((sq) => (
+  <rect
+    x={sq.x}
+    y={sq.y}
+    width={GRID.size}
+    height={GRID.size}
+    class={sq.accent ? 'v-accent' : 'v-fg'}
+    opacity={sq.on ? '1' : '0.25'}
+  />
+))}

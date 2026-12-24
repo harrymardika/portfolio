@@ -1,0 +1,33 @@
+---
+/** The cover: an abstract motif of the problem, never a mock screenshot (docs/12-v2.md §D). */
+import type { Visuals } from '@/lib/visuals/schema';
+
+import Chat from './motifs/Chat.astro';
+import ClassGrid from './motifs/ClassGrid.astro';
+import Clusters from './motifs/Clusters.astro';
+import Detection from './motifs/Detection.astro';
+import Heatmap from './motifs/Heatmap.astro';
+import Pipeline from './motifs/Pipeline.astro';
+import TextLines from './motifs/TextLines.astro';
+import TimeSeries from './motifs/TimeSeries.astro';
+
+interface Props {
+  cover: Visuals['cover'];
+  seed: number;
+}
+
+const { cover, seed } = Astro.props;
+const MOTIFS = {
+  'class-grid': ClassGrid,
+  detection: Detection,
+  'time-series': TimeSeries,
+  text: TextLines,
+  pipeline: Pipeline,
+  chat: Chat,
+  heatmap: Heatmap,
+  clusters: Clusters,
+} satisfies Record<Visuals['cover']['motif'], unknown>;
+const Motif = MOTIFS[cover.motif];
+---
+
+<Motif seed={seed} glyphs={cover.glyphs} />

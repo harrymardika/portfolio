@@ -67,7 +67,8 @@ ${dropped}
 
 - [ ] Fakta, angka, dan peran sesuai kenyataan (AI hanya membaca README).
 - [ ] Ringkasan dan isi bahasa Indonesia terdengar wajar.
-- [ ] Tambahkan metrik, gambar, atau tautan demo jika ada (✏️ Edit file di tab *Files changed*).
+- [ ] Tiga gambar proyek dibuat (\`visuals.yaml\` lalu \`bun run visuals\`, docs/04); tes CI menolak studi kasus terbit tanpa gambar.
+- [ ] Tambahkan metrik atau tautan demo jika ada (✏️ Edit file di tab *Files changed*).
 
 Belum siap tayang? Biarkan PR ini terbuka dulu. Tutup PR ini tanpa merge jika repo tidak perlu studi kasus; jalankan workflow lagi untuk membuat draf baru setelah branch-nya dihapus. Lihat ADR 0013.`;
 }

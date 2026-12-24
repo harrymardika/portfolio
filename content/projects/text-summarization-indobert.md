@@ -29,6 +29,22 @@ metrics:
       id: Skor ROUGE-L
 links:
   repo: https://github.com/harrymardika/text-summarization-indobert
+images:
+  - src: media/projects/text-summarization-indobert/cover.webp
+    alt:
+      en: "Abstract rows of word blocks like a page of text, one run of words highlighted"
+      id: "Baris balok kata abstrak seperti halaman teks, satu rangkaian kata disorot"
+    kind: cover
+  - src: media/projects/text-summarization-indobert/diagram.webp
+    alt:
+      en: "Pipeline: a PDF proposal is split into sections, the top sentences are picked by linguistic features, BERT refines the summary, and TF-IDF, cosine, and LSA give a quality score"
+      id: "Alur: proposal PDF dipecah per bagian, kalimat teratas dipilih dengan fitur linguistik, BERT memperhalus ringkasan, lalu TF-IDF, cosine, dan LSA menghasilkan skor mutu"
+    kind: diagram
+  - src: media/projects/text-summarization-indobert/result.webp
+    alt:
+      en: "Bar chart of ROUGE scores: ROUGE-1 56.63%, ROUGE-2 47.38%, and ROUGE-L 51.14%"
+      id: "Grafik batang skor ROUGE: ROUGE-1 56,63%, ROUGE-2 47,38%, dan ROUGE-L 51,14%"
+    kind: result
 featured: false
 draft: false
 ---

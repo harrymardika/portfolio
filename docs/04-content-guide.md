@@ -70,14 +70,17 @@ Format `YYYY-MM` (mis. `2025-09`). Untuk yang masih berjalan, tulis `end: presen
 | `headline` | LocalizedText | ✔ | Kalimat di bawah nama di hero (H1 = `name`, D19). `*bintang*` masih diterima: diberi warna aksen hanya di Portfolio PDF, di web tampil polos |
 | `tagline` | LocalizedText | ✔ | Paragraf di bawah H1 |
 | `summary` | LocalizedText | ✔ | Ringkasan untuk About dan CV |
+| `intro` | LocalizedText | ✔ | Pengantar singkat (satu paragraf) di bawah hero di beranda |
 | `location` | string | ✔ | |
 | `email` | string | ✔ | |
-| `photo` | path | ✔ | Relatif ke `content/` |
+| `photo` | path | ✔ | Foto di website, relatif ke `content/`. Dibuat dari `media/profile.jpg` dengan `bun run photo` (latar krem, warna arang/krem; wajah tidak diubah) |
+| `photo_print` | path | | Foto di Portfolio PDF; kosong = sama dengan `photo` |
 | `status_badge` | LocalizedText | | Kosongkan agar tidak tampil |
 | `socials[]` | `{ platform, url, handle? }` | ✔ | `platform`: `linkedin` · `instagram` · `github` · `medium` · `scholar` · `researchgate` · `email`. CV hanya memuat `linkedin` dan `github` di kepala, serta `scholar` di ujung baris Publikasi |
 | `stats[]` | `{ value, label: LocalizedText }` | ✔ | Tepat 3 item untuk hero; label memberi konteks lengkap (mis. `months from idea to commercial launch at Decklify`) |
 | `journey` | `{ title, intro }` (LocalizedText) | ✔ | Judul (boleh `*penekanan*`) dan paragraf bagian Journey |
 | `projects` | `{ intro }` (LocalizedText) | ✔ | Paragraf pembuka halaman Projects dan bagian proyek pilihan di beranda |
+| `services` | `{ title, statement, columns[] }` (LocalizedText) | ✔ | Bagian "Yang saya kerjakan" di beranda. `columns` tepat 3 item: `label` (LocalizedText), `skills[]` (id grup di `skills.yaml`, minimal 1), dan `filter` (opsional: id kategori di `projects.categories`; kolom mengarah ke `/projects/?filter=<id>`, atau ke semua proyek bila kosong) |
 | `contact` | `{ title, intro }` (LocalizedText) | ✔ | Bagian Contact di beranda (judul boleh `*penekanan*`). Kanal kontak diambil dari `socials` |
 
 ### `experience.yaml`
@@ -174,7 +177,7 @@ draft: false                 # true = tidak tampil di mana pun
 
 Isi (body) dalam Markdown, versi English. `summary`, `role`, dan label metrik sudah dwibahasa lewat frontmatter.
 
-**Gambar (`images`, T17.1):** sampul (`cover`) tampil di atas studi kasus, diagram dan hasil (`diagram`, `result`) di bawah teks, urutannya selalu sampul → diagram → hasil. Sampul (atau gambar pertama bila belum ada sampul) juga tampil kecil di kartu halaman Projects. File diletakkan di `content/media/projects/` (WebP disarankan); build gagal bila file tidak ada, dan tes `integrity.test.ts` memeriksanya lebih cepat. `alt` bahasa Inggris wajib dan menjelaskan isi gambar. Gambar studi kasus ditulis di `images`, **bukan** di body Markdown, agar tidak tampil dua kali. Isi gambar harus jujur: tanpa angka, logo, atau tampilan rekaan (`docs/12-v2.md` §D).
+**Gambar (`images`, T17.1):** sampul (`cover`) tampil di atas studi kasus, diagram dan hasil (`diagram`, `result`) di bawah teks, urutannya selalu sampul → diagram → hasil. Ketiganya juga tampil di baris proyek (strip kecil, dan galeri saat baris dibuka). File diletakkan di `content/media/projects/` (WebP disarankan); build gagal bila file tidak ada, dan tes `integrity.test.ts` memeriksanya lebih cepat. `alt` bahasa Inggris wajib dan menjelaskan isi gambar. Gambar studi kasus ditulis di `images`, **bukan** di body Markdown, agar tidak tampil dua kali. Isi gambar harus jujur: tanpa angka, logo, atau tampilan rekaan (`docs/12-v2.md` §D).
 
 **Versi Indonesia (T9.3, D12):** `content/projects/id/<slug>.md` dengan **nama file yang sama** dengan file Inggris. Isinya hanya body Indonesia plus `title` di frontmatter, **sama persis dengan judul file Inggris** (hanya label di daftar CMS, tidak tampil di halaman; dicek tes); ringkasan, peran, angka, dan tautan tetap diambil dari file Inggris. Di CMS: menu **Studi kasus (Indonesia)**. Saat membuat file baru, **ganti nama file** menjadi nama file Inggrisnya (mis. `aksara-jawa-yolo.md`); nama bawaan CMS dibuat dari judul dan biasanya berbeda.
 
@@ -192,7 +195,29 @@ title: Decklify
 - Jika file Indonesia belum ada, halaman `/id/` dan Portfolio PDF Indonesia menampilkan body Inggris (diberi `lang="en"`) dengan catatan bahwa studi kasus ditulis dalam bahasa Inggris.
 - Mengubah isi versi Inggris? Ubah juga versi Indonesianya di commit yang sama. Mengganti nama atau menghapus file Inggris? Lakukan hal yang sama pada file di `id/`, karena tes menolak terjemahan tanpa pasangan.
 
-Catatan tampilan:
+### `media/projects/<slug>/visuals.yaml` (T17.2, D25)
+Bahan untuk **membuat** tiga gambar proyek (`cover.webp`, `diagram.webp`, `result.webp`, ukuran 1500×1000) di folder yang sama. Skemanya di `src/lib/visuals/schema.ts`. Setelah mengubah YAML ini, atau setelah token warna/huruf berubah, jalankan di komputer lalu commit hasilnya:
+
+```bash
+bun scripts/generate-project-visuals.ts                    # semua proyek yang punya visuals.yaml
+bun scripts/generate-project-visuals.ts aksara-jawa-yolo   # satu proyek
+```
+
+Lalu daftarkan ketiganya di `images` pada frontmatter studi kasus (dengan `alt`). Skrip tidak jalan saat build; hasil WebP yang di-commit yang dipakai. Masukan yang sama menghasilkan byte yang sama pada komputer yang sama.
+
+| Bagian | Isi |
+|---|---|
+| `cover` | `motif`, `label`, `source`; `glyphs` (opsional, hanya `class-grid`: satu karakter per kelas) |
+| `diagram` | `label`, `source`, `nodes` (2–7; `id`, `label` ≤ 15 huruf, `note` ≤ 22 huruf, `col` 0–2, `row` 0–2), `edges` (`from`, `to`). Simpul **terakhir** di daftar diwarnai penuh (hasil akhir) |
+| `result` | `type: bars` (`label`, `max`, `note`, 1–3 `items`: `label`, `value`, `display`, `source`) atau `type: list` untuk proyek **tanpa angka** (2–4 `items`: `label`, `source`) |
+
+`diagram` atau `result` boleh **dihilangkan** bila studi kasus memakai gambar asli untuk jenis itu (sketsa, foto prototipe, screenshot; mis. Reclaimyt dan Dompet Juara).
+
+**Motif sampul:** `class-grid` (klasifikasi), `detection` (deteksi objek), `time-series` (prakiraan), `text` (NLP), `pipeline` (alur data/ETL/IoT), `chat` (chatbot), `heatmap` (analisis/interpretasi), `clusters` (pengelompokan/rekomendasi). Sampul abstrak: tidak boleh menyerupai screenshot atau data asli.
+
+**Jujur (wajib):** setiap angka dan klaim harus tertulis di studi kasus atau repo. `source` menunjuk ke `content/projects/<slug>.md#<bagian>` (judul bagian, atau nama field frontmatter seperti `summary`/`metrics`) atau URL `https://github.com/...`. `display` ditulis persis seperti di studi kasus; tes `tests/unit/visuals/` memeriksanya. Teks di gambar berbahasa Inggris dan sesingkat mungkin; penjelasan EN/ID ada di `alt`.
+
+### Catatan tampilan
 - Jangan menulis judul bagian (`## ...`) yang isinya kosong. Catatan internal (TODO, bahan yang belum ada) ditulis di `PROGRESS.md` atau deskripsi PR, **bukan** sebagai komentar `<!-- -->`: komentar HTML ikut terkirim di halaman publik dan bisa hilang saat file disimpan lewat Pages CMS.
 - Filter tag di halaman Projects hanya muncul jika minimal dua tag masing-masing dipakai oleh dua proyek atau lebih.
 Struktur body yang disarankan: **Problem → Approach → Result → What I learned**.

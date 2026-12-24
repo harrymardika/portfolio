@@ -1,0 +1,27 @@
+# Pictures of this case study: bun run visuals decklify
+cover:
+  motif: pipeline
+  label: Prompt to deck
+  source: content/projects/decklify.md#summary
+diagram:
+  label: Architecture
+  source: content/projects/decklify.md#approach
+  nodes:
+    - { id: input, label: Your input, note: "prompt, PDF, old PPTX", col: 0, row: 0 }
+    - { id: studio, label: Studio, note: Next.js, col: 1, row: 0 }
+    - { id: api, label: Go API, note: PostgreSQL storage, col: 2, row: 0 }
+    - { id: ai, label: AI pipeline, note: "story, then template", col: 2, row: 1 }
+    - { id: deck, label: Editable deck, note: PPTX and PDF, col: 1, row: 1 }
+  edges:
+    - { from: input, to: studio }
+    - { from: studio, to: api }
+    - { from: api, to: ai }
+    - { from: ai, to: deck }
+result:
+  type: bars
+  label: User ratings out of 10
+  max: 10
+  note: "38 respondents, NPS +45"
+  items:
+    - { label: Ease of use, value: 8.39, display: "8.39", source: content/projects/decklify.md#result }
+    - { label: Relevance, value: 8.26, display: "8.26", source: content/projects/decklify.md#result }

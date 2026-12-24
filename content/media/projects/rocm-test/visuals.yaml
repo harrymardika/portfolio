@@ -1,0 +1,27 @@
+# Pictures of this case study: bun run visuals rocm-test
+cover:
+  motif: heatmap
+  label: Frameworks on ROCm
+  source: content/projects/rocm-test.md#summary
+diagram:
+  label: Benchmark suite
+  source: content/projects/rocm-test.md#approach
+  nodes:
+    - { id: pytorch, label: PyTorch, col: 0, row: 0 }
+    - { id: tensorflow, label: TensorFlow, col: 0, row: 1 }
+    - { id: jax, label: JAX, note: JIT overhead too, col: 0, row: 2 }
+    - { id: rx-6800s, label: RX 6800S, note: AMD ROCm, col: 1, row: 1 }
+    - { id: comparison, label: Comparison, note: JSON to charts, col: 2, row: 1 }
+  edges:
+    - { from: pytorch, to: rx-6800s }
+    - { from: tensorflow, to: rx-6800s }
+    - { from: jax, to: rx-6800s }
+    - { from: rx-6800s, to: comparison }
+result:
+  type: bars
+  label: "Peak matmul, TFLOPS"
+  max: 16
+  note: "PyTorch, the fastest of the three"
+  items:
+    - { label: float16, value: 14.54, display: "14.54", source: content/projects/rocm-test.md#result }
+    - { label: float32, value: 7.87, display: "7.87", source: content/projects/rocm-test.md#result }

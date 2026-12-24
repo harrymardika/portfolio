@@ -23,10 +23,6 @@ export const OUTBOUND_DETAILS = [
 export const ASK_DETAILS = ['answered', 'unavailable', 'limit'] as const;
 export type AskDetail = (typeof ASK_DETAILS)[number];
 
-/** Where the beacon posts; Caddy routes /api/stats/* to the stats service. */
-export const STATS_EVENT_URL = '/api/stats/event';
-export const STATS_SUMMARY_URL = '/api/stats/summary';
-
 const path = z
   .string()
   .max(200)

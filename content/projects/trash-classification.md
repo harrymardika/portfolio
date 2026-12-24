@@ -29,6 +29,22 @@ metrics:
       id: Gambar diproses
 links:
   repo: https://github.com/harrymardika/Trash-Classification
+images:
+  - src: media/projects/trash-classification/cover.webp
+    alt:
+      en: "Abstract grid of pixel items, one of them picked out by the classifier"
+      id: "Kisi abstrak berisi benda dari piksel, satu di antaranya dipilih oleh model klasifikasi"
+    kind: cover
+  - src: media/projects/trash-classification/diagram.webp
+    alt:
+      en: "Workflow: 12,000 images at 200×200 pixels are augmented, passed through EfficientNetV2M and extra layers with dropout, and the model is converted to TensorFlow Lite"
+      id: "Alur kerja: 12.000 gambar 200×200 piksel diaugmentasi, melewati EfficientNetV2M dan lapisan tambahan dengan dropout, lalu model dikonversi ke TensorFlow Lite"
+    kind: diagram
+  - src: media/projects/trash-classification/result.webp
+    alt:
+      en: "Bar chart of accuracy after 34 epochs: validation 93.00% and training 97.06%"
+      id: "Grafik batang akurasi setelah 34 epoch: validasi 93,00% dan pelatihan 97,06%"
+    kind: result
 featured: false
 draft: false
 ---

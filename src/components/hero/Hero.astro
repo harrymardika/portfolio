@@ -1,11 +1,13 @@
 ---
 /**
- * Home hero (docs/12-v2.md §E2, D42, D44): a dot field, a detection box around the Javanese letter
- * (ꦲ, the owner's aksara), the role and the name as H1 at the bottom left, and the tagline at the bottom
- * right. The dot field's canvas is added by hero-dots.ts only with JavaScript and without reduced motion.
+ * Home hero (docs/13-v2-fidelity.md, T19.5): a full-screen halftone of the owner's portrait and project
+ * pictures, the role and the name as H1 at the bottom left, and the tagline at the bottom right. The
+ * compact info bar (69px) that closes the first screen is placed by the page. The HTML holds the static halftone still, which shows
+ * without JavaScript and for prefers-reduced-motion; hero.ts adds the animated canvas otherwise.
  * Texts come from profile.yaml and src/lib/i18n/.
  */
-import '@fontsource/noto-sans-javanese/javanese-400.css';
+import HalftoneImage from './HalftoneImage.astro';
+import manifest from '@/assets/halftone/manifest.json';
 import Label from '@/components/ui/Label.astro';
 import { localize, type Profile } from '@/lib/content';
 import { type Locale, UI } from '@/lib/i18n';
@@ -21,49 +23,116 @@ const role = localize(profile.role, locale);
 const tagline = localize(profile.tagline, locale);
 // The H1 is two lines: first name, then the rest of the name.
 const [first = profile.name, ...rest] = profile.name.split(' ');
+
+const maps = import.meta.glob<string>('/src/assets/halftone/*.map.png', {
+  eager: true,
+  // Kept as files: inlined into the HTML they would arrive before the first paint.
+  query: '?url&no-inline',
+  import: 'default',
+});
+const frames = manifest.frames.map((frame) => ({
+  url: maps[`/src/assets/halftone/${frame.id}.map.png`],
+  tone: frame.tone,
+}));
 ---
 
 <section
   aria-labelledby="hero-title"
   data-nav-label={profile.name}
-  class="relative flex min-h-[760px] flex-col justify-end overflow-hidden px-5 pb-10 md:min-h-[900px] md:px-10 md:pb-14"
+  data-hero
+  data-loader-wait
+  data-frames={JSON.stringify(frames)}
+  class="ll-container relative isolate -mt-[4.5rem] flex min-h-[max(40rem,calc(100svh-69px))] flex-col justify-end overflow-hidden pt-20 pb-8 lg:pb-10"
 >
-  <div
-    aria-hidden="true"
-    class="absolute inset-0 bg-[radial-gradient(var(--dot)_1.2px,transparent_1.4px)] bg-[length:22px_22px]"
-  ></div>
-  <div data-hero-field aria-hidden="true" class="pointer-events-none absolute inset-0 text-accent"></div>
-
-  <div
-    aria-hidden="true"
-    class="absolute top-[20%] right-[8%] h-[160px] w-[132px] border-[1.5px] border-accent md:top-[24%] md:right-[24%] md:h-[300px] md:w-[240px]"
-  >
-    <span class="absolute -top-[1.5px] -left-[1.5px] bg-accent px-2 py-1 font-mono text-label text-on-accent uppercase">
-      {t['hero.aksaraLabel']}
-    </span>
-    <span class="aksara absolute inset-0 flex translate-y-[22%] items-center justify-center text-[88px] leading-none text-fg/20 md:text-[170px]">
-      ꦲ
-    </span>
+  <div aria-hidden="true" class="hero-still pointer-events-none absolute inset-0 -z-10">
+    <div class="absolute top-16 left-1/2 aspect-[4/5] h-[min(72%,143.75vw)] -translate-x-1/2 lg:left-[52%] lg:h-[calc(100%-4rem)]">
+      <HalftoneImage variant="hero" class="size-full" />
+    </div>
   </div>
+  <div data-hero-field aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 text-fg"></div>
 
-  <div class="relative flex flex-col gap-10 md:flex-row md:items-end md:justify-between md:gap-12">
-    <div class="grid min-w-0 gap-6">
-      <Label>{role}</Label>
-      <h1 id="hero-title" class="name text-display font-display uppercase">
+  <div class="ll-grid items-end gap-y-6">
+    <div class="col-span-full grid w-fit justify-items-start gap-5 lg:col-span-7" data-hero-quiet>
+      <Label scramble>{role}</Label>
+      <h1 id="hero-title" class="name font-display text-display uppercase">
         <span class="block">{first}</span> <span class="block">{rest.join(' ')}</span>
       </h1>
     </div>
-    <p class="max-w-[400px] text-[22px] leading-snug text-fg md:text-right">{tagline}</p>
+    <div class="col-span-full grid justify-items-start gap-4 lg:relative lg:col-span-4 lg:col-start-9 lg:justify-items-end">
+      <button
+        type="button"
+        hidden
+        data-hero-toggle
+        data-pause={t['hero.pause']}
+        data-play={t['hero.play']}
+        aria-label={t['hero.pause']}
+        class="absolute top-20 right-1 inline-flex min-h-11 min-w-11 items-center justify-center px-3 font-mono text-label text-fg uppercase lg:top-auto lg:-right-3 lg:bottom-full"
+      >
+        <span aria-hidden="true">
+          ( <span data-hero-toggle-icon>II</span> )
+        </span>
+      </button>
+      <p class="max-w-[25rem] text-lead text-fg lg:text-right" data-hero-quiet>
+        {tagline}
+      </p>
+    </div>
   </div>
 </section>
 
 <script>
-  import '@/components/home/hero-dots';
+  import './hero';
 </script>
 
 <style>
-  .aksara {
-    font-family: 'Noto Sans Javanese', serif;
+  /* The still is only for visitors who do not get the canvas. */
+  .hero-still {
+    display: none;
+  }
+
+  /* HalftoneImage keeps the intrinsic size; here the picture fills the box the canvas would use. */
+  .hero-still :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  :global(html:not(.js)) .hero-still,
+  [data-hero-state='static'] .hero-still {
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-still {
+      display: block;
+    }
+  }
+
+  /*
+   * The canvas fades its dots behind text; the still gets the same soft patch behind each text block.
+   * The patch is a pseudo-element under all text, so one block's shadow never covers another's.
+   */
+  [data-hero-quiet] {
+    position: relative;
+  }
+
+  [data-hero-quiet]::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    box-shadow: 0 0 2.5rem 1.5rem color-mix(in srgb, var(--bg) 90%, transparent);
+  }
+
+  :global(html:not(.js)) [data-hero-quiet]::before,
+  [data-hero-state='static'] [data-hero-quiet]::before {
+    content: '';
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-hero-quiet]::before {
+      content: '';
+    }
   }
 
   /* The full stop after the name is decoration, so it stays out of the heading's text. */

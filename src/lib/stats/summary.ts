@@ -1,10 +1,12 @@
 /**
  * Public statistics summary: the shape served by GET /api/stats/summary and shown on /stats/.
- * One schema for the service (types) and the page (validating what it receives).
+ * The schema types the service; the page validates with the matching guard in ./client (kept in step by
+ * tests/unit/stats/client.test.ts).
  */
 import { z } from 'astro/zod';
 
-import { LOCALE_TAGS, type Locale } from '@/lib/i18n/locales';
+// The URL and the formatters live in ./client so the statistics page does not ship Zod to the browser.
+export { countryName, formatCount, formatSince, STATS_SUMMARY_URL } from './client';
 
 const ranked = z.array(z.strictObject({ key: z.string(), count: z.number().int().min(0) }));
 
@@ -22,29 +24,6 @@ export const summarySchema = z.strictObject({
 
 export type Summary = z.infer<typeof summarySchema>;
 export type Ranked = Summary['topPages'][number];
-
-/** 1234 → "1,234" (en) / "1.234" (id). */
-export function formatCount(value: number, locale: Locale): string {
-  return new Intl.NumberFormat(LOCALE_TAGS[locale]).format(value);
-}
-
-/** "ID" → "Indonesia" (en) / "Indonesia" (id); unknown codes are returned unchanged. */
-export function countryName(code: string, locale: Locale): string {
-  try {
-    return new Intl.DisplayNames([LOCALE_TAGS[locale]], { type: 'region' }).of(code) ?? code;
-  } catch {
-    return code;
-  }
-}
-
-/** "2026-10-05" → "Oct 2026" / "Okt 2026". */
-export function formatSince(day: string, locale: Locale): string {
-  return new Intl.DateTimeFormat(LOCALE_TAGS[locale], {
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${day}T00:00:00Z`));
-}
 
 /** One tracking link (?ref=) in the owner-only report from GET /api/stats/private. */
 export const refReportSchema = z.strictObject({

@@ -6,11 +6,16 @@
  * JSON-LD; the sitemap is built from these heads after the build (scripts/generate-sitemap.ts).
  */
 import '@/styles/global.css';
+import '@/styles/motion.css';
+import '@/styles/transitions.css';
+import '@/styles/loader.css';
 import StatsBeacon from '@/components/layout/StatsBeacon.astro';
 // The display face (Host Grotesk, D39) of the hero, the section titles and every heading, fetched early
 // so it is there before the first paint instead of swapping in later and rewrapping the big titles.
 import hostGrotesk from '@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2?url';
 import { alternates, DEFAULT_LOCALE, LOCALE_TAGS, LOCALES, type Locale } from '@/lib/i18n';
+import { LOADER_MAX_MS, LOADER_PROGRESS_END_MS, LOADER_STORAGE_KEY } from '@/lib/loader/config';
+import { LOADER_DONE_EVENT, READY_CLASS, REDUCED_MOTION } from '@/lib/motion/env';
 import { DEFAULT_OG_IMAGE, type JsonLd, OG_HEIGHT, OG_WIDTH, ogImagePath, serializeJsonLd } from '@/lib/seo';
 import { THEME_STORAGE_KEY, type Theme } from '@/lib/theme';
 
@@ -43,6 +48,16 @@ const {
   jsonLd = [],
   print = false,
 } = Astro.props;
+// The intro loader is for real pages only: print views, 404, and utility pages are all noindex.
+const loader = !print && !noindex;
+const loaderConfig = {
+  enabled: loader,
+  storageKey: LOADER_STORAGE_KEY,
+  doneEvent: LOADER_DONE_EVENT,
+  reducedMotion: REDUCED_MOTION,
+  latestStart: LOADER_PROGRESS_END_MS,
+  maxMs: LOADER_MAX_MS,
+};
 const paths = alternates(Astro.url.pathname);
 const absolute = (path: string): string => new URL(path, Astro.site).href;
 const ogLocale = (value: Locale): string => LOCALE_TAGS[value].replace('-', '_');
@@ -57,23 +72,84 @@ const ogImage = absolute(linkAlternates && !noindex ? ogImagePath(Astro.url.path
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {!forceTheme && (
       <>
-        <!-- Runs before first paint: marks JS as available and applies a stored theme without a flash. -->
-        <script is:inline define:vars={{ storageKey: THEME_STORAGE_KEY }}>
+        <!-- Runs before first paint: marks JS as available, applies a stored theme without a flash, and
+             lets motion hide content only with a safety timer in case the module never runs. It also
+             decides about the intro loader (src/lib/loader), once per session. -->
+        <script
+          is:inline
+          define:vars={{ storageKey: THEME_STORAGE_KEY, readyClass: READY_CLASS, loaderConfig }}
+        >
           document.documentElement.classList.add('js');
+          if ('IntersectionObserver' in window) {
+            document.documentElement.classList.add(readyClass);
+            setTimeout(() => {
+              if (!document.documentElement.dataset.motion)
+                document.documentElement.classList.remove(readyClass);
+            }, 3000);
+          }
           try {
             const stored = localStorage.getItem(storageKey);
             if (stored === 'light' || stored === 'dark') document.documentElement.dataset.theme = stored;
           } catch {
             /* Storage blocked: stay on the default (dark). */
           }
+          // Names the pill and the panel only while a page transition runs (src/styles/transitions.css).
+          addEventListener('pageswap', (event) => {
+            if (event.viewTransition) document.documentElement.dataset.vt = '';
+          });
+          addEventListener('pagereveal', (event) => {
+            const root = document.documentElement;
+            const clear = () => delete root.dataset.vt;
+            if (!event.viewTransition) return clear();
+            root.dataset.vt = '';
+            event.viewTransition.finished.then(clear, clear);
+          });
+          if (loaderConfig.enabled && !matchMedia(loaderConfig.reducedMotion).matches) {
+            let firstVisit = false;
+            try {
+              if (!sessionStorage.getItem(loaderConfig.storageKey)) {
+                sessionStorage.setItem(loaderConfig.storageKey, '1');
+                firstVisit = true;
+              }
+            } catch {
+              /* Storage blocked: no loader, or it would show on every page. */
+            }
+            // A page that arrives this late is shown as it is.
+            if (firstVisit && performance.now() < loaderConfig.latestStart) {
+              const root = document.documentElement;
+              const end = () => {
+                if (!root.dataset.loader) return;
+                delete root.dataset.loader;
+                document.dispatchEvent(new Event(loaderConfig.doneEvent));
+              };
+              root.dataset.loader = 'on';
+              addEventListener('pagereveal', (event) => event.viewTransition && end(), { once: true });
+              // Skipping works before the module runs, too.
+              addEventListener('keydown', end, { once: true, capture: true });
+              addEventListener('click', end, { once: true, capture: true });
+              setTimeout(
+                () => root.dataset.loader === 'on' && end(),
+                Math.max(0, loaderConfig.maxMs - performance.now()),
+              );
+            }
+          }
         </script>
       </>
     )}
+    {!print && <style is:inline>
+      @media screen and (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>}
     {!print && <link rel="preload" href={hostGrotesk} as="font" type="font/woff2" crossorigin />}
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {linkAlternates && (
       <>
         <link rel="canonical" href={absolute(paths[locale])} />
@@ -105,5 +181,11 @@ const ogImage = absolute(linkAlternates && !noindex ? ogImagePath(Astro.url.path
   <body>
     <slot />
     {track && <StatsBeacon />}
+    {!print && <script>
+      import { initLoader } from '@/lib/loader';
+      import { initMotion } from '@/lib/motion';
+      initLoader();
+      initMotion();
+    </script>}
   </body>
 </html>

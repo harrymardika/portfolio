@@ -4,6 +4,12 @@
 
 ## Log sesi lama
 
+### 2026-12-20 · Claude Code (Sonnet, manajer; 3 pekerja Haiku) · T18.3, T18.5 (OG), T18.6, T18.7 (gelombang 4)
+- **Dikerjakan:** T18.3 beranda v2 (hero titik + kanvas 2D + kotak deteksi `HA · AKSARA`, About dari `profile.summary` dan `stats`, Selected work maks. 4 baris dengan strip gambar, marquee organisasi, Journey berbaris, Kind words, Contact), tanpa field `content/` baru. T18.7 menghapus `src/scenes/`, `src/components/room/`, `three`, hash CSP skrip ruangan awal, dan tes khusus 3D. Kartu OG bergaya v2. T18.6: cincin fokus `--fg`, hover/transisi CSS (mati untuk reduced motion), token lama dihapus kecuali palet cetak, widget Ask Harry dipindah ke token v2, judul `text-fg`, ringkasan About di HP 22 px.
+- **Angka:** Lighthouse HP (median 3 run, tanpa GPU) 100/100/100/100 di semua halaman kecuali `/stats/` best practices 96. JS inline gzip per halaman: beranda ≈ 2,0 KB, `/projects/` ≈ 1,5 KB, `/about/` ≈ 1,3 KB, studi kasus ≈ 1,1 KB; sebelumnya ±158 KB gzip JS 3D di beranda (v1.6.0).
+- **Tes:** `home-room.spec.ts` dan tes 3D dihapus; `feature-inventory`, `deployment`, `hero`, `projects` mengikuti beranda baru; `tokens-contrast.test.ts` ditulis ulang (pasangan v2 + palet cetak).
+- **Catatan:** `generate-project-visuals` tidak ada. Token lama hanya tersisa di `:root[data-print]` untuk PDF.
+
 ### 2026-12-20 · Claude Code (Sonnet, manajer; 3 pekerja Haiku) · T18.2, T18.4, T18.5 (gelombang 3)
 - **Dikerjakan:** T18.2 navigasi pil tetap (monogram `HM`, label bagian, tombol menu) dengan menu popover di semua lebar, panel kanan atas (Get in touch + Downloads, daftar terbuka hanya di beranda), bilah info sebagai footer (lokasi, jam WIB, sosial, EN/ID); label pil mengikuti `data-nav-label` bagian, halaman lain memakai namanya sendiri. T18.4 daftar Projects berbaris (chip filter, cari bergaris bawah, `( + )` lewat `<details>`) dan studi kasus v2 (`<dl>`, galeri, proyek berikutnya). T18.5 About, Statistik, CV, pesan, 404 bergaya label + judul display. Tiga cabang `wt/*` digabung ke `phase/18`.
 - **Perbaikan setelah gabung:** pengamat `MutationObserver` tombol Ask Harry memantau seluruh pohon `[hidden]` dan menulis `hidden` lagi, sehingga membeku di `/projects/` (filter ikut mengubah `hidden`); kini hanya memantau akar chat dan menulis bila berubah. `Messages.astro` (beranda, milik T18.3) dikembalikan ke markup lama karena ruang 3D masih memakainya. Label jumlah proyek kehilangan spasi.

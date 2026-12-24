@@ -1,0 +1,79 @@
+---
+/**
+ * One project picture (T17.2): a 1500×1000 SVG with the dot grid, the `[ LABEL ]` and one red pixel
+ * mark. Colors come only from the design tokens, through the v-* and s-* classes below.
+ */
+import { CANVAS, MARGIN, type VisualKind } from '@/lib/visuals/canvas';
+
+interface Props {
+  kind: VisualKind;
+  label: string;
+}
+
+const { kind, label } = Astro.props;
+const dots = `dots-${kind}`;
+---
+
+<svg
+  data-visual={kind}
+  width={CANVAS.width}
+  height={CANVAS.height}
+  viewBox={`0 0 ${CANVAS.width} ${CANVAS.height}`}
+  class="visual block"
+>
+  <defs>
+    <pattern id={dots} width="28" height="28" patternUnits="userSpaceOnUse">
+      <rect x="12" y="12" width="4" height="4" class="v-dot"></rect>
+    </pattern>
+  </defs>
+  <rect width={CANVAS.width} height={CANVAS.height} class="v-bg"></rect>
+  <rect width={CANVAS.width} height={CANVAS.height} fill={`url(#${dots})`}></rect>
+  <text x={MARGIN} y={MARGIN + 34} class="v-mono v-fg" font-size="40">
+    [ {label.toUpperCase()} ]
+  </text>
+  <rect x={CANVAS.width - MARGIN - 24} y={MARGIN + 8} width="24" height="24" class="v-accent"></rect>
+  <slot />
+</svg>
+
+<style is:global>
+  .visual .v-bg {
+    fill: var(--bg);
+  }
+  .visual .v-fg {
+    fill: var(--fg);
+  }
+  .visual .v-muted {
+    fill: var(--muted);
+  }
+  .visual .v-dot {
+    fill: var(--dot);
+  }
+  .visual .v-accent {
+    fill: var(--accent);
+  }
+  .visual .s-fg {
+    fill: none;
+    stroke: var(--fg);
+  }
+  .visual .s-muted {
+    fill: none;
+    stroke: var(--muted);
+  }
+  .visual .s-accent {
+    fill: none;
+    stroke: var(--accent);
+  }
+  .visual .v-display {
+    font-family: 'Host Grotesk Variable', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .visual .v-mono {
+    font-family: 'Sometype Mono', monospace;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .visual .v-glyph {
+    font-family: 'Noto Sans Javanese', sans-serif;
+  }
+</style>

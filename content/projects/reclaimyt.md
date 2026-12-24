@@ -10,6 +10,11 @@ metrics:
   - { value: "90.9%", label: { en: validation accuracy, id: akurasi validasi } }
 links: {}
 images:
+  - src: media/projects/reclaimyt/cover.webp
+    alt:
+      en: "Abstract grid of pixel items, one of them picked out by the classifier"
+      id: "Kisi abstrak berisi benda dari piksel, satu di antaranya dipilih oleh model klasifikasi"
+    kind: cover
   - src: media/projects/reclaimyt-design.webp
     alt:
       en: "Design sketches of the conveyor: three layout options, the parts, and the 80 × 15 cm belt"

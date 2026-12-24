@@ -27,16 +27,19 @@ const intro = t['messages.form.intro'].replaceAll('{name}', profile.name);
   description={intro}
   profile={profile}
 >
-  <div class="mx-auto grid max-w-[680px] gap-14 px-5 pt-20 pb-24 md:px-10">
-    <header class="grid gap-6">
-      <Label as="p" class="text-muted">
+  <div class="ll-container ll-grid content-start gap-y-14 pt-20 pb-24">
+    <header class="col-span-full grid justify-items-start gap-6 lg:col-span-8">
+      <Label as="p" scramble class="text-muted">
         {profile.name}
       </Label>
-      <h1 class="font-display text-section uppercase after:text-accent after:content-['.']">
+      <h1 class="font-display text-display uppercase" data-reveal="lines">
         {t['messages.form.title']}
+        <span aria-hidden="true">.</span>
       </h1>
-      <p class="text-[22px] leading-snug text-muted">{intro}</p>
+      <p class="text-lead text-muted">{intro}</p>
     </header>
-    <MessageForm locale={locale} ownerName={profile.name} ownerEmail={profile.email} />
+    <div class="col-span-full lg:col-span-8">
+      <MessageForm locale={locale} ownerName={profile.name} ownerEmail={profile.email} />
+    </div>
   </div>
 </PageLayout>

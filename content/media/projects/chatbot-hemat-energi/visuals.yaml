@@ -1,0 +1,26 @@
+# Pictures of this case study: bun run visuals chatbot-hemat-energi
+cover:
+  motif: chat
+  label: Save energy and water
+  source: content/projects/chatbot-hemat-energi.md#summary
+diagram:
+  label: How it answers
+  source: content/projects/chatbot-hemat-energi.md#approach
+  nodes:
+    - { id: question, label: Question, note: typed or suggested, col: 0, row: 0 }
+    - { id: streamlit, label: Streamlit, note: keeps the context, col: 1, row: 0 }
+    - { id: instructions, label: Instructions, note: energy and water only, col: 2, row: 0 }
+    - { id: gemini, label: Gemini, note: "1.5 Flash", col: 2, row: 1 }
+    - { id: answer, label: Answer, note: in Indonesian, col: 1, row: 1 }
+  edges:
+    - { from: question, to: streamlit }
+    - { from: streamlit, to: instructions }
+    - { from: instructions, to: gemini }
+    - { from: gemini, to: answer }
+result:
+  type: list
+  label: What it delivers
+  items:
+    - { label: Advice for home and industry, source: content/projects/chatbot-hemat-energi.md#result }
+    - { label: Off-topic questions rejected, source: content/projects/chatbot-hemat-energi.md#result }
+    - { label: "5 suggestions from 42 questions", source: content/projects/chatbot-hemat-energi.md#result }

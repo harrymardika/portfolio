@@ -1,0 +1,27 @@
+# Pictures of this case study: bun run visuals novaai-backend
+cover:
+  motif: chat
+  label: Chat history API
+  source: content/projects/novaai-backend.md#summary
+diagram:
+  label: Architecture
+  source: content/projects/novaai-backend.md#approach
+  nodes:
+    - { id: client, label: Client, col: 0, row: 0 }
+    - { id: clerk, label: Clerk, note: user access, col: 1, row: 0 }
+    - { id: express-api, label: Express API, note: on Bun, col: 1, row: 1 }
+    - { id: imagekit, label: ImageKit, note: signed uploads, col: 0, row: 1 }
+    - { id: mongodb, label: MongoDB, note: chats per user, col: 2, row: 1 }
+  edges:
+    - { from: client, to: clerk }
+    - { from: clerk, to: express-api }
+    - { from: express-api, to: imagekit }
+    - { from: express-api, to: mongodb }
+result:
+  type: list
+  label: What it delivers
+  items:
+    - { label: Protected chat endpoints, source: content/projects/novaai-backend.md#result }
+    - { label: Automatic chat titles, source: content/projects/novaai-backend.md#result }
+    - { label: Signed image uploads, source: content/projects/novaai-backend.md#result }
+    - { label: Single deployment on Vercel, source: content/projects/novaai-backend.md#result }

@@ -1,6 +1,9 @@
 ---
 /**
- * Field chips and the search box for the project list (categories from profile.yaml, T18.4 styling).
+ * The floating filter bar of the Projects page (T19.7, docs/13 §1.12): field chips with their counts, the
+ * number of projects shown, and a magnifier that opens the search box. It is `sticky` at the bottom of the
+ * list's wrapper (the page puts it after the list visually, before it in the DOM), so it follows the list
+ * and never covers the footer. Categories come from profile.yaml.
  * The choice is kept in the URL (?filter=<id>&q=<text>), so a filtered list can be shared. Rendered only
  * for JS users (hidden until the script runs), so visitors without JS simply see every project.
  */
@@ -19,14 +22,48 @@ const t = UI[locale];
 
 <div
   role="search"
-  class="hidden gap-5 [.js_&]:grid"
+  class="filter order-2 sticky bottom-[4.5rem] z-30 mx-auto mt-6 w-full max-w-full flex-col rounded-[4px] bg-[color-mix(in_srgb,var(--chip)_92%,transparent)] p-1.5 text-chip-fg backdrop-blur-[4px] md:w-max"
   data-project-filter
   data-label-results={t['projects.results']}
   data-label-empty={t['projects.noResults']}
 >
-  <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+  <div id="project-search" class="px-1.5 pb-1.5" data-filter-panel hidden>
+    <label class="grid">
+      <span class="sr-only">{t['projects.search']}</span>
+      <input
+        type="search"
+        name="q"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder={t['projects.searchPlaceholder']}
+        class="min-h-11 w-full min-w-0 rounded-none border-0 border-b border-chip-fg/50 bg-transparent px-0 text-base text-chip-fg placeholder:text-chip-fg/70"
+        data-filter-search
+      />
+    </label>
+  </div>
+  <!-- Visible only while a filter is on; the status stays readable for screen readers either way. -->
+  <div class="state flex flex-wrap items-center justify-between gap-x-4 px-1.5">
+    <!-- Starts with the unfiltered count, so a plain page load announces nothing. -->
+    <p class="font-mono text-label" role="status" data-filter-status>
+      {fill(t['projects.results'], { shown: total, total })}
+    </p>
+    <button
+      type="button"
+      hidden
+      class="min-h-11 cursor-pointer font-mono text-label uppercase underline underline-offset-4"
+      data-filter-clear
+    >
+      {t['projects.clear']}
+    </button>
+  </div>
+  <div class="flex min-w-0 items-center gap-1">
     {categories.length > 0 && (
-      <div role="group" aria-label={t['projects.filterLabel']} class="flex flex-wrap gap-1.5">
+      <div
+        role="group"
+        aria-label={t['projects.filterLabel']}
+        class="chips flex min-w-0 flex-1 gap-1 overflow-x-auto"
+        data-lenis-prevent-horizontal
+      >
         <button type="button" data-category="" aria-pressed="true" class="chip">
           {t['projects.all']} <span class="count">{total}</span>
           <span class="sr-only">{t['projects.countLabel']}</span>
@@ -39,62 +76,105 @@ const t = UI[locale];
         ))}
       </div>
     )}
-    <label class="grid w-full gap-1 md:w-72">
-      <span class="font-mono text-label tracking-[0.08em] text-muted uppercase">{t['projects.search']}</span>
-      <input
-        type="search"
-        name="q"
-        autocomplete="off"
-        spellcheck="false"
-        placeholder={t['projects.searchPlaceholder']}
-        class="min-h-11 w-full rounded-none border-0 border-b border-fg bg-transparent px-0 text-fg placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
-        data-filter-search
-      />
-    </label>
-  </div>
-  <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-    <!-- Starts with the unfiltered count, so a plain page load announces nothing. -->
-    <p class="font-mono text-xs text-muted" role="status" data-filter-status>
-      {fill(t['projects.results'], { shown: total, total })}
-    </p>
+    <span class="ml-auto shrink-0 px-2 font-mono text-label tabular-nums" aria-hidden="true">
+      [ <span data-filter-shown>{total}</span> ]
+    </span>
     <button
       type="button"
-      hidden
-      class="clear min-h-11 font-mono text-xs text-fg uppercase underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
-      data-filter-clear
+      class="toggle"
+      aria-label={t['projects.openSearch']}
+      aria-expanded="false"
+      aria-controls="project-search"
+      data-filter-toggle
     >
-      {t['projects.clear']}
+      <svg
+        class="size-4"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <circle cx="7" cy="7" r="4.5"></circle>
+        <path d="m10.5 10.5 4 4"></path>
+      </svg>
     </button>
   </div>
 </div>
 
 <style>
-  .chip {
+  .filter {
+    display: none;
+  }
+
+  :global(.js) .filter {
+    display: flex;
+  }
+
+  .state:not(:has([data-filter-clear]:not([hidden]))) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Room for the focus ring inside the scroller. */
+  .chips {
+    scrollbar-width: none;
+    /* The fade says there is more to the side; the padding lets the last chip scroll clear of it. */
+    padding: 2px 1.25rem 2px 2px;
+    mask-image: linear-gradient(to right, black calc(100% - 1.25rem), transparent);
+  }
+
+  .chip,
+  .toggle {
     min-height: 2.75rem;
-    border: 1px solid var(--line);
-    padding: 0 0.85rem;
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--fg);
+    flex-shrink: 0;
+    border-radius: 3px;
     background: transparent;
+    color: var(--chip-fg);
     cursor: pointer;
   }
 
-  .chip:hover {
-    border-color: var(--fg);
+  .chip {
+    /* Contains the hidden count text, which would otherwise escape the scroller and widen the page. */
+    position: relative;
+    padding: 0 0.55rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    text-transform: uppercase;
+    white-space: nowrap;
   }
 
-  .chip:focus-visible {
-    outline: 2px solid var(--fg);
-    outline-offset: 2px;
+  .toggle {
+    display: inline-flex;
+    width: 2.75rem;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .chip:hover,
+  .toggle:hover,
+  .toggle[aria-expanded='true'] {
+    background: color-mix(in srgb, var(--chip-fg) 15%, transparent);
+  }
+
+  /* The bar is dark in both themes, so the ring takes its text color, not --fg. */
+  .filter :focus-visible {
+    outline: 2px solid var(--chip-fg);
+    outline-offset: -2px;
   }
 
   .chip[aria-pressed='true'] {
-    border-color: var(--fg);
-    background: var(--fg);
-    color: var(--bg);
+    background: var(--chip-fg);
+    color: var(--chip);
+  }
+
+  .chip[aria-pressed='true']:focus-visible {
+    outline-color: var(--chip);
   }
 
   .count {
@@ -111,11 +191,19 @@ const t = UI[locale];
     const input = root.querySelector<HTMLInputElement>('[data-filter-search]');
     const status = root.querySelector<HTMLElement>('[data-filter-status]');
     const clear = root.querySelector<HTMLButtonElement>('[data-filter-clear]');
+    const toggle = root.querySelector<HTMLButtonElement>('[data-filter-toggle]');
+    const panel = root.querySelector<HTMLElement>('[data-filter-panel]');
+    const counter = root.querySelector<HTMLElement>('[data-filter-shown]');
     const buttons = [...root.querySelectorAll<HTMLButtonElement>('button[data-category]')];
     const cards = [...(grid?.querySelectorAll<HTMLElement>('[data-project]') ?? [])];
-    if (!input || !status || !clear) continue;
+    if (!input || !status || !clear || !toggle || !panel || !counter) continue;
     const known = new Set(buttons.map((button) => button.dataset['category'] ?? ''));
     let category = '';
+
+    const openSearch = (open: boolean): void => {
+      panel.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+    };
 
     const apply = (updateUrl: boolean): void => {
       const query = input.value.trim();
@@ -138,6 +226,7 @@ const t = UI[locale];
       // Unchanged text is not re-announced by screen readers.
       if (status.textContent?.trim() !== message) status.textContent = message;
       clear.hidden = category === '' && query === '';
+      counter.textContent = String(shown);
       if (!updateUrl) return;
       const url = new URL(window.location.href);
       if (category) url.searchParams.set('filter', category);
@@ -152,7 +241,19 @@ const t = UI[locale];
     category = known.has(requested) ? requested : '';
     input.value = params.get('q') ?? '';
     // An unknown ?filter= (renamed field, old link) falls back to All and is dropped from the URL.
+    // A shared ?q= link shows the query it filtered by.
+    openSearch(input.value !== '');
     apply(category !== requested);
+
+    toggle.addEventListener('click', () => {
+      openSearch(panel.hidden === true);
+      if (!panel.hidden) input.focus();
+    });
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || input.value !== '') return;
+      openSearch(false);
+      toggle.focus();
+    });
 
     root.addEventListener('click', (event) => {
       const button = (event.target as Element).closest<HTMLButtonElement>('button[data-category]');
@@ -167,10 +268,17 @@ const t = UI[locale];
       typing = setTimeout(() => apply(true), 200);
     });
     clear.addEventListener('click', () => {
+      // Focus goes back to what was cleared: the search box, or the chips (no keyboard popping up on phones).
+      const searched = input.value !== '';
       category = '';
       input.value = '';
       apply(true);
-      input.focus();
+      if (searched) {
+        openSearch(true);
+        input.focus();
+      } else {
+        root.querySelector<HTMLButtonElement>('button[data-category=""]')?.focus();
+      }
     });
   }
 </script>

@@ -1,0 +1,53 @@
+---
+/**
+ * Motif for a heatmap: a 14 by 8 grid of squares whose opacity follows two hot spots placed by the
+ * seed. The hottest cell is outlined in the accent. Abstract: no axes, no values.
+ */
+import { random } from '@/lib/visuals/random';
+
+interface Props {
+  seed: number;
+}
+
+const { seed } = Astro.props;
+const next = random(seed);
+const COLS = 14;
+const ROWS = 8;
+const PITCH = 92;
+const SIZE = 80;
+const SIGMA = 2.2;
+const X0 = (1500 - ((COLS - 1) * PITCH + SIZE)) / 2;
+const Y0 = 188;
+const spots = [
+  { col: 3 + Math.floor(next() * 4), row: 1 + Math.floor(next() * 3) },
+  { col: 8 + Math.floor(next() * 4), row: 3 + Math.floor(next() * 4) },
+];
+const heat = (col: number, row: number) =>
+  Math.max(...spots.map((s) => Math.exp(-((col - s.col) ** 2 + (row - s.row) ** 2) / (2 * SIGMA * SIGMA))));
+const cells = Array.from({ length: COLS * ROWS }, (_, index) => {
+  const col = index % COLS;
+  const row = Math.floor(index / COLS);
+  const value = Math.min(1, heat(col, row) + next() * 0.04);
+  return { x: X0 + col * PITCH, y: Y0 + row * PITCH, value };
+});
+const hottest = cells.reduce((best, cell) => (cell.value > best.value ? cell : best));
+---
+
+{cells.map((cell) => (
+  <rect
+    x={cell.x}
+    y={cell.y}
+    width={SIZE}
+    height={SIZE}
+    class="v-fg"
+    opacity={(0.08 + 0.92 * cell.value).toFixed(2)}
+  />
+))}
+<rect
+  x={hottest.x - 10}
+  y={hottest.y - 10}
+  width={SIZE + 20}
+  height={SIZE + 20}
+  class="s-accent"
+  stroke-width="14"
+/>

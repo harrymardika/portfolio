@@ -17,6 +17,22 @@ tags:
 metrics: []
 links:
   repo: https://github.com/harrymardika/novaai-backend
+images:
+  - src: media/projects/novaai-backend/cover.webp
+    alt:
+      en: "Abstract chat of four speech blocks without words"
+      id: "Percakapan abstrak dari empat balok ucapan tanpa kata"
+    kind: cover
+  - src: media/projects/novaai-backend/diagram.webp
+    alt:
+      en: "Architecture: the client signs in with Clerk and calls an Express API on Bun, which signs ImageKit uploads and stores chats per user in MongoDB"
+      id: "Arsitektur: klien masuk lewat Clerk dan memanggil API Express di atas Bun, yang menandatangani unggahan ImageKit dan menyimpan percakapan per pengguna di MongoDB"
+    kind: diagram
+  - src: media/projects/novaai-backend/result.webp
+    alt:
+      en: "List of results: protected chat endpoints, automatic chat titles, signed image uploads, and a single deployment on Vercel"
+      id: "Daftar hasil: endpoint percakapan yang terlindungi, judul percakapan otomatis, unggahan gambar bertanda tangan, dan satu deployment di Vercel"
+    kind: result
 featured: false
 draft: false
 ---

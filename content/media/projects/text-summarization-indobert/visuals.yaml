@@ -1,0 +1,28 @@
+# Pictures of this case study: bun run visuals text-summarization-indobert
+cover:
+  motif: text
+  label: "Proposals, summarized"
+  source: content/projects/text-summarization-indobert.md#summary
+diagram:
+  label: Pipeline
+  source: content/projects/text-summarization-indobert.md#approach
+  nodes:
+    - { id: pdf-proposal, label: PDF proposal, col: 0, row: 0 }
+    - { id: sections, label: Sections, note: split by part, col: 1, row: 0 }
+    - { id: top-sentences, label: Top sentences, note: linguistic features, col: 2, row: 0 }
+    - { id: bert, label: BERT, note: refines the summary, col: 2, row: 1 }
+    - { id: quality-score, label: Quality score, note: "TF-IDF, cosine, LSA", col: 1, row: 1 }
+  edges:
+    - { from: pdf-proposal, to: sections }
+    - { from: sections, to: top-sentences }
+    - { from: top-sentences, to: bert }
+    - { from: bert, to: quality-score }
+result:
+  type: bars
+  label: ROUGE scores
+  max: 100
+  note: Indonesian academic proposals
+  items:
+    - { label: ROUGE-1, value: 56.63, display: "56.63%", source: content/projects/text-summarization-indobert.md#result }
+    - { label: ROUGE-2, value: 47.38, display: "47.38%", source: content/projects/text-summarization-indobert.md#result }
+    - { label: ROUGE-L, value: 51.14, display: "51.14%", source: content/projects/text-summarization-indobert.md#result }

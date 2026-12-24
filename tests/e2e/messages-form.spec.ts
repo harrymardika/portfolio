@@ -35,11 +35,11 @@ async function fillForm(page: Page, locale: 'en' | 'id' = 'en'): Promise<void> {
 test('the form posts JSON and opens the thank-you page', async ({ page }) => {
   const posts = await mockMessages(page, { status: 201, body: { ok: true } });
   await page.goto('/messages/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(UI.en['messages.form.title']);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(UI.en['messages.form.title']);
   await fillForm(page);
   await page.getByRole('button', { name: UI.en['messages.form.submit'] }).click();
   await expect(page).toHaveURL(/\/messages\/sent\/$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(UI.en['messages.sent.title']);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(UI.en['messages.sent.title']);
   expect(posts[0]?.postDataJSON()).toEqual({
     lang: 'en',
     name: 'Rina Wijaya',
@@ -131,7 +131,9 @@ test.describe('without JavaScript', () => {
     await fillForm(page);
     await page.getByRole('button', { name: UI.en['messages.form.submit'] }).click();
     await expect(page).toHaveURL(/\/messages\/not-sent\/$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(UI.en['messages.notSent.title']);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(
+      UI.en['messages.notSent.title'],
+    );
     const form = new URLSearchParams(posts[0]?.postData() ?? '');
     expect([form.get('lang'), form.get('consent'), form.get('name')]).toEqual(['en', 'on', 'Rina Wijaya']);
   });

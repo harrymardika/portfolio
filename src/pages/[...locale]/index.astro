@@ -1,10 +1,11 @@
 ---
 /**
- * Home page in every locale (docs/12-v2.md §E2, T18.3): hero, about, selected work, the organisations
+ * Home page in every locale (docs/12-v2.md §E2, T18.3): hero, intro, selected work, what I do, the organisations
  * marquee, journey, kind words, and contact. Every section, the hero included, has data-nav-label for the navigation pill.
  */
 import About from '@/components/home/About.astro';
 import Marquee from '@/components/home/Marquee.astro';
+import Services from '@/components/home/Services.astro';
 import Contact from '@/components/contact/Contact.astro';
 import InfoBar from '@/components/layout/InfoBar.astro';
 import Hero from '@/components/hero/Hero.astro';
@@ -13,7 +14,14 @@ import SelectedProjects from '@/components/projects/SelectedProjects.astro';
 import Messages from '@/components/messages/Messages.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
 import { localize } from '@/lib/content';
-import { getExperience, getJourney, getProfile, getProjectItems, getMessages } from '@/lib/content/queries';
+import {
+  getExperience,
+  getJourney,
+  getProfile,
+  getProjectItems,
+  getMessages,
+  getSkillGroups,
+} from '@/lib/content/queries';
 import { localeStaticPaths, localizePath, type Locale, UI } from '@/lib/i18n';
 import { websiteJsonLd } from '@/lib/seo';
 import { getPersonJsonLd, requireSite } from '@/lib/seo/person';
@@ -26,12 +34,13 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = UI[locale];
-const [profile, journey, items, messages, experience] = await Promise.all([
+const [profile, journey, items, messages, experience, skillGroups] = await Promise.all([
   getProfile(),
   getJourney(),
   getProjectItems(),
   getMessages(),
   getExperience(),
+  getSkillGroups('web'),
 ]);
 // Home shows four featured case studies only; GitHub-only repos appear on the Projects page.
 const featured = items.filter((item) => item.kind === 'local' && item.project.featured).slice(0, 4);
@@ -55,7 +64,8 @@ const jsonLd = [
   <InfoBar locale={locale} profile={profile} compact />
   <About locale={locale} profile={profile} />
   <SelectedProjects locale={locale} items={featured} total={items.length} />
-  <Marquee locale={locale} label={t['home.marquee.label']} items={organizations} />
+  <Services locale={locale} services={profile.services} groups={skillGroups} />
+  <Marquee locale={locale} label={t['home.organizations']} items={organizations} />
   <Journey locale={locale} copy={profile.journey} entries={journey} />
   <Messages locale={locale} items={messages} ownerName={profile.name} />
   <Contact locale={locale} profile={profile} />

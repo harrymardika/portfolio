@@ -19,6 +19,10 @@ const contentFile = (name: string) => join(import.meta.dirname, '..', '..', 'con
 interface Profile {
   name: string;
   stats: unknown[];
+  services: {
+    title: Record<Locale, string>;
+    columns: { label: Record<Locale, string>; filter?: string }[];
+  };
   socials: { platform: string; url: string }[];
 }
 const profile = load(readFileSync(contentFile('profile.yaml'), 'utf8')) as Profile;
@@ -134,13 +138,23 @@ for (const locale of LOCALES) {
           projects.locator(`a[href="${path(`/projects/${project.slug}/`)}"]`).first(),
         ).toBeVisible();
       }
-      const allProjects = new RegExp(
-        `^${t['home.allProjects'].replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace('\\{count\\}', '\\d+')}$`,
-      );
+      // T19.6: the text link became the sticky "All work" button; its name still carries the total.
+      const allProjects = new RegExp(`^${t['home.allWork']} \\( \\d+ \\)$`);
       await expect(projects.getByRole('link', { name: allProjects })).toHaveAttribute(
         'href',
         path('/projects/'),
       );
+
+      // "What I do." (T19.6): the title, and one chip per column that opens a filtered project list.
+      const how = page.locator('#how');
+      await expect(how.getByRole('heading', { level: 2 })).toHaveText(profile.services.title[locale]);
+      for (const column of profile.services.columns) {
+        await expect(how.getByRole('link', { name: column.label[locale] })).toHaveAttribute(
+          'href',
+          path('/projects/') + (column.filter ? `?filter=${column.filter}` : ''),
+        );
+        await expect(how.getByRole('heading', { level: 3, name: column.label[locale] })).toBeAttached();
+      }
 
       const messages = page.locator('#messages');
       await expect(messages.getByRole('heading', { name: t['nav.section.words'] })).toBeVisible();
@@ -166,6 +180,8 @@ for (const locale of LOCALES) {
   test.describe(`${locale}: other pages`, () => {
     test('projects: search, field filters, filter links, every case study', async ({ page }) => {
       await page.goto(path('/projects/'));
+      // The magnifier in the filter bar opens the search box (T19.7).
+      await page.getByRole('button', { name: t['projects.openSearch'] }).click();
       await expect(page.getByRole('searchbox', { name: t['projects.search'] })).toBeVisible();
       const filters = page.getByRole('group', { name: t['projects.filterLabel'] });
       await expect(filters.getByRole('button', { name: new RegExp(`^${t['projects.all']}`) })).toBeVisible();
@@ -183,7 +199,7 @@ for (const locale of LOCALES) {
       if (!first) throw new Error('No published case study');
       await page.goto(path(`/projects/${first.slug}/`));
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      await expect(page.getByRole('link', { name: t['projects.back'] }).first()).toHaveAttribute(
+      await expect(page.getByRole('link', { name: t['projects.backToWork'] }).first()).toHaveAttribute(
         'href',
         path('/projects/'),
       );
@@ -207,7 +223,7 @@ for (const locale of LOCALES) {
 
     test('CVs by role: every variant with its PDFs', async ({ page }) => {
       await page.goto(path('/cv/'));
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(t['cvVariants.title']);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(t['cvVariants.title']);
       // Two PDFs (EN and ID) per variant.
       await expect(page.locator('main a[href^="/downloads/cv/"][href$=".pdf"]')).toHaveCount(
         cvVariants().length * 2,
@@ -216,7 +232,7 @@ for (const locale of LOCALES) {
 
     test('statistics, the message form, and the 404 page', async ({ page }) => {
       await page.goto(path('/stats/'));
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(t['stats.title']);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(t['stats.title']);
       await expect(page.getByText(t['status.label']).first()).toBeAttached();
 
       await page.goto(path('/messages/'));

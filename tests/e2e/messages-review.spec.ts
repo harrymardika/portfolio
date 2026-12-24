@@ -191,7 +191,7 @@ test('the page is private: noindex, disallowed for robots, and not counted', asy
   });
   await mockQueue(page, []);
   await page.goto('/id/messages/review/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(UI.id['messages.review.title']);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(UI.id['messages.review.title']);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   await page.waitForTimeout(500);
   expect(events).toEqual([]);
@@ -216,3 +216,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
     expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
   });
 }
+
+test('a long link in a message does not widen the page', async ({ page }) => {
+  const link = `https://www.linkedin.com/in/${'a-very-long-profile-name-'.repeat(5)}`;
+  await mockQueue(page, [queued('m1', { link })]);
+  await openQueue(page);
+  await expect(page.getByRole('link', { name: link })).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+  ).toBeLessThanOrEqual(0);
+});

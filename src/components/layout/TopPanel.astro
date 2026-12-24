@@ -1,11 +1,13 @@
 ---
 /**
- * Desktop-only panel in the top-right corner (docs/12-v2.md §E2, D42): a "Get in touch" button with the
- * owner's photo, and a Downloads list. Below the lg breakpoint the same items live in the menu
- * (MobileMenu.astro), so nothing is lost on phones.
+ * Desktop-only panel in the top-right corner (docs/12-v2.md §E2, D42): a "Get in touch" link with the
+ * owner's photo, a halftone portrait card, and one card each for the
+ * two downloads, Ask Harry, and leaving a message. The cards stand on their own, with no group heading (D55). Away from the first screen of the home page
+ * they fold into the link and open on hover or keyboard focus. Below the lg breakpoint the same items live in the menu (MobileMenu.astro).
  */
 import { getImage } from 'astro:assets';
 
+import HalftoneImage from '@/components/hero/HalftoneImage.astro';
 import { contentImage } from '@/lib/content/media';
 import { downloadPath } from '@/lib/downloads';
 import { localizePath, type Locale, UI } from '@/lib/i18n';
@@ -18,7 +20,7 @@ interface Props {
 
 const { locale, name, photo } = Astro.props;
 const t = UI[locale];
-// The downloads list starts open on the home page only; elsewhere it would sit over the page's own heading.
+// The portrait card starts open on the home page only; the script closes it once the visitor scrolls.
 const isHome = Astro.url.pathname === localizePath('/', locale);
 const avatar = await getImage({
   src: contentImage(photo),
@@ -27,62 +29,66 @@ const avatar = await getImage({
   fit: 'cover',
   format: 'webp',
 });
+const darkCard =
+  'flex min-h-11 items-center justify-between gap-2 rounded-[4px] bg-[color-mix(in_srgb,var(--pill)_80%,transparent)] px-3 font-mono text-label text-fg uppercase backdrop-blur-[4px] transition hover:brightness-125';
 ---
 
-<aside aria-label={t['panel.getInTouch']} class="fixed top-3 right-4 z-40 hidden w-64 lg:block">
+<aside
+  data-site-panel
+  data-panel-folded={isHome ? undefined : ''}
+  data-panel-home={isHome ? '' : undefined}
+  aria-label={t['panel.getInTouch']}
+  class="fixed top-4 right-4 z-40 hidden w-40 flex-col gap-1 lg:flex"
+>
   <a
     href={`${localizePath('/', locale)}#contact`}
-    class="flex min-h-11 items-center justify-between gap-3 bg-panel py-1 pr-1 pl-4 font-mono text-label text-panel-fg uppercase transition hover:brightness-110"
+    class="relative flex min-h-11 items-center justify-between gap-2 overflow-hidden rounded-[4px] bg-card py-1 pr-1 pl-3 font-mono text-label text-card-fg uppercase transition hover:brightness-110"
   >
     <span>{t['panel.getInTouch']}</span>
     <img src={avatar.src} width="36" height="36" alt="" class="size-9 rounded-full object-cover" />
+    <span
+      aria-hidden="true"
+      data-panel-progress
+      class="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-accent"
+      style="transform: scaleX(0)"
+    ></span>
   </a>
-  <details open={isHome} class="mt-2 bg-pill text-fg">
-    <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 font-mono text-label uppercase">
-      <span>{t['panel.downloads']}</span>
+
+  <details
+    data-panel-portrait-card
+    open={isHome}
+    class="overflow-hidden rounded-[4px] bg-[color-mix(in_srgb,var(--pill)_80%,transparent)] text-fg backdrop-blur-[4px]"
+  >
+    <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between px-3 font-mono text-label uppercase">
+      <span>{t['panel.thisIsMe']}</span>
       <span aria-hidden="true" class="marker"></span>
     </summary>
-    <ul class="grid border-t border-line">
-      <li>
-        <a
-          href={downloadPath(name, 'cv', locale)}
-          download
-          data-download="cv"
-          class="flex min-h-11 items-center px-4 font-mono text-label uppercase hover:bg-line"
-        >
-          {t['download.cv']}
-        </a>
-      </li>
-      <li>
-        <a
-          href={downloadPath(name, 'portfolio', locale)}
-          download
-          data-download="portfolio"
-          class="flex min-h-11 items-center border-t border-line px-4 font-mono text-label uppercase hover:bg-line"
-        >
-          {t['download.portfolio']}
-        </a>
-      </li>
-      <li>
-        <button
-          type="button"
-          hidden
-          data-ask-open
-          class="flex min-h-11 w-full items-center border-t border-line px-4 text-left font-mono text-label uppercase hover:bg-line"
-        >
-          {t['ask.title']}
-        </button>
-      </li>
-      <li>
-        <a
-          href={localizePath('/messages/', locale)}
-          class="flex min-h-11 items-center border-t border-line px-4 font-mono text-label uppercase hover:bg-line"
-        >
-          {t['messages.leave']}
-        </a>
-      </li>
-    </ul>
+    <div class="px-3 pb-3">
+      <div data-panel-portrait class="panel-portrait">
+        <HalftoneImage variant="panel" />
+      </div>
+    </div>
   </details>
+
+  <a href={downloadPath(name, 'cv', locale)} download data-download="cv" class={`${darkCard}`}>
+    <span>{t['download.cv']}</span>
+    <span aria-hidden="true">( + )</span>
+  </a>
+
+  <a href={downloadPath(name, 'portfolio', locale)} download data-download="portfolio" class={`${darkCard}`}>
+    <span>{t['download.portfolio']}</span>
+    <span aria-hidden="true">( + )</span>
+  </a>
+
+  <button type="button" hidden data-ask-open class={`${darkCard} w-full [&[hidden]]:hidden`}>
+    <span>{t['ask.title']}</span>
+    <span aria-hidden="true">( + )</span>
+  </button>
+
+  <a href={localizePath('/messages/', locale)} class={`${darkCard}`}>
+    <span>{t['messages.leave']}</span>
+    <span aria-hidden="true">( + )</span>
+  </a>
 </aside>
 
 <script>
@@ -113,9 +119,59 @@ const avatar = await getImage({
   const chatRoot = askRoot();
   if (chatRoot)
     new MutationObserver(syncAskButtons).observe(chatRoot, { attributes: true, attributeFilter: ['hidden'] });
+
+  // The cards stand open on the home page's first screen only. Everywhere else they would cover the text
+  // column, so they fold into "Get in touch" and open when the visitor points at the panel or tabs into it.
+  const panel = document.querySelector<HTMLElement>('[data-panel-home]');
+  if (panel) {
+    const syncFold = (): void => {
+      panel.toggleAttribute('data-panel-folded', window.scrollY > window.innerHeight / 2);
+    };
+    addEventListener('scroll', syncFold, { passive: true });
+    addEventListener('resize', syncFold);
+    syncFold();
+  }
+
+  // Portrait card: follows the scroll only if it started open, and only until the visitor toggles it.
+  const card = document.querySelector<HTMLDetailsElement>('[data-panel-portrait-card]');
+  const progress = document.querySelector<HTMLElement>('[data-panel-progress]');
+  if (card && progress) {
+    const follows = card.open;
+    let manual = false;
+    let frame = 0;
+    card.querySelector('summary')?.addEventListener('click', () => {
+      manual = true;
+    });
+    const update = (): void => {
+      frame = 0;
+      if (follows && !manual) card.open = window.scrollY < 80;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+    };
+    const schedule = (): void => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    update();
+  }
 </script>
 
 <style>
+  /*
+   * Folded cards keep their place in the tab order (no display: none), so Shift+Tab reaches them too.
+   * :focus-visible, not :focus-within: a mouse click must not keep the panel open.
+   */
+  [data-panel-folded]:not(:hover, :has(:focus-visible)) > :not(:first-child) {
+    position: absolute;
+    width: 1px;
+    min-height: 0;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
   .marker::before {
     content: '( + )';
   }
@@ -126,5 +182,26 @@ const avatar = await getImage({
 
   summary::-webkit-details-marker {
     display: none;
+  }
+
+  .panel-portrait {
+    width: 136px;
+    height: 200px;
+    margin-inline: auto;
+    overflow: hidden;
+  }
+
+  .panel-portrait :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Short screens: a smaller portrait keeps the stack above the hero's tagline and inside the viewport. */
+  @media (max-height: 800px) {
+    .panel-portrait {
+      width: 102px;
+      height: 150px;
+    }
   }
 </style>

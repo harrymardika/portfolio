@@ -1,20 +1,45 @@
 ---
 /**
  * Tag chip in the v2 style: mono 10px capitals on `--chip`, square corners (docs/12-v2.md §E2).
+ * With `href` it renders a link with a ↗ mark and a 24px hit area.
  * The text comes from the caller (content/ tags); this holds none.
  */
-interface Props {
-  class?: string;
-}
+import type { HTMLAttributes } from 'astro/types';
 
-const { class: className } = Astro.props;
+type Props = HTMLAttributes<'a'> & {
+  href?: string;
+  class?: string;
+};
+
+const { href, class: className, ...rest } = Astro.props;
+
+const Tag = href ? 'a' : 'span';
 ---
 
-<span
+<Tag
+  href={href}
   class:list={[
-    'inline-block bg-chip px-2 py-[5px] font-mono text-[10px] leading-none tracking-[0.04em] text-chip-fg uppercase',
+    'relative inline-flex h-[22px] items-center bg-chip px-2 font-mono text-label text-chip-fg uppercase',
+    href
+      ? "after:absolute after:inset-x-0 after:top-1/2 after:h-6 after:-translate-y-1/2 after:content-['']"
+      : '',
     className,
   ]}
+  {...rest}
 >
   <slot />
-</span>
+  {href && (
+    <svg
+      class="ml-1.5 size-[7px] shrink-0"
+      viewBox="0 0 7 7"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.2"
+      stroke-linecap="square"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M1 6 6 1M2 1h4v4" />
+    </svg>
+  )}
+</Tag>

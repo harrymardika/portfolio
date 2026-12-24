@@ -1,0 +1,28 @@
+# Pictures of this case study: bun run visuals bitcoin-prediction
+cover:
+  motif: time-series
+  label: Bitcoin closing price
+  source: content/projects/bitcoin-prediction.md#summary
+diagram:
+  label: "Two models, one split"
+  source: content/projects/bitcoin-prediction.md#approach
+  nodes:
+    - { id: ohlcv-data, label: OHLCV data, note: "3,380 days", col: 0, row: 0 }
+    - { id: features, label: Features, note: "lags, rolling, dates", col: 1, row: 0 }
+    - { id: lstm, label: LSTM, col: 2, row: 0 }
+    - { id: cnn-lstm, label: CNN-LSTM, note: local patterns first, col: 1, row: 1 }
+    - { id: comparison, label: Comparison, note: "MAE, RMSE, MAPE", col: 2, row: 1 }
+  edges:
+    - { from: ohlcv-data, to: features }
+    - { from: features, to: lstm }
+    - { from: features, to: cnn-lstm }
+    - { from: lstm, to: comparison }
+    - { from: cnn-lstm, to: comparison }
+result:
+  type: list
+  label: What it delivers
+  items:
+    - { label: "3,380 rows, 21 features", source: content/projects/bitcoin-prediction.md#result }
+    - { label: LSTM and CNN-LSTM models, source: content/projects/bitcoin-prediction.md#result }
+    - { label: Same held-out test set for both, source: content/projects/bitcoin-prediction.md#result }
+    - { label: Predicted vs actual charts, source: content/projects/bitcoin-prediction.md#result }

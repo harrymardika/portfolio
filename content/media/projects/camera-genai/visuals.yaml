@@ -1,0 +1,27 @@
+# Pictures of this case study: bun run visuals camera-genai
+cover:
+  motif: detection
+  label: Unusual behavior
+  source: content/projects/camera-genai.md#summary
+diagram:
+  label: Pipeline
+  source: content/projects/camera-genai.md#approach
+  nodes:
+    - { id: camera, label: Camera, note: local or RTSP, col: 0, row: 0 }
+    - { id: sampling, label: Sampling, note: every 500 ms, col: 1, row: 0 }
+    - { id: gemini-api, label: Gemini API, note: anomaly dictionary, col: 2, row: 0 }
+    - { id: json, label: JSON, note: boxes and priority, col: 2, row: 1 }
+    - { id: live-view, label: Live view, note: drawn with OpenCV, col: 1, row: 1 }
+  edges:
+    - { from: camera, to: sampling }
+    - { from: sampling, to: gemini-api }
+    - { from: gemini-api, to: json }
+    - { from: json, to: live-view }
+result:
+  type: list
+  label: What it delivers
+  items:
+    - { label: Zero-shot anomaly detection, source: content/projects/camera-genai.md#result }
+    - { label: Frames sampled at 2 fps, source: content/projects/camera-genai.md#result }
+    - { label: JSON with priority labels, source: content/projects/camera-genai.md#result }
+    - { label: Live boxes without UI freezes, source: content/projects/camera-genai.md#result }

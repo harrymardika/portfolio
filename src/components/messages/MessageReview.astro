@@ -5,6 +5,7 @@
  * Visitor text is untrusted: it is only ever written with textContent, and a profile link only becomes
  * a link when it is https. Every label is UI copy.
  */
+import Button from '@/components/ui/Button.astro';
 import { LOCALE_TAGS, type Locale, UI } from '@/lib/i18n';
 
 interface Props {
@@ -28,8 +29,6 @@ const t = UI[locale];
   data-written-in={t['messages.review.writtenIn']}
   data-lang-en={t['messages.review.langEn']}
   data-lang-id={t['messages.review.langId']}
-  data-approve={t['messages.review.approve']}
-  data-reject={t['messages.review.reject']}
   data-confirm-approve={t['messages.review.confirmApprove']}
   data-confirm-reject={t['messages.review.confirmReject']}
   data-approved={t['messages.review.approved']}
@@ -40,6 +39,18 @@ const t = UI[locale];
   <noscript>
     <p class="font-semibold text-fg">{t['messages.review.noscript']}</p>
   </noscript>
+
+  {/* Cloned for each waiting message, so these buttons are the same component as the rest. */}
+  <template data-action-approve>
+    <Button variant="filled" arrow={false} scramble={false} class="disabled:opacity-60">
+      {t['messages.review.approve']}
+    </Button>
+  </template>
+  <template data-action-reject>
+    <Button arrow={false} scramble={false} class="disabled:opacity-60">
+      {t['messages.review.reject']}
+    </Button>
+  </template>
 
   <form class="flex flex-wrap items-end gap-3" data-token-form hidden>
     <div class="grid min-w-64 flex-1 gap-1.5">
@@ -54,29 +65,18 @@ const t = UI[locale];
         required
       />
     </div>
-    <button
-      type="submit"
-      class="inline-flex min-h-11 items-center border border-fg bg-fg px-5 font-mono text-sm tracking-[0.08em] text-bg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
-    >
+    <Button type="submit" variant="filled">
       {t['messages.review.open']}
-    </button>
+    </Button>
   </form>
 
   <div class="flex flex-wrap gap-3" data-signed-in hidden>
-    <button
-      type="button"
-      class="inline-flex min-h-11 items-center border border-fg px-5 font-mono text-sm tracking-[0.08em] text-fg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
-      data-reload
-    >
+    <Button arrow={false} data-reload>
       {t['messages.review.reload']}
-    </button>
-    <button
-      type="button"
-      class="inline-flex min-h-11 items-center border border-fg px-5 font-mono text-sm tracking-[0.08em] text-fg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
-      data-forget
-    >
+    </Button>
+    <Button arrow={false} data-forget>
       {t['messages.review.forget']}
-    </button>
+    </Button>
   </div>
 
   <p class="font-semibold text-fg" data-review-status role="status"></p>
@@ -171,7 +171,7 @@ const t = UI[locale];
 
     const card = (message: QueuedMessage): HTMLLIElement => {
       const item = element('li', undefined, 'grid gap-3 border-b border-line py-8');
-      const heading = element('h2', message.name, 'font-sans text-xl font-semibold text-fg');
+      const heading = element('h2', message.name, 'text-title text-fg');
       heading.id = `review-${message.id}`;
       heading.tabIndex = -1;
       item.append(heading);
@@ -194,17 +194,17 @@ const t = UI[locale];
           const link = element(
             'a',
             safe.href,
-            'w-max max-w-full break-all text-sm underline underline-offset-4',
+            'max-w-full justify-self-start break-all text-body underline underline-offset-4',
           );
           link.href = safe.href;
           link.rel = 'noopener noreferrer nofollow';
           link.target = '_blank';
           item.append(link);
         } else {
-          item.append(element('p', message.link, 'text-sm text-muted break-all'));
+          item.append(element('p', message.link, 'text-body text-muted break-all'));
         }
       }
-      item.append(element('blockquote', message.message, 'whitespace-pre-line text-lg text-fg'));
+      item.append(element('blockquote', message.message, 'whitespace-pre-line text-lead text-fg'));
 
       const actions = element('div', undefined, 'flex flex-wrap gap-3');
       const buttons: HTMLButtonElement[] = [];
@@ -237,14 +237,11 @@ const t = UI[locale];
           });
       };
       for (const action of ['approve', 'reject'] as const) {
-        const button = element(
-          'button',
-          text(action),
-          action === 'approve'
-            ? 'inline-flex min-h-11 items-center border border-fg bg-fg px-5 font-mono text-sm tracking-[0.08em] text-bg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg disabled:opacity-60'
-            : 'inline-flex min-h-11 items-center border border-fg px-5 font-mono text-sm tracking-[0.08em] text-fg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg disabled:opacity-60',
-        );
-        button.type = 'button';
+        const button = root
+          .querySelector<HTMLTemplateElement>(`[data-action-${action}]`)
+          ?.content.querySelector('button')
+          ?.cloneNode(true) as HTMLButtonElement | undefined;
+        if (!button) continue;
         // Several cards: each button also names its writer for screen readers.
         button.setAttribute('aria-describedby', heading.id);
         button.addEventListener('click', () => act(action));

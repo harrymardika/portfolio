@@ -2,9 +2,15 @@
  * Pure decisions for the page beacon (src/components/layout/StatsBeacon.astro).
  * Kept free of DOM access so every rule is unit-tested.
  */
-import { type EventPayload } from './events';
+import type { EventPayload } from './events';
 
 import type { Locale } from '@/lib/i18n/locales';
+
+/**
+ * Where the beacon posts; Caddy routes /api/stats/* to the stats service. Not in events.ts: a value
+ * imported from there would pull Zod (±24 KB gzip) into every page.
+ */
+export const STATS_EVENT_URL = '/api/stats/event';
 
 /** localStorage key that allows sending from localhost (manual testing and e2e). */
 export const STATS_DEBUG_KEY = 'stats:debug';

@@ -1,0 +1,27 @@
+# Pictures of this case study: bun run visuals video-emotion-cls
+cover:
+  motif: heatmap
+  label: "Video, audio, text"
+  source: content/projects/video-emotion-cls.md#summary
+diagram:
+  label: Multimodal pipeline
+  source: content/projects/video-emotion-cls.md#approach
+  nodes:
+    - { id: video, label: Video, note: visual features, col: 0, row: 0 }
+    - { id: audio, label: Audio, note: MFCC and spectral, col: 0, row: 1 }
+    - { id: text, label: Text, note: transcription, col: 0, row: 2 }
+    - { id: ensemble, label: Ensemble, note: CatBoost and voting, col: 1, row: 1 }
+    - { id: emotion, label: Emotion, note: "8 categories", col: 2, row: 1 }
+  edges:
+    - { from: video, to: ensemble }
+    - { from: audio, to: ensemble }
+    - { from: text, to: ensemble }
+    - { from: ensemble, to: emotion }
+result:
+  type: bars
+  label: Voting classifier
+  max: 100
+  note: "8 classes, severe class imbalance"
+  items:
+    - { label: Validation accuracy, value: 41, display: "41%", source: content/projects/video-emotion-cls.md#result }
+    - { label: F1-score, value: 25.4, display: "0.254", source: content/projects/video-emotion-cls.md#result }

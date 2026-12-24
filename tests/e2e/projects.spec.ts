@@ -98,7 +98,7 @@ test('a card opens its case study, which links back to the list', async ({ page 
   await expect(page.getByRole('heading', { level: 1, name: 'Decklify' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Visit site/ })).toHaveAttribute('href', 'https://decklify.id');
   await expect(page.getByRole('heading', { level: 2, name: 'Problem' })).toBeVisible();
-  await page.getByRole('link', { name: /All projects/ }).click();
+  await page.getByRole('link', { name: UI.en['projects.backToWork'] }).click();
   await expect(page).toHaveURL(/\/projects\/$/);
 });
 
@@ -165,12 +165,43 @@ test('the home page shows selected projects with a link to all projects', async 
       .filter((project) => project.featured)
       .slice(0, 4).length,
   );
-  await section.getByRole('link', { name: /^All projects \( \d+ \)/ }).click();
+  // T19.6: the "All projects" text link became the sticky "All work" button with the same count.
+  const all = section.getByRole('link', { name: /^All work \( \d+ \)$/ });
+  const promised = Number((await all.textContent())?.match(/\d+/)?.[0]);
+  await all.click();
   await expect(page).toHaveURL(/\/projects\/$/);
+  await expect(page.locator('[data-project-grid] > li')).toHaveCount(promised);
+});
+
+test('the All work button stays on screen with the work list and never covers the chat button', async ({
+  page,
+}) => {
+  await page.route('**/api/ask/health', (route) => route.fulfill({ json: { ok: true, enabled: true } }));
+  await page.goto('/');
+  const button = page.locator('#work').getByRole('link', { name: /^All work/ });
+  const chat = page.getByRole('button', { name: UI.en['ask.open'] });
+  await page
+    .locator('#work > ul > li')
+    .first()
+    .evaluate((element) => element.scrollIntoView({ behavior: 'instant' }));
+  await expect(button).toBeInViewport();
+  await expect(chat).toBeVisible();
+  const [a, b] = [await button.boundingBox(), await chat.boundingBox()];
+  if (!a || !b) throw new Error('Missing box');
+  const overlaps = a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  expect(overlaps, JSON.stringify({ button: a, chat: b })).toBe(false);
 });
 
 const visibleCards = '[data-project-grid] li:not([hidden]) > [data-project]';
 const fieldButtons = 'button[data-category]:not([data-category=""])';
+
+/** The search box sits behind the magnifier in the filter bar (T19.7). */
+async function openSearch(page: Page, locale: 'en' | 'id' = 'en') {
+  await page.getByRole('button', { name: UI[locale]['projects.openSearch'] }).click();
+  const search = page.getByRole('searchbox', { name: UI[locale]['projects.search'] });
+  await expect(search).toBeFocused();
+  return search;
+}
 
 /** Read what the visible cards carry, so expectations follow content/ instead of hard-coding it. */
 async function visibleData(page: Page): Promise<{ categories: string[]; search: string }[]> {
@@ -226,7 +257,7 @@ test.describe('search and field filters', () => {
     await page.goto('/projects/');
     const field = await firstField(page);
     const word = await wordFrom(page, field?.id ?? '');
-    await page.getByRole('searchbox', { name: UI.en['projects.search'] }).fill(word);
+    await (await openSearch(page)).fill(word);
     await expect(page).toHaveURL(new RegExp(`[?&]q=${word}`));
     const matches = await visibleData(page);
     expect(matches.length).toBeGreaterThan(0);
@@ -246,7 +277,7 @@ test.describe('search and field filters', () => {
   test('no match says so and one click clears every filter', async ({ page }) => {
     await page.goto('/projects/');
     const total = await page.locator('[data-project]').count();
-    const search = page.getByRole('searchbox', { name: UI.en['projects.search'] });
+    const search = await openSearch(page);
     await search.fill('zzqx-nothing');
     await expect(page.locator(visibleCards)).toHaveCount(0);
     await expect(page.locator('[data-filter-status]')).toHaveText(UI.en['projects.noResults']);
@@ -288,8 +319,65 @@ test.describe('search and field filters', () => {
     );
     if ((await firstField(page)) !== null)
       await expect(page.getByRole('group', { name: UI.id['projects.filterLabel'] })).toBeVisible();
-    await page.getByRole('searchbox', { name: UI.id['projects.search'] }).fill('zzqx-nothing');
+    await (await openSearch(page, 'id')).fill('zzqx-nothing');
     await expect(page.locator('[data-filter-status]')).toHaveText(UI.id['projects.noResults']);
+  });
+
+  test('the filter bar floats over the list and never covers a focused row or the footer', async ({
+    page,
+  }) => {
+    await page.goto('/projects/');
+    const bar = page.locator('[data-project-filter]');
+    await page.locator('[data-project]').nth(3).scrollIntoViewIfNeeded();
+    await expect(bar).toBeInViewport();
+
+    // Tab down the list: the focused title link stays above the bar (WCAG 2.4.11).
+    const links = page.locator('[data-project] h2 a');
+    await links.first().focus();
+    for (let index = 1; index < 8; index += 1) {
+      await links.nth(index - 1).focus();
+      await page.keyboard.press('Tab'); // the row's ( + ) toggle
+      await page.keyboard.press('Tab'); // the next title
+      await expect(links.nth(index)).toBeFocused();
+      const link = await links.nth(index).boundingBox();
+      const box = await bar.boundingBox();
+      expect((link?.y ?? 0) + (link?.height ?? 0)).toBeLessThanOrEqual(box?.y ?? 0);
+    }
+
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight }));
+    const footer = page
+      .locator('footer')
+      .filter({ has: page.locator('a') })
+      .last();
+    await expect
+      .poll(async () => {
+        const box = await bar.boundingBox();
+        const end = await footer.boundingBox();
+        return (box?.y ?? 0) + (box?.height ?? 0) <= (end?.y ?? 0);
+      })
+      .toBe(true);
+  });
+
+  test('the filter bar stays clear of the chat button', async ({ page }) => {
+    for (const path of ['/projects/', '/id/projects/']) {
+      await page.goto(path);
+      // The chat stays hidden until its service answers; show it to measure the space it takes.
+      await page.evaluate(() => {
+        document.querySelector('[data-ask]')?.removeAttribute('hidden');
+        window.scrollTo(0, 900);
+      });
+      const bar = await page.locator('[data-project-filter]').boundingBox();
+      const chat = await page.locator('[data-ask-toggle]').boundingBox();
+      expect((bar?.y ?? 0) + (bar?.height ?? 0)).toBeLessThanOrEqual(chat?.y ?? 0);
+    }
+  });
+
+  test('Escape closes an empty search box and returns to the magnifier', async ({ page }) => {
+    await page.goto('/projects/');
+    const search = await openSearch(page);
+    await search.press('Escape');
+    await expect(search).toBeHidden();
+    await expect(page.getByRole('button', { name: UI.en['projects.openSearch'] })).toBeFocused();
   });
 
   test.describe('without JavaScript', () => {
@@ -347,11 +435,11 @@ for (const study of withImages) {
   });
 }
 
-for (const path of [
+for (const path of new Set([
   '/projects/',
   '/id/projects/decklify/',
   ...withImages.slice(0, 1).map((study) => `/id/projects/${study.slug}/`),
-]) {
+])) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`${path} has no serious accessibility violations (${colorScheme})`, async ({ page }) => {
       await setTheme(page, colorScheme);
@@ -364,3 +452,52 @@ for (const path of [
     });
   }
 }
+
+test('the search box stays on screen when nothing matches', async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/projects/');
+  await page.locator('[data-filter-toggle]').click();
+  const input = page.getByRole('searchbox');
+  await input.fill('zzzz');
+  await expect(page.locator('[data-project]:visible')).toHaveCount(0);
+  await expect(input).toBeInViewport({ ratio: 1 });
+});
+
+test('on phones the picture strip swipes sideways and a tap on it opens the row', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'On wide screens the whole row is the summary');
+  await page.goto('/projects/');
+  const row = page.locator('[data-project]:has([data-project-thumbnail])').first();
+  const strip = row.locator('[data-project-thumbnail]');
+  expect(await strip.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+  await strip.scrollIntoViewIfNeeded();
+  await strip.click();
+  await expect(row.locator('details')).toHaveAttribute('open', '');
+});
+
+test('sticky bars never hide the focused project row', async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 412, height: 800 });
+  for (const [path, bar] of [
+    ['/', '[data-all-work]'],
+    ['/projects/?q=a', '[data-project-filter]'],
+  ] as const) {
+    await page.goto(path);
+    const links = page.locator('[data-project]:visible h2 a, [data-project]:visible h3 a');
+    const count = Math.min(await links.count(), 6);
+    expect(count).toBeGreaterThan(1);
+    for (let index = 0; index < count; index += 1) {
+      await links.nth(index).focus();
+      await page.waitForTimeout(100);
+      const link = await links.nth(index).boundingBox();
+      const cover = await page.locator(bar).boundingBox();
+      const hidden =
+        link !== null &&
+        cover !== null &&
+        link.y >= cover.y &&
+        link.y + link.height <= cover.y + cover.height;
+      expect(hidden, `${path} row ${index}`).toBe(false);
+    }
+  }
+});

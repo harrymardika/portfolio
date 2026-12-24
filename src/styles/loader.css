@@ -1,0 +1,41 @@
+/*
+ * Intro loader (src/lib/loader). `data-loader` is only set by the pre-paint script, so without
+ * JavaScript none of this applies.
+ */
+html[data-loader='on']::before,
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+}
+
+/* Covers the page until the module has mounted the loader. */
+html[data-loader='on']::before {
+  content: '';
+  background: var(--loader);
+}
+
+.loader {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--loader);
+  color: var(--chip-fg);
+}
+
+.loader[data-dissolving] {
+  background: transparent;
+}
+
+.loader canvas {
+  position: absolute;
+  inset: 0;
+  image-rendering: pixelated;
+}
+
+@media print {
+  html[data-loader]::before,
+  .loader {
+    display: none;
+  }
+}

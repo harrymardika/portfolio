@@ -1,0 +1,284 @@
+---
+/**
+ * One project row (T19.6, docs/13-v2-fidelity.md §1.11), used on the home page and the Projects page:
+ * title, tags, `( + )`, and a strip of small pictures that runs to the screen edge. Opening the row
+ * (native <details>, works without JS) shows the summary, the results, the links, and a gallery that
+ * scrolls sideways. On wide screens the whole row is the toggle; the title still links to the page.
+ * A GitHub repository without a case study links to GitHub and shows a GITHUB badge.
+ */
+import { Image } from 'astro:assets';
+
+import Button from '@/components/ui/Button.astro';
+import Chip from '@/components/ui/Chip.astro';
+import {
+  itemCategoryIds,
+  itemTags,
+  itemYear,
+  localize,
+  localizeNumber,
+  orderedImages,
+  type ProjectCategory,
+  type ProjectItem,
+} from '@/lib/content';
+import { contentImage } from '@/lib/content/media';
+import { fill, localizePath, type Locale, UI } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+  item: ProjectItem;
+  /** Heading level inside the page outline. */
+  headingLevel?: 2 | 3;
+  /** Filter categories (Projects page only); the row records which ones it belongs to. */
+  categories?: ProjectCategory[];
+}
+
+const MAX_TAGS = 4;
+
+const { locale, item, headingLevel = 3, categories = [] } = Astro.props;
+const t = UI[locale];
+const Heading = `h${headingLevel}` as const;
+const project = item.kind === 'local' ? item.project : undefined;
+const tags = itemTags(item);
+const href = item.kind === 'local' ? localizePath(`/projects/${item.slug}/`, locale) : item.repo.url;
+const title = item.kind === 'local' ? item.project.title : (item.repo.title ?? item.repo.name);
+// GitHub entries prefer the owner's description from github.yaml over the repo's own description.
+const summary =
+  item.kind === 'local'
+    ? localize(item.project.summary, locale)
+    : item.repo.summary
+      ? localize(item.repo.summary, locale)
+      : (item.repo.description ?? t['projects.noDescription']);
+const images = project ? orderedImages(project) : [];
+const stars = item.repo?.stars ?? 0;
+const repoCount = item.kind === 'github' ? item.repo.members.length : 0;
+const meta = [
+  item.kind === 'local' ? localize(item.project.role, locale) : item.repo.language,
+  String(itemYear(item)),
+  // The star alone reads correctly for 1 or many, in both languages.
+  stars > 0 ? `★ ${stars}` : null,
+  repoCount > 1 ? `${repoCount} ${t['projects.repositories']}` : null,
+].filter(Boolean);
+const links = (
+  [
+    ['live', t['projects.live']],
+    ['demo', t['projects.demo']],
+    ['repo', t['projects.repo']],
+  ] as const
+).flatMap(([key, label]) => (project?.links[key] ? [{ href: project.links[key], label }] : []));
+const categoryIds = itemCategoryIds(tags, categories);
+// What the search box looks through, in the page's language.
+const searchText = [
+  title,
+  summary,
+  ...tags,
+  ...categories.filter((c) => categoryIds.includes(c.id)).map((c) => localize(c.label, locale)),
+].join(' ');
+---
+
+<article
+  class="work-row relative"
+  data-project
+  data-project-kind={item.kind}
+  data-categories={categories.length > 0 ? categoryIds.join(' ') : undefined}
+  data-search={categories.length > 0 ? searchText : undefined}
+>
+  <div class="head ll-grid content-start gap-y-4 py-6 lg:min-h-[168px]">
+    <Heading class="col-span-5 self-start text-title break-words lg:col-span-2 lg:max-xl:text-body">
+      <a
+        href={href}
+        rel={project ? undefined : 'noopener'}
+        class="relative z-10 rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-fg"
+      >
+        {title}
+      </a>
+    </Heading>
+    {(tags.length > 0 || !project) && (
+      <div class="col-span-full flex flex-wrap content-start gap-1.5 lg:col-span-3">
+        {!project && (
+          <span class="inline-flex h-[22px] items-center border border-line px-2 font-mono text-label text-muted uppercase">
+            {t['projects.githubBadge']}
+          </span>
+        )}
+        {tags.length > 0 && (
+          <ul class="flex flex-wrap gap-1.5" aria-label={t['projects.tags']}>
+            {tags.slice(0, MAX_TAGS).map((tag) => (
+              <li>
+                <Chip>{tag}</Chip>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    )}
+    {images.length > 0 && (
+      /* The same pictures as in the opened row, so the strip is skipped by keyboards and screen readers. */
+      <div
+        class="strip col-span-full -mr-4 flex gap-2 overflow-x-auto lg:col-span-6 lg:col-start-7 lg:-mr-10 lg:[justify-content:safe_flex-end] lg:overflow-hidden"
+        aria-hidden="true"
+        tabindex="-1"
+        data-project-thumbnail
+        data-lenis-prevent-horizontal
+      >
+        {images.map((image) => (
+          <span data-media class="block h-[120px] w-[180px] shrink-0 bg-placeholder">
+            <Image
+              src={contentImage(image.src)}
+              alt=""
+              width={360}
+              height={240}
+              loading="lazy"
+              decoding="async"
+              class="size-full object-cover"
+            />
+          </span>
+        ))}
+      </div>
+    )}
+  </div>
+  <details class="panel">
+    <summary
+      class="absolute top-3 right-0 flex size-11 cursor-pointer items-center justify-end font-mono text-label text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-fg lg:top-0 lg:left-0 lg:h-[168px] lg:w-auto lg:items-start lg:justify-start lg:pt-7"
+      data-cursor={t['projects.cursorView']}
+    >
+      <span class="sign" aria-hidden="true">
+        ( <span class="plus">+</span>
+        <span class="minus">−</span> )
+      </span>
+      <span class="sr-only">{fill(t['projects.summaryOf'], { title })}</span>
+    </summary>
+    <div class="grid gap-10 pb-10">
+      <div class="ll-grid gap-y-8">
+        {project && project.metrics.length > 0 && (
+          <ul class="col-span-full flex flex-wrap content-start gap-x-8 gap-y-4 lg:col-span-5">
+            {project.metrics.map((metric) => (
+              <li class="grid max-w-[14rem] content-start gap-1">
+                <span class="text-statement-sm tabular-nums">{localizeNumber(metric.value, locale)}</span>
+                <span class="font-mono text-label text-muted">{localize(metric.label, locale)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div class="col-span-full grid content-start gap-5 lg:col-span-5 lg:col-start-7">
+          <p>{summary}</p>
+          <p class="font-mono text-label text-muted">{meta.join(' · ')}</p>
+          <div class="flex flex-wrap gap-2">
+            <Button href={href} variant="filled" rel={project ? undefined : 'noopener'}>
+              {project ? t['projects.viewCase'] : t['projects.repo']}
+            </Button>
+            {links.map((link) => (
+              <Button href={link.href} rel="noopener">
+                {link.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+      </div>
+      {images.length > 0 && (
+        /* A sideways scroller must be reachable by keyboard. */
+        /* eslint-disable astro/jsx-a11y/no-noninteractive-tabindex */
+        <div
+          class="gallery -mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-fg lg:-mx-10 lg:scroll-px-10 lg:px-10"
+          role="group"
+          tabindex="0"
+          aria-label={fill(t['projects.picturesOf'], { title })}
+          data-lenis-prevent-horizontal
+        >
+          {images.map((image) => (
+            <div data-media class="aspect-[3/2] h-[56vw] max-h-[400px] shrink-0 snap-start bg-placeholder">
+              <Image
+                src={contentImage(image.src)}
+                alt={localize(image.alt, locale)}
+                width={1200}
+                height={800}
+                loading="lazy"
+                decoding="async"
+                class="size-full object-cover"
+              />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  </details>
+</article>
+
+<script>
+  // On phones only the ( + ) is part of the summary; a tap on the pictures opens the row too.
+  for (const strip of document.querySelectorAll<HTMLElement>('[data-project-thumbnail]')) {
+    strip.addEventListener('click', () => {
+      const panel = strip.closest('[data-project]')?.querySelector<HTMLDetailsElement>('details');
+      if (panel) panel.open = true;
+    });
+  }
+  // The "View" cursor label invites to open a row, so an open row has none.
+  for (const summary of document.querySelectorAll<HTMLElement>('[data-project] summary[data-cursor]')) {
+    const label = summary.dataset['cursor'] ?? '';
+    const panel = summary.parentElement as HTMLDetailsElement;
+    panel.addEventListener('toggle', () => {
+      if (panel.open) delete summary.dataset['cursor'];
+      else summary.dataset['cursor'] = label;
+    });
+  }
+</script>
+
+<style>
+  .strip {
+    scrollbar-width: none;
+  }
+
+  .panel > summary {
+    list-style: none;
+  }
+
+  .panel > summary::-webkit-details-marker,
+  .panel:not([open]) .minus,
+  .panel[open] .plus {
+    display: none;
+  }
+
+  /* On its own: one selector a browser does not know drops the whole list. */
+  .work-row:has(.panel[open]) .strip {
+    display: none;
+  }
+
+  /* The sign sits in column 6 of the 12-column grid while the summary covers the whole row. */
+  @media (width >= 64rem) {
+    .sign {
+      margin-left: calc((100% + 1.5rem) / 12 * 5);
+    }
+
+    /* Open, the strip is gone, so the head shrinks to the title line. */
+    .work-row:has(.panel[open]) .head {
+      min-height: 5.5rem;
+    }
+
+    .panel[open] > summary {
+      height: 5.5rem;
+    }
+
+    .panel > summary:hover .sign {
+      text-decoration: underline;
+      text-underline-offset: 0.3em;
+    }
+  }
+
+  /* Height animation where the browser supports it; elsewhere the panel simply opens. */
+  @media (prefers-reduced-motion: no-preference) {
+    .panel {
+      interpolate-size: allow-keywords;
+    }
+
+    .panel::details-content {
+      height: 0;
+      /* Clip the height only: the gallery runs to the screen edge. */
+      overflow-y: clip;
+      transition:
+        height 450ms cubic-bezier(0.19, 1, 0.22, 1),
+        content-visibility 450ms allow-discrete;
+    }
+
+    .panel[open]::details-content {
+      height: auto;
+    }
+  }
+</style>

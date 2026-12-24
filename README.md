@@ -3,7 +3,7 @@
 Website portfolio pribadi **Harry Mardika** (AI Product Manager; Founder, Decklify), dwibahasa, dengan CV dan Portfolio PDF yang dibuat otomatis, di-host sendiri di server rumah.
 
 - **Live:** https://harry.mardika.my.id (Indonesia: https://harry.mardika.my.id/id/)
-- **Status:** online sejak 2026-10-06. Fase 0–14, 16, dan 18 selesai: chatbot "Tanya Harry" dan formulir kesan & pesan (2026-10-09), CV per posisi dan perbaikan konten (rilis 1.7.x), lalu **versi 2** (rilis 2.0.0, 2026-12-20): tampilan arang dan krem ala lamalama.com, Host Grotesk, tema gelap bawaan, gambar proyek, tanpa 3D. Sisa pekerjaan: gambar untuk semua studi kasus dan Portfolio PDF bergambar (Fase 17, T17.2–T17.5). Rencana di [`docs/12-v2.md`](docs/12-v2.md); detail di [`PROGRESS.md`](PROGRESS.md).
+- **Status:** online sejak 2026-10-06. Fase 0–14 dan 16–19 selesai: chatbot "Tanya Harry" dan formulir kesan & pesan (2026-10-09), CV per posisi dan perbaikan konten (rilis 1.7.x), lalu **versi 2** (rilis 2.0.0, 2026-12-20): tampilan arang dan krem ala lamalama.com, Host Grotesk, tema gelap bawaan, tanpa 3D. **Versi 2.1** menambahkan gerak (loader, transisi, halftone), gambar untuk semua studi kasus, dan Portfolio PDF bergambar. Rencana di [`docs/13-v2-fidelity.md`](docs/13-v2-fidelity.md); detail di [`PROGRESS.md`](PROGRESS.md).
 - **Dokumentasi:** [`docs/`](docs/README.md). Untuk pemilik, mulai dari **[panduan operasional](docs/10-operations.md)**.
 
 ## Fitur
@@ -15,7 +15,7 @@ Website portfolio pribadi **Harry Mardika** (AI Product Manager; Founder, Deckli
 | CV & Portfolio PDF | Dibuat otomatis setiap build (EN dan ID). CV ramah ATS, maks. 2 halaman, tanpa nomor HP. Ditambah 7 CV per posisi (AI/ML, Data Scientist, Data Engineer, Data Analyst, Product Manager, Project Manager, Management Trainee) di `/cv/` (tautan "Resumes" di footer) |
 | Kesan & pesan | Pesan dari orang yang pernah bekerja dengan Harry di beranda (`content/messages.yaml`). Pengunjung bisa menulis lewat formulir `/messages/`; tidak ada yang tampil sebelum pemilik menyetujuinya di halaman privat, lalu pesan masuk lewat Pull Request yang disiapkan AI editor: bahasa tulisan, terjemahan, saran, dan tanda ([ADR 0017](docs/adr/0017-kind-words-form.md), [ADR 0023](docs/adr/0023-kind-words-ai-editor.md)) |
 | Tampilan | Versi 2 ([ADR 0021](docs/adr/0021-v2-lamalama.md), [`docs/03-design-system.md`](docs/03-design-system.md)): arang dan krem dengan satu aksen merah sinyal, judul Host Grotesk huruf besar, label mono `[ ... ]`, navigasi pil, tema gelap bawaan (terang lewat tombol), kontras teks dicek otomatis di kedua tema |
-| 3D | Tidak ada sejak v2 (D44): Three.js dan ruangan 3D dihapus. Animasi di beranda hanya pola titik kecil di hero (canvas 2D) dan CSS; tanpa JS, isinya tetap lengkap. |
+| Gerak | Loader singkat sekali per sesi, hero halftone (canvas 2D), transisi halaman, judul yang muncul saat scroll, dan label kursor. Tanpa JS isinya tetap lengkap; *reduced motion* mematikan semuanya ([ADR 0025](docs/adr/0025-v2-motion-stack.md)) |
 | Edit dari browser | [Pages CMS](https://app.pagescms.org): setiap simpan menjadi commit dan tayang otomatis ([ADR 0011](docs/adr/0011-pages-cms.md)) |
 | Proyek dari GitHub | Repo yang dipilih di `content/github.yaml` atau ber-topic `portfolio` tampil otomatis, diperbarui tiap 6 jam |
 | Chatbot "Tanya Harry" | Tombol di sudut setiap halaman: pengunjung bertanya tentang Harry, jawaban singkat dari isi situs dengan tautan ke halaman terkait (Gemini Flash Lite, cadangan Groq). Teks pertanyaan tidak disimpan, batas per pengunjung, bisa dimatikan tanpa build ([ADR 0014](docs/adr/0014-ask-harry-assistant.md), [ADR 0015](docs/adr/0015-separate-ai-keys-flash-lite.md)) |
@@ -79,7 +79,7 @@ Syarat: Bun 1.3+ dan Node.js 22.12+. Semua perintah: [docs/06-development-workfl
 ├── scripts/                   # Build & alat: GitHub sync, PDF, gambar pratinjau, sitemap, CSP, draf AI
 ├── tests/                     # unit (bun test) & e2e (Playwright + axe)
 ├── docker/                    # Dockerfile, Caddyfile, compose produksi & dev, deploy/ (server)
-├── .github/workflows/         # ci, deploy (+ jadwal 6 jam), case-study-drafts (2× sehari)
+├── .github/workflows/         # ci, deploy (+ jadwal 6 jam), case-study-drafts (2× sehari), kind-words, assistant-eval
 └── docs/                      # Dokumentasi, ADR, prototipe tema
 ```
 

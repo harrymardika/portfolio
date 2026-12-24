@@ -34,9 +34,16 @@ summary:
     Lulusan Informatika (**IPK 3,99/4,00**), membimbing **75+ peserta**, finalis Data Mining GEMASTIK
     XVIII, dan Google Student Ambassador.
 
+# Short intro under the hero on the home page (T19.6).
+intro:
+  en: I take AI products from a user problem to launch. As founder of Decklify, I led a five-person team from idea to a live AI SaaS in 3 months, and to the PIMNAS 2026 finals.
+  id: Saya membawa produk AI dari masalah pengguna sampai diluncurkan. Sebagai pendiri Decklify, saya memimpin tim lima orang dari ide hingga SaaS AI yang tayang dalam 3 bulan, lalu ke final PIMNAS 2026.
+
 location: Jakarta, Indonesia
 email: harrymardika48@gmail.com
-photo: media/profile.jpg
+# Website photo, made from profile.jpg by `bun run photo` (issue #43). The PDFs keep the original.
+photo: media/profile-web.webp
+photo_print: media/profile.jpg
 
 # Decision D2 in PROGRESS.md. Leave empty to hide.
 status_badge:
@@ -99,6 +106,24 @@ projects:
     - id: data
       label: { en: Data & forecasting, id: Data & prediksi }
       tags: [Time Series, LSTM, Data Engineering, Recommender Systems]
+
+# "What I do" section on the home page (T19.6). Exactly 3 columns; filter (optional) is a projects.categories id, without it the chip opens all projects.
+services:
+  title:
+    en: What I do.
+    id: Yang saya kerjakan.
+  statement:
+    en: I find the problem worth solving, build the model that can solve it, and stay until people use it.
+    id: Saya mencari masalah yang layak diselesaikan, membangun model yang mampu menyelesaikannya, dan mengawalnya sampai benar-benar dipakai.
+  columns:
+    - label: { en: "AI & ML", id: "AI & ML" }
+      skills: [ai-ml, llm-genai]
+    - label: { en: Product, id: Produk }
+      skills: [web-product]
+      filter: web-product
+    - label: { en: "Data & cloud", id: "Data & cloud" }
+      skills: [data, cloud-mlops]
+      filter: data
 
 # Contact section at the bottom of the home page. No phone number, by design.
 contact:

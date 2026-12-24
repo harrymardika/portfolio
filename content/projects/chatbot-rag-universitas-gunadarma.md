@@ -17,6 +17,22 @@ tags:
 metrics: []
 links:
   repo: https://github.com/harrymardika/gunadarma-ai
+images:
+  - src: media/projects/chatbot-rag-universitas-gunadarma/cover.webp
+    alt:
+      en: "Abstract chat of four speech blocks without words"
+      id: "Percakapan abstrak dari empat balok ucapan tanpa kata"
+    kind: cover
+  - src: media/projects/chatbot-rag-universitas-gunadarma/diagram.webp
+    alt:
+      en: "RAG pipeline: official campus sites are crawled, split, and indexed; hybrid vector and TF-IDF search feeds a FastAPI and LangChain backend; React and Chainlit clients show answers with sources"
+      id: "Alur RAG: situs resmi kampus dirayapi, dipecah, dan diindeks; pencarian hibrida vektor dan TF-IDF memasok backend FastAPI dan LangChain; klien React dan Chainlit menampilkan jawaban beserta sumbernya"
+    kind: diagram
+  - src: media/projects/chatbot-rag-universitas-gunadarma/result.webp
+    alt:
+      en: "List of what the project delivers: answers with source citations, hybrid search, a semantic cache, and React and Chainlit interfaces"
+      id: "Daftar hasil proyek: jawaban dengan sumber, pencarian hibrida, cache semantik, serta antarmuka React dan Chainlit"
+    kind: result
 featured: false
 draft: false
 ---

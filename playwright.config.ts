@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4322;
+/** E2E_PORT lets parallel worktrees run the suite at the same time. */
+const PORT = Number(process.env['E2E_PORT'] ?? 4322);
 /** Set to test a running deployment instead (e.g. the Docker stack): E2E_BASE_URL=http://localhost:8080 */
 const EXTERNAL_URL = process.env['E2E_BASE_URL'];
 

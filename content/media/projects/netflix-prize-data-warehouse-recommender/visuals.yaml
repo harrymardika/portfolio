@@ -1,0 +1,27 @@
+# Pictures of this case study: bun run visuals netflix-prize-data-warehouse-recommender
+cover:
+  motif: pipeline
+  label: "100M+ ratings"
+  source: content/projects/netflix-prize-data-warehouse-recommender.md#summary
+diagram:
+  label: Architecture
+  source: content/projects/netflix-prize-data-warehouse-recommender.md#approach
+  nodes:
+    - { id: ratings, label: Ratings, note: "100M+ records", col: 0, row: 0 }
+    - { id: pyspark-etl, label: PySpark ETL, note: resumable, col: 1, row: 0 }
+    - { id: graphs, label: Graphs, note: movie communities, col: 2, row: 0 }
+    - { id: warehouse, label: Warehouse, note: PostgreSQL star, col: 1, row: 1 }
+    - { id: recommender, label: Recommender, note: SVD and ALS, col: 2, row: 1 }
+  edges:
+    - { from: ratings, to: pyspark-etl }
+    - { from: pyspark-etl, to: warehouse }
+    - { from: warehouse, to: graphs }
+    - { from: warehouse, to: recommender }
+result:
+  type: list
+  label: What it delivers
+  items:
+    - { label: ETL with automatic checkpoints, source: content/projects/netflix-prize-data-warehouse-recommender.md#result }
+    - { label: Star-schema data warehouse, source: content/projects/netflix-prize-data-warehouse-recommender.md#result }
+    - { label: TruncatedSVD and ALS models, source: content/projects/netflix-prize-data-warehouse-recommender.md#result }
+    - { label: Docker Compose for the full stack, source: content/projects/netflix-prize-data-warehouse-recommender.md#result }

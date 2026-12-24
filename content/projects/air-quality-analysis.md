@@ -29,6 +29,22 @@ metrics:
       id: rekaman per stasiun
 links:
   repo: https://github.com/harrymardika/air-quality-analysis
+images:
+  - src: media/projects/air-quality-analysis/cover.webp
+    alt:
+      en: "Abstract heatmap of squares with two warm areas, one square outlined"
+      id: "Peta panas abstrak dari kotak-kotak dengan dua area pekat, satu kotak diberi garis tepi"
+    kind: cover
+  - src: media/projects/air-quality-analysis/diagram.webp
+    alt:
+      en: "Workflow: 12 CSV files are merged and cleaned, analyzed to answer six questions, and shown in a Streamlit dashboard"
+      id: "Alur kerja: 12 file CSV digabung dan dibersihkan, dianalisis untuk menjawab enam pertanyaan, lalu ditampilkan di dashboard Streamlit"
+    kind: diagram
+  - src: media/projects/air-quality-analysis/result.webp
+    alt:
+      en: "List of results: 420,768 cleaned hourly records, six questions answered in charts, a dashboard with threshold alerts, and CSV export"
+      id: "Daftar hasil: 420.768 rekaman per jam yang bersih, enam pertanyaan terjawab dengan grafik, dashboard dengan peringatan ambang batas, dan ekspor CSV"
+    kind: result
 featured: false
 draft: false
 ---

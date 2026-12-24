@@ -13,8 +13,8 @@ test('the contact section shows the title, the e-mail address, the PDF buttons a
   const links = section.getByRole('link');
   await expect(links).toHaveText([
     'harrymardika48@gmail.com',
-    'Download CV ↓',
-    'Portfolio PDF ↓',
+    'Download CV',
+    'Portfolio PDF',
     'LinkedIn',
     'Instagram',
     'GitHub',

@@ -1,0 +1,27 @@
+# Pictures of this case study: bun run visuals dailytemperature-lstm
+cover:
+  motif: time-series
+  label: Daily temperature
+  source: content/projects/dailytemperature-lstm.md#summary
+diagram:
+  label: Workflow
+  source: content/projects/dailytemperature-lstm.md#approach
+  nodes:
+    - { id: records, label: Records, note: "27,798 for Japan", col: 0, row: 0 }
+    - { id: cleaning, label: Cleaning, note: IQR rule, col: 1, row: 0 }
+    - { id: windows, label: Windows, note: "100 days each", col: 2, row: 0 }
+    - { id: stacked-lstm, label: Stacked LSTM, note: "5 layers", col: 2, row: 1 }
+    - { id: forecast, label: Forecast, note: daily average, col: 1, row: 1 }
+  edges:
+    - { from: records, to: cleaning }
+    - { from: cleaning, to: windows }
+    - { from: windows, to: stacked-lstm }
+    - { from: stacked-lstm, to: forecast }
+result:
+  type: bars
+  label: "MAE, lower is better"
+  max: 0.05
+  note: "Min-max scaled; a full bar is the 0.05 target"
+  items:
+    - { label: Training, value: 0.0497, display: "0.0497", source: content/projects/dailytemperature-lstm.md#result }
+    - { label: Validation, value: 0.044, display: "0.0440", source: content/projects/dailytemperature-lstm.md#result }

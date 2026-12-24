@@ -25,6 +25,22 @@ metrics:
       id: F1-Score pada Model Klasifikasi
 links:
   repo: https://github.com/harrymardika/social-welfare-pattern-analysis
+images:
+  - src: media/projects/social-welfare-pattern-analysis/cover.webp
+    alt:
+      en: "Abstract picture of three groups of points, one point highlighted"
+      id: "Gambar abstrak tiga kelompok titik, satu titik disorot"
+    kind: cover
+  - src: media/projects/social-welfare-pattern-analysis/diagram.webp
+    alt:
+      en: "Workflow: four datasets on wages, poverty lines, and spending are preprocessed, grouped into 9 clusters with K-Means, and classifiers predict the cluster and show the key features"
+      id: "Alur kerja: empat dataset upah, garis kemiskinan, dan pengeluaran diproses, dikelompokkan menjadi 9 klaster dengan K-Means, lalu model klasifikasi memprediksi klaster dan menunjukkan fitur penting"
+    kind: diagram
+  - src: media/projects/social-welfare-pattern-analysis/result.webp
+    alt:
+      en: "Bar chart: silhouette score of 0.719 for 9 K-Means clusters, and an F1-score of 1.0 for predicting those clusters"
+      id: "Grafik batang: skor silhouette 0,719 untuk 9 klaster K-Means, dan F1-score 1,0 untuk memprediksi klaster tersebut"
+    kind: result
 featured: false
 draft: false
 ---

@@ -1,0 +1,26 @@
+# Pictures of this case study: bun run visuals nlp-binaryclassification
+cover:
+  motif: text
+  label: Movie reviews
+  source: content/projects/nlp-binaryclassification.md#summary
+diagram:
+  label: Model
+  source: content/projects/nlp-binaryclassification.md#approach
+  nodes:
+    - { id: reviews, label: Reviews, note: "50,000 from IMDB", col: 0, row: 0 }
+    - { id: cleaning, label: Cleaning, note: NLTK, col: 1, row: 0 }
+    - { id: tokens, label: Tokens, note: padded to 100, col: 2, row: 0 }
+    - { id: bilstm, label: BiLSTM, note: with dropout, col: 2, row: 1 }
+    - { id: sentiment, label: Sentiment, note: positive or negative, col: 1, row: 1 }
+  edges:
+    - { from: reviews, to: cleaning }
+    - { from: cleaning, to: tokens }
+    - { from: tokens, to: bilstm }
+    - { from: bilstm, to: sentiment }
+result:
+  type: bars
+  label: Result
+  max: 100
+  note: "Best epoch 3, validation loss 0.3241"
+  items:
+    - { label: Best validation accuracy, value: 87.9, display: "87.90%", source: content/projects/nlp-binaryclassification.md#result }
