@@ -5,15 +5,13 @@
  * scripts/generate-dither-mask.ts (4x4 image pixels per tile: `mask-size` / 4 = cell size).
  */
 @media screen and (prefers-reduced-motion: no-preference) {
-  /* The pill and the panel stay still. A name must match one element only, or the browser skips the
-     whole transition, so the structural fallbacks apply only while no data-vt element exists. */
-  [data-vt='pill'],
-  body:not(:has([data-vt='pill'])) > header:has(> nav) {
+  /* The pill and the panel stay still. They are named only while a transition runs (BaseLayout sets
+     data-vt): a permanent name would cut their backdrop blur off from the page behind them. */
+  html[data-vt] [data-site-pill] {
     view-transition-name: nav-pill;
   }
 
-  [data-vt='panel'],
-  body:not(:has([data-vt='panel'])) > header ~ aside {
+  html[data-vt] [data-site-panel] {
     view-transition-name: top-panel;
   }
 

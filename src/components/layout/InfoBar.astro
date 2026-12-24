@@ -169,14 +169,6 @@ const linkClass =
 </script>
 
 <style>
-  /*
-   * The hero ends where the compact bar (69px) starts, so the bar closes the first screen without covering
-   * the name or tagline. Unlayered, so it wins over the hero's own min-height utilities.
-   */
-  :global(main > section:has(~ [data-info-bar='compact'])) {
-    min-height: max(35rem, calc(100svh - 4.5rem - 69px));
-  }
-
   /* Room for the chat button in the bottom-right corner, only while the assistant is on. */
   :global(body:has([data-ask]:not([hidden]))) [data-info-bar] .ll-container {
     padding-right: 4.5rem;

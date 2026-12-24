@@ -93,6 +93,17 @@ const ogImage = absolute(linkAlternates && !noindex ? ogImagePath(Astro.url.path
           } catch {
             /* Storage blocked: stay on the default (dark). */
           }
+          // Names the pill and the panel only while a page transition runs (src/styles/transitions.css).
+          addEventListener('pageswap', (event) => {
+            if (event.viewTransition) document.documentElement.dataset.vt = '';
+          });
+          addEventListener('pagereveal', (event) => {
+            const root = document.documentElement;
+            const clear = () => delete root.dataset.vt;
+            if (!event.viewTransition) return clear();
+            root.dataset.vt = '';
+            event.viewTransition.finished.then(clear, clear);
+          });
           if (loaderConfig.enabled && !matchMedia(loaderConfig.reducedMotion).matches) {
             let firstVisit = false;
             try {
@@ -136,7 +147,9 @@ const ogImage = absolute(linkAlternates && !noindex ? ogImagePath(Astro.url.path
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {linkAlternates && (
       <>
         <link rel="canonical" href={absolute(paths[locale])} />

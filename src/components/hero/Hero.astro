@@ -2,7 +2,7 @@
 /**
  * Home hero (docs/13-v2-fidelity.md, T19.5): a full-screen halftone of the owner's portrait and project
  * pictures, the role and the name as H1 at the bottom left, and the tagline at the bottom right. The
- * info bar below it is placed by the page. The HTML holds the static halftone still, which shows
+ * compact info bar (69px) that closes the first screen is placed by the page. The HTML holds the static halftone still, which shows
  * without JavaScript and for prefers-reduced-motion; hero.ts adds the animated canvas otherwise.
  * Texts come from profile.yaml and src/lib/i18n/.
  */
@@ -40,8 +40,9 @@ const frames = manifest.frames.map((frame) => ({
   aria-labelledby="hero-title"
   data-nav-label={profile.name}
   data-hero
+  data-loader-wait
   data-frames={JSON.stringify(frames)}
-  class="ll-container relative isolate -mt-16 flex min-h-[max(40rem,calc(100svh-4.25rem))] flex-col justify-end overflow-hidden pt-20 pb-8 lg:pb-10"
+  class="ll-container relative isolate -mt-[4.5rem] flex min-h-[max(40rem,calc(100svh-69px))] flex-col justify-end overflow-hidden pt-20 pb-8 lg:pb-10"
 >
   <div aria-hidden="true" class="hero-still pointer-events-none absolute inset-0 -z-10">
     <div class="absolute top-16 left-1/2 aspect-[4/5] h-[min(72%,143.75vw)] -translate-x-1/2 lg:left-[52%] lg:h-[calc(100%-4rem)]">
@@ -62,9 +63,9 @@ const frames = manifest.frames.map((frame) => ({
         type="button"
         hidden
         data-hero-toggle
-        data-pause={t['home.marquee.pause']}
-        data-play={t['home.marquee.play']}
-        aria-label={t['home.marquee.pause']}
+        data-pause={t['hero.pause']}
+        data-play={t['hero.play']}
+        aria-label={t['hero.pause']}
         class="absolute top-20 right-1 inline-flex min-h-11 min-w-11 items-center justify-center px-3 font-mono text-label text-fg uppercase lg:top-auto lg:-right-3 lg:bottom-full"
       >
         <span aria-hidden="true">

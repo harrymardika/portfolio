@@ -7,7 +7,7 @@ import { placement } from '../../../src/lib/halftone/placement';
 import { transition } from '../../../src/lib/halftone/transition';
 
 describe('grid', () => {
-  it('uses 6px cells from 1024px and 7px below', () => {
+  it('uses 6px cells', () => {
     expect(CELL).toBe(6);
   });
 
@@ -35,7 +35,7 @@ describe('placement', () => {
   const wide = { width: 1440, height: 864 };
   const narrow = { width: 400, height: 800 };
 
-  it('photo, wide: full height below 64px, centred at 60%', () => {
+  it('photo, wide: full height below 64px, centred at 52%', () => {
     expect(placement(0.5, wide, 'photo')).toEqual({ x: 1440 * 0.52 - 200, y: 64, width: 400, height: 800 });
   });
 

@@ -1,11 +1,12 @@
 ---
 /**
  * Desktop-only panel in the top-right corner (docs/12-v2.md §E2, D42): a "Get in touch" link with the
- * owner's photo, a portrait card (slot "portrait", so a later task can replace it), and one card each for the
+ * owner's photo, a halftone portrait card, and one card each for the
  * two downloads, Ask Harry, and leaving a message. The cards stand on their own, with no group heading (D55). Below the lg breakpoint the same items live in the menu (MobileMenu.astro).
  */
 import { getImage } from 'astro:assets';
 
+import HalftoneImage from '@/components/hero/HalftoneImage.astro';
 import { contentImage } from '@/lib/content/media';
 import { downloadPath } from '@/lib/downloads';
 import { localizePath, type Locale, UI } from '@/lib/i18n';
@@ -24,13 +25,6 @@ const avatar = await getImage({
   src: contentImage(photo),
   width: 72,
   height: 72,
-  fit: 'cover',
-  format: 'webp',
-});
-const portrait = await getImage({
-  src: contentImage(photo),
-  width: 272,
-  height: 400,
   fit: 'cover',
   format: 'webp',
 });
@@ -63,9 +57,7 @@ const darkCard =
     </summary>
     <div class="px-3 pb-3">
       <div data-panel-portrait class="panel-portrait">
-        <slot name="portrait">
-          <img src={portrait.src} width="136" height="200" alt="" />
-        </slot>
+        <HalftoneImage variant="panel" />
       </div>
     </div>
     <span
@@ -195,7 +187,6 @@ const darkCard =
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: grayscale(1);
   }
 
   /* Short screens: a smaller portrait keeps the stack above the hero's tagline and inside the viewport. */

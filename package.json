@@ -18,6 +18,7 @@
     "pdf": "bun scripts/generate-pdf.ts",
     "brand": "bun scripts/generate-brand.ts",
     "photo": "bun scripts/generate-profile-photo.ts",
+    "halftone": "bun scripts/generate-halftone.ts",
     "visuals": "bun scripts/generate-project-visuals.ts",
     "og": "bun scripts/generate-og.ts",
     "sitemap": "bun scripts/generate-sitemap.ts",

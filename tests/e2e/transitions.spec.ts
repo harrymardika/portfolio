@@ -7,12 +7,16 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { buildCsp, inlineScripts, scriptHash } from '../../src/lib/security/csp';
 
+interface Named {
+  pill: string;
+  panel: string;
+  animated: string[];
+}
+
 interface Reveal {
   path: string;
   transition: boolean;
 }
-
-const PILL = "[data-vt='pill'], body:not(:has([data-vt='pill'])) > header:has(> nav)";
 
 /**
  * Records every `pagereveal` and CSP violation across navigations, serves each page with the
@@ -32,7 +36,15 @@ async function watch(page: Page): Promise<string[]> {
       sessionStorage.setItem(key, JSON.stringify([...list, value]));
     };
     addEventListener('pagereveal', (event) => {
-      const { viewTransition } = event as Event & { viewTransition: unknown };
+      const { viewTransition } = event as Event & { viewTransition: ViewTransition | null };
+      void viewTransition?.ready.then(() => {
+        const animated = document.getAnimations().map((animation) => animation.effect as KeyframeEffect);
+        record('e2e-names', {
+          pill: getComputedStyle(document.querySelector('[data-site-pill]') as Element).viewTransitionName,
+          panel: getComputedStyle(document.querySelector('[data-site-panel]') as Element).viewTransitionName,
+          animated: animated.map((effect) => effect.pseudoElement),
+        });
+      });
       record('e2e-reveals', { path: location.pathname, transition: Boolean(viewTransition) });
     });
     document.addEventListener('securitypolicyviolation', (event) => {
@@ -87,12 +99,6 @@ const names = (page: Page): Promise<string[]> =>
       .filter((name) => name !== 'none' && name !== 'root'),
   );
 
-const pillName = (page: Page): Promise<string> =>
-  page
-    .locator(PILL)
-    .first()
-    .evaluate((element) => getComputedStyle(element).viewTransitionName);
-
 test.describe('page transitions', () => {
   for (const [from, to] of [
     ['/', '/about/'],
@@ -108,15 +114,21 @@ test.describe('page transitions', () => {
     });
   }
 
-  test('keeps the pill still and names every element only once', async ({ page }) => {
+  test('keeps the pill and the panel still, and names them only during the transition', async ({ page }) => {
     await watch(page);
+    await open(page, '/');
+    expect(await names(page)).toEqual([]);
 
-    for (const path of ['/', '/about/', '/projects/']) {
-      await open(page, path);
-      const found = await names(page);
-
-      expect(await pillName(page)).toBe('nav-pill');
-      expect(found).toEqual([...new Set(found)]);
+    for (const path of ['/about/', '/projects/']) {
+      expect(await navigate(page, path)).toBe(true);
+      await expect.poll(async () => (await stored<Named>(page, 'e2e-names')).length).toBeGreaterThan(0);
+      const during = (await stored<Named>(page, 'e2e-names')).at(-1);
+      expect(during).toMatchObject({ pill: 'nav-pill', panel: 'top-panel' });
+      expect(during?.animated).toContain('::view-transition-new(root)');
+      expect(during?.animated.join()).not.toMatch(/nav-pill|top-panel/);
+      // A name left behind would cut off the backdrop blur of the pill and its menu.
+      await expect(page.locator('html')).not.toHaveAttribute('data-vt');
+      expect(await names(page)).toEqual([]);
     }
   });
 

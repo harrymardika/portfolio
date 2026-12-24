@@ -2,7 +2,7 @@
  * Mounts the animated halftone in the home hero once the page has loaded, so the map data never
  * competes with the first paint. Reduced motion (and a failure to load) keeps the static still.
  * Announces `hero:ready` on `document` once the first picture is on screen, whichever way it is drawn,
- * and marks the section with `data-hero-ready` for listeners that start later (the loader, T19.3).
+ * and marks the section with `data-loader-ready`, which the intro loader waits for (src/lib/loader).
  */
 import { createPlayer, type Player, type Rect, type Tone } from '@/lib/halftone';
 import { REDUCED_MOTION } from '@/lib/motion/env';
@@ -16,8 +16,8 @@ function mount(hero: HTMLElement): void {
   let player: Player | undefined;
 
   const ready = (): void => {
-    if (hero.hasAttribute('data-hero-ready')) return;
-    hero.setAttribute('data-hero-ready', '');
+    if (hero.hasAttribute('data-loader-ready')) return;
+    hero.setAttribute('data-loader-ready', '');
     document.dispatchEvent(new CustomEvent('hero:ready'));
   };
 
