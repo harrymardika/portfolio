@@ -80,8 +80,8 @@ const en = {
   'nav.about': 'About',
   'status.label': 'Server status',
   'status.checking': 'Checking…',
-  'status.online': 'Online, served from my home server',
-  'status.offline': 'Offline right now. You are reading a copy cached by Cloudflare.',
+  'status.online': 'Online',
+  'status.offline': 'Offline right now. You are reading a saved copy.',
   'stats.title': 'Site statistics',
   'stats.intro':
     "Live numbers from this site's own counter. No cookies, no IP addresses stored, and Do Not Track is respected.",
@@ -313,8 +313,8 @@ const id: Record<UiKey, string> = {
   'nav.about': 'Tentang',
   'status.label': 'Status server',
   'status.checking': 'Memeriksa…',
-  'status.online': 'Online, disajikan dari server rumah saya',
-  'status.offline': 'Sedang offline. Anda membaca salinan yang disimpan Cloudflare.',
+  'status.online': 'Online',
+  'status.offline': 'Sedang offline. Anda membaca salinan yang tersimpan.',
   'stats.title': 'Statistik situs',
   'stats.intro':
     'Angka langsung dari penghitung milik situs ini sendiri. Tanpa cookie, tanpa menyimpan alamat IP, dan menghormati Do Not Track.',

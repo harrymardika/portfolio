@@ -48,7 +48,7 @@ test('the server status shows online when the home server answers', async ({ pag
   await page.goto('/stats/');
   const badge = page.locator('[data-server-status]');
   await expect(badge).toHaveAttribute('data-server-status', 'online');
-  await expect(badge).toContainText('Online, served from my home server');
+  await expect(badge).toContainText('Online');
 });
 
 test('the server status explains the cached copy when the home server is down', async ({ page }) => {
@@ -56,5 +56,5 @@ test('the server status explains the cached copy when the home server is down', 
   await page.goto('/id/stats/');
   const badge = page.locator('[data-server-status]');
   await expect(badge).toHaveAttribute('data-server-status', 'offline');
-  await expect(badge).toContainText('salinan yang disimpan Cloudflare');
+  await expect(badge).toContainText('salinan yang tersimpan');
 });

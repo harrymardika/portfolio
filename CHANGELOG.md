@@ -5,6 +5,14 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 
 ## [Unreleased]
 
+### Changed
+
+- The case study of this site and the server status no longer say where the site is hosted (T20.1).
+
+### Fixed
+
+- Leukemia case study: the app runs a MobileNetV2 + CBAM model, separate from the three compared models; the diagram shows it too (T20.1).
+
 ## [2.1.0] - 2026-12-24
 
 Closer to lamalama.com: motion, a halftone hero, and pictures for every case study.

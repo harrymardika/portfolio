@@ -37,8 +37,8 @@ images:
     kind: cover
   - src: media/projects/acute-lymphoblastic-leukemia-detection/diagram.webp
     alt:
-      en: "Workflow: 3,256 blood smear images are augmented, used to train two VGG16 models and a custom CNN, compared on accuracy, size, and speed, and shown in a Streamlit app"
-      id: "Alur kerja: 3.256 citra apusan darah diaugmentasi, dipakai melatih dua model VGG16 dan satu CNN kustom, dibandingkan dari akurasi, ukuran, dan kecepatan, lalu ditampilkan di aplikasi Streamlit"
+      en: "Workflow: 3,256 blood smear images are augmented, used to train two VGG16 models and a custom CNN, and compared on accuracy, size, and speed. Separately, a Streamlit app classifies uploaded images with a MobileNetV2 + CBAM model"
+      id: "Alur kerja: 3.256 citra apusan darah diaugmentasi, dipakai melatih dua model VGG16 dan satu CNN kustom, lalu dibandingkan dari akurasi, ukuran, dan kecepatan. Terpisah dari itu, aplikasi Streamlit mengklasifikasikan gambar yang di-upload dengan model MobileNetV2 + CBAM"
     kind: diagram
   - src: media/projects/acute-lymphoblastic-leukemia-detection/result.webp
     alt:
@@ -53,11 +53,11 @@ draft: false
 I needed an automated, high-accuracy method to classify peripheral blood smear images into benign and three ALL subtypes, enabling faster and non-invasive screening in clinical settings.
 
 ## Approach
-I collected a publicly sourced dataset of 3,256 PBS images, performed augmentation, and trained three architectures—VGG16 fine-tuned, VGG16 baseline, and a lightweight custom CNN—using TensorFlow/Keras. After evaluating accuracy, parameters, and inference speed, I selected the baseline VGG16 for production and the CNN for edge deployment. I then packaged the best model into a modular Streamlit application that loads a MobileNetV2 + CBAM model, processes uploaded images, and visualizes confidence scores with Plotly.
+I collected a publicly sourced dataset of 3,256 PBS images, performed augmentation, and trained three architectures—VGG16 fine-tuned, VGG16 baseline, and a lightweight custom CNN—using TensorFlow/Keras. After evaluating accuracy, parameters, and inference speed, I selected the baseline VGG16 for production and the CNN for edge deployment. I also built a modular Streamlit application that runs a separate MobileNetV2 + CBAM model on uploaded images and visualizes confidence scores with Plotly.
 
 ## Result
 - Trained three deep-learning classifiers (VGG16 Fine-Tune, VGG16 Baseline, custom CNN) achieving up to 98.62% accuracy.
 - Developed a lightweight CNN with only 127 K parameters suitable for mobile/edge deployment while maintaining 95% accuracy.
 - Packaged the VGG16 Baseline model for clinical production integration.
-- Built a modular Streamlit dashboard that loads the MobileNetV2 + CBAM model and provides real-time blood-cell classification with confidence visualizations.
+- Built a modular Streamlit dashboard that runs the MobileNetV2 + CBAM model and provides real-time blood-cell classification with confidence visualizations.
 - Organized the codebase with clean architecture, enabling easy extension and reproducible training pipelines.
