@@ -111,9 +111,13 @@ const searchText = [
       </div>
     )}
     {images.length > 0 && (
+      /* The same pictures as in the opened row, so the strip is skipped by keyboards and screen readers. */
       <div
-        class="strip col-span-full -mr-4 flex gap-2 overflow-hidden lg:col-span-6 lg:col-start-7 lg:-mr-10 lg:justify-end"
+        class="strip col-span-full -mr-4 flex gap-2 overflow-x-auto lg:col-span-6 lg:col-start-7 lg:-mr-10 lg:[justify-content:safe_flex-end] lg:overflow-hidden"
+        aria-hidden="true"
+        tabindex="-1"
         data-project-thumbnail
+        data-lenis-prevent-horizontal
       >
         {images.map((image) => (
           <span data-media class="block h-[120px] w-[180px] shrink-0 bg-placeholder">
@@ -198,14 +202,32 @@ const searchText = [
   </details>
 </article>
 
+<script>
+  // On phones only the ( + ) is part of the summary; a tap on the pictures opens the row too.
+  for (const strip of document.querySelectorAll<HTMLElement>('[data-project-thumbnail]')) {
+    strip.addEventListener('click', () => {
+      const panel = strip.closest('[data-project]')?.querySelector<HTMLDetailsElement>('details');
+      if (panel) panel.open = true;
+    });
+  }
+</script>
+
 <style>
+  .strip {
+    scrollbar-width: none;
+  }
+
   .panel > summary {
     list-style: none;
   }
 
   .panel > summary::-webkit-details-marker,
   .panel:not([open]) .minus,
-  .panel[open] .plus,
+  .panel[open] .plus {
+    display: none;
+  }
+
+  /* On its own: one selector a browser does not know drops the whole list. */
   .work-row:has(.panel[open]) .strip {
     display: none;
   }

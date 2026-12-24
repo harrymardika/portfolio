@@ -78,7 +78,7 @@ export async function getSkillGroups(surface?: Surface): Promise<SkillGroup[]> {
   return surface ? visibleOn(groups, surface) : groups;
 }
 
-/** Journey milestones in file order (oldest first), as the 3D path expects. */
+/** Journey milestones in file order (oldest first). */
 export async function getMilestones(): Promise<Milestone[]> {
   return sortedBy(await dataOf(getCollection('journey')), byPosition);
 }

@@ -245,7 +245,7 @@ describe('content files', () => {
 });
 
 describe('journey order', () => {
-  it('lists milestones oldest first, as the 3D path expects', () => {
+  it('lists milestones oldest first', () => {
     const years = parseYamlList(read('journey.yaml'), 'milestones').map((m) => Number(m['year']));
     expect([...years].sort((a, b) => a - b)).toEqual(years);
   });

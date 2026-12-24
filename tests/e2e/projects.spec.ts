@@ -452,3 +452,27 @@ for (const path of new Set([
     });
   }
 }
+
+test('the search box stays on screen when nothing matches', async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/projects/');
+  await page.locator('[data-filter-toggle]').click();
+  const input = page.getByRole('searchbox');
+  await input.fill('zzzz');
+  await expect(page.locator('[data-project]:visible')).toHaveCount(0);
+  await expect(input).toBeInViewport({ ratio: 1 });
+});
+
+test('on phones the picture strip swipes sideways and a tap on it opens the row', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'On wide screens the whole row is the summary');
+  await page.goto('/projects/');
+  const row = page.locator('[data-project]:has([data-project-thumbnail])').first();
+  const strip = row.locator('[data-project-thumbnail]');
+  expect(await strip.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+  await strip.scrollIntoViewIfNeeded();
+  await strip.click();
+  await expect(row.locator('details')).toHaveAttribute('open', '');
+});

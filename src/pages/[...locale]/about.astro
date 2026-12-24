@@ -54,7 +54,7 @@ const { professional, leadership } = splitExperience(experience);
 const jsonLd = [await getPersonJsonLd(locale, Astro.site)];
 const formatDate = (value: string): string => (value.length === 4 ? value : formatYearMonth(value, locale));
 const linkClass =
-  'w-max text-body text-fg underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg';
+  'inline-flex min-h-6 w-max items-center text-body text-fg underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg';
 ---
 
 <PageLayout

@@ -119,15 +119,15 @@ Aturan:
 │   │                            #   pemeriksa jawaban), limits (batas pemakaian), chat (sisi browser: obrolan per tab,
 │   │                            #   body permintaan, membaca jawaban), eval (penilai uji T11.5); tanpa API Node
 │   ├── components/
-│   │   ├── layout/              # Header, Footer, LangSwitch, ThemeToggle, MobileMenu, SkipLink, StatsBeacon
-│   │   ├── ui/                  # Button, Chip, Label, MediaFrame, Icon, DownloadIcon, RichText (generik, tanpa domain)
+│   │   ├── layout/              # Header (pil), InfoBar, TopPanel (panel kanan), CursorLabel, LangSwitch, ThemeToggle, MobileMenu, SkipLink, StatsBeacon
+│   │   ├── ui/                  # Button, Chip, Label, Logo, DownloadIcon, RichText (generik, tanpa domain)
 │   │   ├── visuals/             # Frame, Cover (+ motifs/), Diagram, Result: SVG gambar proyek, hanya untuk visuals-template
 │   │   ├── home/                  # bagian beranda v2 (T18.3): urutan bagian di 12-v2.md §E2
 │   │   ├── hero/                  # Hero.astro + hero.ts (kanvas halftone), HalftoneImage.astro (gambar diam: hero, panel, wide)
 │   │   ├── journey/             # Journey.astro (timeline HTML), MilestoneDetail (dialog)
-│   │   ├── projects/            # ProjectRow + ProjectIndex (baris indeks, beranda), ProjectCard + ProjectGrid (kartu, /projects/ sampai T15.1),
-│   │   │                        #   ProjectFilter (cari + bidang), SelectedProjects
-│   │   ├── about/               # AboutSection, TimelineItem
+│   │   ├── projects/            # WorkRow (baris proyek yang membuka, dipakai bersama), ProjectIndex (/projects/), ProjectFigure (gambar),
+│   │   │                        #   ProjectFilter (cari + bidang), SelectedProjects (beranda)
+│   │   ├── about/               # AboutSection, TimelineItem, CoreRow
 │   │   ├── messages/            # Messages (kesan & pesan di beranda + ajakan, T9.4), MessageForm (formulir, T12.2),
 │   │   │                        #   MessageReview (antrean privat pemilik, T12.3)
 │   │   ├── assistant/           # AskWidget (chatbot di sudut, T11.4) + ask-panel.ts (dimuat saat diklik)
@@ -146,7 +146,7 @@ Aturan:
 │   │   ├── 404.astro, robots.txt.ts, assistant-knowledge.json.ts (sumber pengetahuan chatbot, hanya saat build)
 │   │   ├── og-template.astro    # templat gambar pratinjau (dipotret saat build)
 │   │   └── visuals-template/    # templat gambar proyek; hanya ada saat `bun run visuals` (VISUALS_TEMPLATE=1)
-│   ├── styles/                  # tokens.css, global.css, motion.css
+│   ├── styles/                  # tokens.css, global.css, motion.css, loader.css, transitions.css
 │   └── data/generated/          # output script build (di-gitignore)
 ├── services/stats/              # service statistik (Bun + bun:sqlite): store, handler, server; juga antrean kesan & pesan
 │                                #   (messages, messages-store: messages.sqlite terpisah, token, ADR 0017)
@@ -162,7 +162,7 @@ Aturan:
 │   └── eval/                    # assistant-cases.yaml: pertanyaan uji chatbot dengan model sungguhan (T11.5)
 ├── docker/                      # Dockerfile, Caddyfile, compose.yml, compose.dev.yml, deploy/ (timer, update, backup)
 ├── .pages.yml                   # editor browser Pages CMS untuk content/ (ADR 0011)
-└── .github/workflows/           # ci.yml, deploy.yml, case-study-drafts.yml, assistant-eval.yml (§5)
+└── .github/workflows/           # ci.yml, deploy.yml, case-study-drafts.yml, kind-words.yml, assistant-eval.yml (§5)
 ```
 
 ## 5. Alur build

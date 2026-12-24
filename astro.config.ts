@@ -30,7 +30,11 @@ export default defineConfig({
     // Dev only: forward stats calls to `bun run stats:dev` (production routes them through Caddy).
     server: { proxy: { '/api/stats': 'http://localhost:8787', '/api/messages': 'http://localhost:8787' } },
     // Never inline fonts as data: URIs; the CSP allows fonts from 'self' only (src/lib/security/csp.ts).
-    build: { assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined) },
+    build: {
+      assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined),
+      // Vite's own baseline; Astro builds for esnext, which leaves out -webkit-backdrop-filter (Safari < 18).
+      cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'],
+    },
   },
   server: {
     port: 4321,

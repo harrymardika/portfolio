@@ -137,12 +137,33 @@ test.describe('pill and side panel', () => {
     await expect(card).toHaveAttribute('open', '');
   });
 
-  test('other pages show the download cards only after scrolling', async ({ page }) => {
-    await page.goto('/projects/');
-    const cv = page.locator('[data-site-panel]').getByRole('link', { name: 'Download CV' });
-    await expect(cv).toBeHidden();
-    await page.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }));
-    await expect(cv).toBeVisible();
+  test('the cards fold away while reading down and come back on scroll up, hover, and focus', async ({
+    page,
+  }) => {
+    for (const path of ['/', '/projects/']) {
+      await page.goto(path);
+      const panel = page.locator('[data-site-panel]');
+      const cv = panel.getByRole('link', { name: 'Download CV' });
+      const contact = panel.getByRole('link', { name: 'Get in touch' });
+      const scrollTo = (top: number) =>
+        page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
+      // Away from the home page the cards also wait at the top, over the page's own heading.
+      if (path !== '/') await expect(cv).toBeHidden();
+      await scrollTo(1200);
+      await expect(cv).toBeHidden();
+      await expect(contact).toBeVisible();
+      await scrollTo(1000);
+      await expect(cv).toBeVisible();
+      await scrollTo(1300);
+      await expect(cv).toBeHidden();
+      await contact.focus();
+      await expect(cv).toBeVisible();
+      await contact.blur();
+      await expect(cv).toBeHidden();
+      await contact.hover();
+      await expect(cv).toBeVisible();
+      await page.mouse.move(400, 500);
+    }
   });
 });
 

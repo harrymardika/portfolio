@@ -43,6 +43,11 @@ const intro = localize(profile.projects.intro, locale);
 </PageLayout>
 
 <style is:global>
+  /* A search with few results must not shorten the page so much that the search box leaves the screen. */
+  [data-project-filter]:has([data-filter-clear]:not([hidden])) + [data-project-grid] {
+    min-height: 100svh;
+  }
+
   /* Keeps a focused row clear of the floating filter bar and the chat button (WCAG 2.4.11). */
   html:has([data-project-filter]) {
     scroll-padding-bottom: 12rem;

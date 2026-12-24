@@ -17,7 +17,7 @@ Alasan teknis: ADR 0003.
 
 Nama file stabil agar tautan tidak pernah rusak.
 
-Tombol unduh ada di hero beranda dan di halaman About (EN/ID), dengan atribut `download` dan `data-download="cv|portfolio"`.
+Tombol unduh ada di panel kanan setiap halaman, di bagian kontak beranda, dan di halaman About (EN/ID), dengan atribut `download` dan `data-download="cv|portfolio"`.
 
 ## 2. Aturan CV (ramah ATS)
 
@@ -42,7 +42,6 @@ Tombol unduh ada di hero beranda dan di halaman About (EN/ID), dengan atribut `d
 - Memakai token warna tema (hijau/amber). Boleh berisi gambar, dengan ukuran total < 3 MB.
 - **Gambar proyek (T17.4):** halaman proyek unggulan dan setiap kartu "More projects" (8 per halaman, maks. 16) memuat **sampul dan gambar hasil** dari `images`. Dicetak sebagai JPEG, karena Chromium menyalin JPEG apa adanya sedangkan WebP membengkak di dalam PDF.
 - **Studi kasus panjang** (isi > 2.500 karakter, mis. Decklify) memakai dua halaman: bagian pertama + diagram, lalu sisanya dalam dua kolom. `print.spec.ts` memastikan tidak ada teks yang terpotong.
-- 3D diganti gambar statis (render atau screenshot).
 
 ## 4. Kriteria kualitas
 

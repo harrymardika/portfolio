@@ -109,6 +109,6 @@ Website memakai `content/media/profile-web.webp` (latar krem, warna arang/krem),
 - **Fokus terlihat** untuk semua elemen interaktif, dengan navigasi keyboard.
 - **Target sentuh minimal 44 px** (tombol, tautan, chip yang bisa diklik).
 - **Gerakan menghormati `prefers-reduced-motion`**: marquee berhenti, jam tidak berkedip, animasi hero diam.
-- **Progressive enhancement:** halaman lengkap dan terbaca tanpa JS atau animasi. Animasi 2D dan 3D hanya tambahan.
+- **Progressive enhancement:** halaman lengkap dan terbaca tanpa JS atau animasi. Animasi hanya tambahan.
 - Setiap gambar punya `alt`; kanvas dekoratif diberi `aria-hidden="true"`.
 - Teks dan latar wajib lolos kontras (§3).

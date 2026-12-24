@@ -168,6 +168,13 @@ const rowClass =
     clip-path: inset(0);
   }
 
+  /* Browsers without the Popover API would show the menu all the time. */
+  @supports not selector(:popover-open) {
+    .site-menu {
+      display: none;
+    }
+  }
+
   /* The panel continues the pill: square the pill's lower corners while it is open. */
   :global([data-site-pill]:has(.site-menu:popover-open) [data-pill-bg]) {
     border-radius: 4px 4px 0 0;

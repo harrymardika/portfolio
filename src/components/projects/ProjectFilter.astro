@@ -124,7 +124,9 @@ const t = UI[locale];
   /* Room for the focus ring inside the scroller. */
   .chips {
     scrollbar-width: none;
-    padding: 2px;
+    /* The fade says there is more to the side; the padding lets the last chip scroll clear of it. */
+    padding: 2px 1.25rem 2px 2px;
+    mask-image: linear-gradient(to right, black calc(100% - 1.25rem), transparent);
   }
 
   .chip,

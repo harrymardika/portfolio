@@ -51,14 +51,6 @@ export function matchesSearch(text: string, query: string): boolean {
     .every((word) => haystack.includes(word));
 }
 
-/** A project on the home page's sorting line (T13.6): what the 3D card shows and where it goes. */
-export interface SortingCard {
-  readonly title: string;
-  readonly href: string;
-  readonly year: string;
-  /** Category id: the bin the card is sorted into. */
-  readonly bin: string;
-}
 
 /**
  * Cards and bins for the sorting line: projects that belong to a category, in the order given

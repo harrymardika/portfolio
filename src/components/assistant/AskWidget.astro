@@ -199,7 +199,7 @@ const examples = [t['ask.example1'], t['ask.example2'], t['ask.example3']];
       root.hidden = false;
       document.documentElement.dataset['ask'] = 'on';
     };
-    // After the page and its 3D have loaded, so the check never competes with the first paint.
+    // After the page has loaded, so the check never competes with the first paint.
     const start = (): void => {
       if ('requestIdleCallback' in window) requestIdleCallback(() => void reveal(), { timeout: 3_000 });
       else setTimeout(() => void reveal(), 1_500);
