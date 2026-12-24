@@ -68,9 +68,9 @@ Tiga gambar per studi kasus (sampul, diagram, hasil), jujur dan dibuat skrip; ti
   - Kriteria: field `images` di frontmatter studi kasus (`src`, `alt` EN/ID, `kind`: `cover`/`diagram`/`result`) di skema + Pages CMS; galeri di halaman studi kasus (EN/ID, `loading="lazy"` di luar layar pertama, ukuran tetap tanpa CLS); sampul di daftar Projects; tes: setiap gambar ada filenya dan punya `alt` EN; dua gambar lama (reclaimyt, dompet-juara) dipakai; tes tidak mengasumsikan jumlah proyek.
 - [x] **T17.2** Skrip `scripts/generate-project-visuals.ts`: skrip dan 2 contoh selesai 2026-12-24, **gaya disetujui pemilik 2026-12-24**
   - Kriteria: pola `generate-og.ts` (halaman template Astro + Chromium Playwright → WebP), tanpa dependency baru; masukan `content/media/projects/<slug>/visuals.yaml` (motif sampul, simpul/panah diagram, data grafik) divalidasi skema; warna dari token desain; hasil di-commit; dijalankan ulang menghasilkan file yang sama; diuji pada 2 proyek dan ditinjau pemilik sebelum T17.3.
-- [ ] **T17.3** Isi gambar untuk semua studi kasus
+- [x] **T17.3** Isi gambar untuk semua studi kasus: selesai 2026-12-24, 36 studi kasus; gambar asli Reclaimyt dan Dompet Juara tetap dipakai; **menunggu tinjauan pemilik sebelum rilis**. Belum: draf AI (T8.2) belum membuat `visuals.yaml` sendiri, jadi draf baru harus diberi gambar sebelum di-merge (tes `tests/unit/visuals/` menolaknya)
   - Kriteria: setiap studi kasus terbit punya tepat 3 gambar; data diagram dan grafik hanya dari studi kasus/repo (sumber dicatat di `visuals.yaml`); tes "setiap studi kasus terbit punya 3 gambar" diaktifkan; dikerjakan per batch (±7 proyek) dan tiap batch ditinjau pemilik; draf AI baru (T8.2) ikut membuat `visuals.yaml`.
-- [ ] **T17.4** Portfolio PDF bergambar
+- [x] **T17.4** Portfolio PDF bergambar: selesai 2026-12-24 (10 halaman, ±1,6 MB); sekalian memperbaiki isi Decklify yang terpotong
   - Kriteria: setiap proyek di Portfolio PDF EN/ID menampilkan sampul dan gambar hasil (diagram bila muat); ukuran PDF wajar (target dicatat di `docs/09-pdf-generation.md`); CV PDF dan tujuh varian tetap tanpa gambar (ATS); tes PDF diperbarui.
 
 ---

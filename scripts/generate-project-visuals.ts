@@ -31,8 +31,14 @@ if (unknown.length > 0) {
   console.error(`Visuals: no visuals.yaml for ${unknown.join(', ')}`);
   process.exit(1);
 }
-// Fail on a bad file before spending time on the build.
-for (const slug of available) readVisuals(ROOT, slug);
+// Fail on a bad file before spending time on the build. Kinds the file leaves out have a real picture.
+const kinds = new Map(
+  available.map((slug) => {
+    const visuals = readVisuals(ROOT, slug);
+    return [slug, VISUAL_KINDS.filter((kind) => visuals[kind])] as const;
+  }),
+);
+const kindsOf = (slug: string) => kinds.get(slug) ?? [];
 
 const target = (slug: string, kind: string) => join(dirname(visualsPath(ROOT, slug)), `${kind}.webp`);
 
@@ -42,7 +48,7 @@ const standIns = new Set<string>();
 const standIn = await sharp({ create: { width: 3, height: 2, channels: 3, background: 'black' } })
   .webp()
   .toBuffer();
-for (const path of available.flatMap((slug) => VISUAL_KINDS.map((kind) => target(slug, kind)))) {
+for (const path of available.flatMap((slug) => kindsOf(slug).map((kind) => target(slug, kind)))) {
   if (existsSync(path)) continue;
   await writeFile(path, standIn);
   standIns.add(path);
@@ -71,7 +77,7 @@ try {
       const response = await page.goto(url, { waitUntil: 'networkidle' });
       if (response?.status() !== 200) throw new Error(`${url} returned ${response?.status()}`);
       await page.evaluate(() => document.fonts.ready);
-      for (const kind of VISUAL_KINDS) {
+      for (const kind of kindsOf(slug)) {
         const png = await page.locator(`[data-visual="${kind}"]`).screenshot();
         const webp = await sharp(png).webp({ quality: 88, effort: 6, smartSubsample: true }).toBuffer();
         await writeFile(target(slug, kind), webp);

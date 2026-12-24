@@ -13,6 +13,22 @@ metrics:
 links:
   live: https://harry.mardika.my.id
   repo: https://github.com/harrymardika/portfolio
+images:
+  - src: media/projects/portfolio-site/cover.webp
+    alt:
+      en: "Abstract picture of several sources merging into one block that feeds an ordered grid"
+      id: "Gambar abstrak beberapa sumber yang menyatu dalam satu blok lalu mengisi kisi yang teratur"
+    kind: cover
+  - src: media/projects/portfolio-site/diagram.webp
+    alt:
+      en: "Build and deploy: YAML and Markdown content checked by Zod, built by Astro into the site and PDFs, tested in CI, published as Docker images, and served through a Cloudflare Tunnel"
+      id: "Build dan deploy: konten YAML dan Markdown diperiksa Zod, dibangun Astro menjadi situs dan PDF, diuji di CI, diterbitkan sebagai image Docker, dan disajikan lewat Cloudflare Tunnel"
+    kind: diagram
+  - src: media/projects/portfolio-site/result.webp
+    alt:
+      en: "List of results: Lighthouse performance of at least 90, accessibility and SEO of at least 95, and A+ on Mozilla HTTP Observatory"
+      id: "Daftar hasil: performa Lighthouse minimal 90, aksesibilitas dan SEO minimal 95, serta A+ di Mozilla HTTP Observatory"
+    kind: result
 featured: false
 draft: false
 ---

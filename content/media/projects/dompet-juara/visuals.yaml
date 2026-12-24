@@ -1,0 +1,19 @@
+# Pictures of this case study: bun run visuals dompet-juara
+cover:
+  motif: clusters
+  label: Spending habits
+  source: content/projects/dompet-juara.md#approach
+diagram:
+  label: ML pipeline
+  source: content/projects/dompet-juara.md#approach
+  nodes:
+    - { id: records, label: Records, note: income and expenses, col: 0, row: 0 }
+    - { id: prep, label: Data prep, col: 1, row: 0 }
+    - { id: model, label: Classifier, note: TensorFlow, col: 2, row: 0 }
+    - { id: serve, label: FastAPI, note: serves the model, col: 2, row: 1 }
+    - { id: tips, label: Tips, note: personalized, col: 1, row: 1 }
+  edges:
+    - { from: records, to: prep }
+    - { from: prep, to: model }
+    - { from: model, to: serve }
+    - { from: serve, to: tips }

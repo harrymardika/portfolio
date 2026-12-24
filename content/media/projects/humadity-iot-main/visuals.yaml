@@ -1,0 +1,27 @@
+# Pictures of this case study: bun run visuals humadity-iot-main
+cover:
+  motif: pipeline
+  label: Sensor to API
+  source: content/projects/humadity-iot-main.md#summary
+diagram:
+  label: Architecture
+  source: content/projects/humadity-iot-main.md#approach
+  nodes:
+    - { id: dht11, label: DHT11, note: "temperature, humidity", col: 0, row: 0 }
+    - { id: esp32, label: ESP32, note: "C++, NTP time", col: 1, row: 0 }
+    - { id: http-post, label: HTTP POST, note: every 2 seconds, col: 2, row: 0 }
+    - { id: mqtt, label: MQTT, note: alternative route, col: 1, row: 1 }
+    - { id: flask-api, label: Flask API, note: latest reading, col: 2, row: 1 }
+  edges:
+    - { from: dht11, to: esp32 }
+    - { from: esp32, to: http-post }
+    - { from: esp32, to: mqtt }
+    - { from: http-post, to: flask-api }
+result:
+  type: list
+  label: What it delivers
+  items:
+    - { label: ESP32 firmware with NTP time, source: content/projects/humadity-iot-main.md#result }
+    - { label: Handles invalid sensor readings, source: content/projects/humadity-iot-main.md#result }
+    - { label: Flask REST API, source: content/projects/humadity-iot-main.md#result }
+    - { label: MQTT client as an alternative, source: content/projects/humadity-iot-main.md#result }

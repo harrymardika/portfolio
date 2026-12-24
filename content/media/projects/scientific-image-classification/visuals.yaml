@@ -1,0 +1,26 @@
+# Pictures of this case study: bun run visuals scientific-image-classification
+cover:
+  motif: class-grid
+  label: Scientific images
+  source: content/projects/scientific-image-classification.md#summary
+diagram:
+  label: Workflow
+  source: content/projects/scientific-image-classification.md#approach
+  nodes:
+    - { id: images, label: Images, note: six classes, col: 0, row: 0 }
+    - { id: balancing, label: Balancing, note: "2,000 per big class", col: 1, row: 0 }
+    - { id: augmentation, label: Augmentation, note: tf.data, col: 2, row: 0 }
+    - { id: mobilenetv2, label: MobileNetV2, note: transfer learning, col: 2, row: 1 }
+    - { id: exports, label: Exports, note: "TF-Lite, TF.js", col: 1, row: 1 }
+  edges:
+    - { from: images, to: balancing }
+    - { from: balancing, to: augmentation }
+    - { from: augmentation, to: mobilenetv2 }
+    - { from: mobilenetv2, to: exports }
+result:
+  type: bars
+  label: Result
+  max: 100
+  note: Across six scientific image classes
+  items:
+    - { label: Test accuracy, value: 96.34, display: "96.34%", source: content/projects/scientific-image-classification.md#result }

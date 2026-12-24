@@ -1,0 +1,27 @@
+# Pictures of this case study: bun run visuals prediction-world-cup
+cover:
+  motif: clusters
+  label: Road to the final
+  source: content/projects/prediction-world-cup.md#summary
+diagram:
+  label: Workflow
+  source: content/projects/prediction-world-cup.md#approach
+  nodes:
+    - { id: matches, label: Matches, note: since August 2018, col: 0, row: 0 }
+    - { id: fifa-rankings, label: FIFA rankings, note: merged by date, col: 1, row: 0 }
+    - { id: team-form, label: Team form, note: engineered features, col: 2, row: 0 }
+    - { id: random-forest, label: Random Forest, note: "tuned, GridSearchCV", col: 2, row: 1 }
+    - { id: tournament, label: Tournament, note: simulated bracket, col: 1, row: 1 }
+  edges:
+    - { from: matches, to: fifa-rankings }
+    - { from: fifa-rankings, to: team-form }
+    - { from: team-form, to: random-forest }
+    - { from: random-forest, to: tournament }
+result:
+  type: bars
+  label: Random Forest accuracy
+  max: 100
+  note: "3,695 engineered matches"
+  items:
+    - { label: Test, value: 70.5, display: "70.50%", source: content/projects/prediction-world-cup.md#result }
+    - { label: Training, value: 84.34, display: "84.34%", source: content/projects/prediction-world-cup.md#result }

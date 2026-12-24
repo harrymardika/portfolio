@@ -29,6 +29,22 @@ metrics:
       id: Sampel Data Latih
 links:
   repo: https://github.com/harrymardika/video-emotion-cls
+images:
+  - src: media/projects/video-emotion-cls/cover.webp
+    alt:
+      en: "Abstract heatmap of squares with two warm areas, one square outlined"
+      id: "Peta panas abstrak dari kotak-kotak dengan dua area pekat, satu kotak diberi garis tepi"
+    kind: cover
+  - src: media/projects/video-emotion-cls/diagram.webp
+    alt:
+      en: "Multimodal pipeline: visual, audio, and transcription features feed a CatBoost and voting ensemble that predicts one of 8 emotions"
+      id: "Alur multimodal: fitur visual, audio, dan transkripsi masuk ke ensemble CatBoost dan voting yang memprediksi satu dari 8 emosi"
+    kind: diagram
+  - src: media/projects/video-emotion-cls/result.webp
+    alt:
+      en: "Bar chart of the voting classifier: 41% validation accuracy and an F1-score of 0.254 over 8 imbalanced classes"
+      id: "Grafik batang voting classifier: akurasi validasi 41% dan F1-score 0,254 pada 8 kelas yang tidak seimbang"
+    kind: result
 featured: false
 draft: false
 ---

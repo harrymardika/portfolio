@@ -25,6 +25,22 @@ metrics:
       id: sampel pengujian
 links:
   repo: https://github.com/harrymardika/sentiment-analysis-hatred-speech
+images:
+  - src: media/projects/sentiment-analysis-hatred-speech/cover.webp
+    alt:
+      en: "Abstract rows of word blocks like posts, one run of words highlighted"
+      id: "Baris balok kata abstrak seperti unggahan, satu rangkaian kata disorot"
+    kind: cover
+  - src: media/projects/sentiment-analysis-hatred-speech/diagram.webp
+    alt:
+      en: "Workflow: raw tweets are cleaned, labeled with VADER, balanced to 6,000 per class, and used to compare BERT, RNN, LSTM, and Deep CNN"
+      id: "Alur kerja: tweet mentah dibersihkan, diberi label dengan VADER, diseimbangkan menjadi 6.000 per kelas, lalu dipakai membandingkan BERT, RNN, LSTM, dan Deep CNN"
+    kind: diagram
+  - src: media/projects/sentiment-analysis-hatred-speech/result.webp
+    alt:
+      en: "List of results: cleaning built for social media text, 6,000 samples per class, and four architectures compared"
+      id: "Daftar hasil: pembersihan khusus teks media sosial, 6.000 sampel per kelas, dan empat arsitektur dibandingkan"
+    kind: result
 featured: false
 draft: false
 ---

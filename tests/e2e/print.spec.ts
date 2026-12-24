@@ -79,8 +79,21 @@ for (const path of ['/print/portfolio/', '/id/print/portfolio/']) {
   }) => {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Harry Mardika');
-    // Cover + profile + journey + 3 featured + more projects + skills/contact.
-    await expect(page.locator('.pf-page')).toHaveCount(8);
+    // Cover + profile + journey + 3 featured (Decklify on two pages) + 2 × more projects + skills/contact.
+    await expect(page.locator('.pf-page')).toHaveCount(10);
+    // T17.4: a cover and a result on each featured page, and on every case study card.
+    for (const project of await page.locator('.pf-project').all())
+      await expect(project.locator('.pf-shots img')).toHaveCount(2);
+    // Nothing is cut off at the bottom of a page or a column.
+    const cut = await page
+      .locator('.pf-page, .pf-body')
+      .evaluateAll(
+        (boxes) =>
+          boxes.filter(
+            (box) => box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1,
+          ).length,
+      );
+    expect(cut).toBe(0);
     await expect(page.getByRole('img', { name: 'Harry Mardika' })).toBeVisible();
     await expect(page.locator('.pf-journey li')).toHaveCount(5);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');

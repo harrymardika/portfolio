@@ -29,6 +29,22 @@ metrics:
       id: Akurasi model CNN Custom
 links:
   repo: https://github.com/harrymardika/leukimia-detection
+images:
+  - src: media/projects/acute-lymphoblastic-leukemia-detection/cover.webp
+    alt:
+      en: "Abstract grid of pixel cells, one of them picked out by the classifier"
+      id: "Kisi abstrak berisi sel dari piksel, satu di antaranya dipilih oleh model klasifikasi"
+    kind: cover
+  - src: media/projects/acute-lymphoblastic-leukemia-detection/diagram.webp
+    alt:
+      en: "Workflow: 3,256 blood smear images are augmented, used to train two VGG16 models and a custom CNN, compared on accuracy, size, and speed, and shown in a Streamlit app"
+      id: "Alur kerja: 3.256 citra apusan darah diaugmentasi, dipakai melatih dua model VGG16 dan satu CNN kustom, dibandingkan dari akurasi, ukuran, dan kecepatan, lalu ditampilkan di aplikasi Streamlit"
+    kind: diagram
+  - src: media/projects/acute-lymphoblastic-leukemia-detection/result.webp
+    alt:
+      en: "Bar chart of accuracy: fine-tuned VGG16 98.62%, baseline VGG16 98.31%, and custom CNN 95.0%"
+      id: "Grafik batang akurasi: VGG16 fine-tuned 98,62%, VGG16 baseline 98,31%, dan CNN kustom 95,0%"
+    kind: result
 featured: false
 draft: false
 ---

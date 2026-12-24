@@ -29,6 +29,22 @@ metrics:
       id: unique movies
 links:
   repo: https://github.com/harrymardika/netflix-big-data-analytics
+images:
+  - src: media/projects/netflix-prize-data-warehouse-recommender/cover.webp
+    alt:
+      en: "Abstract picture of four sources merging into one block that feeds an ordered grid"
+      id: "Gambar abstrak empat sumber yang menyatu dalam satu blok lalu mengisi kisi yang teratur"
+    kind: cover
+  - src: media/projects/netflix-prize-data-warehouse-recommender/diagram.webp
+    alt:
+      en: "Architecture: more than 100 million ratings go through a resumable PySpark ETL into a PostgreSQL star schema that feeds graph analytics and SVD and ALS recommenders"
+      id: "Arsitektur: lebih dari 100 juta penilaian melewati ETL PySpark yang bisa dilanjutkan ke skema bintang PostgreSQL yang memasok analitik graf serta rekomendasi SVD dan ALS"
+    kind: diagram
+  - src: media/projects/netflix-prize-data-warehouse-recommender/result.webp
+    alt:
+      en: "List of results: ETL with automatic checkpoints, a star-schema data warehouse, TruncatedSVD and ALS models, and Docker Compose for the full stack"
+      id: "Daftar hasil: ETL dengan checkpoint otomatis, gudang data berskema bintang, model TruncatedSVD dan ALS, serta Docker Compose untuk seluruh sistem"
+    kind: result
 featured: false
 draft: false
 ---

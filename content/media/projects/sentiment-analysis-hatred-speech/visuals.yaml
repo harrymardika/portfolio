@@ -1,0 +1,26 @@
+# Pictures of this case study: bun run visuals sentiment-analysis-hatred-speech
+cover:
+  motif: text
+  label: "Tweets, screened"
+  source: content/projects/sentiment-analysis-hatred-speech.md#summary
+diagram:
+  label: Workflow
+  source: content/projects/sentiment-analysis-hatred-speech.md#approach
+  nodes:
+    - { id: raw-tweets, label: Raw tweets, col: 0, row: 0 }
+    - { id: cleaning, label: Cleaning, note: "emoji, contractions", col: 1, row: 0 }
+    - { id: labels, label: Labels, note: VADER, col: 2, row: 0 }
+    - { id: balancing, label: Balancing, note: "6,000 per class", col: 2, row: 1 }
+    - { id: four-models, label: Four models, note: "BERT, RNN, LSTM, CNN", col: 1, row: 1 }
+  edges:
+    - { from: raw-tweets, to: cleaning }
+    - { from: cleaning, to: labels }
+    - { from: labels, to: balancing }
+    - { from: balancing, to: four-models }
+result:
+  type: list
+  label: What it delivers
+  items:
+    - { label: Cleaning built for social media, source: content/projects/sentiment-analysis-hatred-speech.md#result }
+    - { label: "6,000 samples per class", source: content/projects/sentiment-analysis-hatred-speech.md#result }
+    - { label: Four architectures compared, source: content/projects/sentiment-analysis-hatred-speech.md#result }

@@ -17,6 +17,22 @@ tags:
 metrics: []
 links:
   repo: https://github.com/harrymardika/bitcoin-prediction
+images:
+  - src: media/projects/bitcoin-prediction/cover.webp
+    alt:
+      en: "Abstract pixel columns like a price history, followed by the days still to predict"
+      id: "Kolom piksel abstrak seperti riwayat harga, diikuti hari-hari yang akan diprediksi"
+    kind: cover
+  - src: media/projects/bitcoin-prediction/diagram.webp
+    alt:
+      en: "Diagram: 3,380 days of Bitcoin data become features for an LSTM and a CNN-LSTM, which are compared with MAE, RMSE, and MAPE"
+      id: "Diagram: 3.380 hari data Bitcoin menjadi fitur untuk LSTM dan CNN-LSTM, yang dibandingkan dengan MAE, RMSE, dan MAPE"
+    kind: diagram
+  - src: media/projects/bitcoin-prediction/result.webp
+    alt:
+      en: "List of results: a dataset of 3,380 rows with 21 features, LSTM and CNN-LSTM models, one held-out test set for both, and predicted versus actual charts"
+      id: "Daftar hasil: dataset 3.380 baris dengan 21 fitur, model LSTM dan CNN-LSTM, satu data uji yang sama, serta grafik prediksi dan harga asli"
+    kind: result
 featured: false
 draft: false
 ---

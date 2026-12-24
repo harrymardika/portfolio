@@ -29,6 +29,22 @@ metrics:
       id: Validation loss pada epoch terbaik
 links:
   repo: https://github.com/harrymardika/NLP-BinaryClassification
+images:
+  - src: media/projects/nlp-binaryclassification/cover.webp
+    alt:
+      en: "Abstract rows of word blocks like a review, one run of words highlighted"
+      id: "Baris balok kata abstrak seperti ulasan, satu rangkaian kata disorot"
+    kind: cover
+  - src: media/projects/nlp-binaryclassification/diagram.webp
+    alt:
+      en: "Model: 50,000 IMDB reviews are cleaned with NLTK, padded to 100 tokens, and passed to a Bidirectional LSTM that predicts positive or negative"
+      id: "Model: 50.000 ulasan IMDB dibersihkan dengan NLTK, disamakan menjadi 100 token, lalu masuk ke Bidirectional LSTM yang memprediksi positif atau negatif"
+    kind: diagram
+  - src: media/projects/nlp-binaryclassification/result.webp
+    alt:
+      en: "Bar chart: best validation accuracy of 87.90% at epoch 3, with a validation loss of 0.3241"
+      id: "Grafik batang: akurasi validasi terbaik 87,90% pada epoch 3, dengan validation loss 0,3241"
+    kind: result
 featured: false
 draft: false
 ---

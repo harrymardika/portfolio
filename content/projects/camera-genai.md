@@ -20,6 +20,22 @@ tags:
   - RTSP
 links:
   repo: https://github.com/harrymardika/camera-genai
+images:
+  - src: media/projects/camera-genai/cover.webp
+    alt:
+      en: "Abstract picture of three groups of pixels framed by detection boxes, one of them flagged"
+      id: "Gambar abstrak tiga kelompok piksel dalam kotak deteksi, satu di antaranya ditandai"
+    kind: cover
+  - src: media/projects/camera-genai/diagram.webp
+    alt:
+      en: "Pipeline: a local or RTSP camera is sampled every 500 ms, frames go to the Gemini API, and its JSON answer is drawn as boxes on the live view with OpenCV"
+      id: "Alur: kamera lokal atau RTSP diambil sampelnya setiap 500 ms, frame dikirim ke Gemini API, dan jawaban JSON digambar sebagai kotak pada tampilan langsung dengan OpenCV"
+    kind: diagram
+  - src: media/projects/camera-genai/result.webp
+    alt:
+      en: "List of results: zero-shot anomaly detection, frames sampled at 2 fps, JSON with priority labels, and live boxes without UI freezes"
+      id: "Daftar hasil: deteksi anomali zero-shot, sampel 2 frame per detik, JSON dengan label prioritas, dan kotak langsung tanpa antarmuka macet"
+    kind: result
 featured: false
 draft: false
 ---

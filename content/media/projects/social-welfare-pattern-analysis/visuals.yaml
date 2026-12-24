@@ -1,0 +1,27 @@
+# Pictures of this case study: bun run visuals social-welfare-pattern-analysis
+cover:
+  motif: clusters
+  label: "Provinces, grouped"
+  source: content/projects/social-welfare-pattern-analysis.md#summary
+diagram:
+  label: Workflow
+  source: content/projects/social-welfare-pattern-analysis.md#approach
+  nodes:
+    - { id: four-datasets, label: Four datasets, note: "wages, poverty, spend", col: 0, row: 0 }
+    - { id: preprocessing, label: Preprocessing, note: "KNN, min-max", col: 1, row: 0 }
+    - { id: k-means, label: K-Means, note: "9 clusters", col: 2, row: 0 }
+    - { id: classifiers, label: Classifiers, note: predict the cluster, col: 2, row: 1 }
+    - { id: key-features, label: Key features, note: what matters most, col: 1, row: 1 }
+  edges:
+    - { from: four-datasets, to: preprocessing }
+    - { from: preprocessing, to: k-means }
+    - { from: k-means, to: classifiers }
+    - { from: classifiers, to: key-features }
+result:
+  type: bars
+  label: Result
+  max: 1
+  note: F1 is for predicting the K-Means clusters
+  items:
+    - { label: "Silhouette, 9 clusters", value: 0.719, display: "0.719", source: content/projects/social-welfare-pattern-analysis.md#result }
+    - { label: Classifier F1-score, value: 1, display: "1.0", source: content/projects/social-welfare-pattern-analysis.md#result }

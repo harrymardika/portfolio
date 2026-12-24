@@ -1,0 +1,25 @@
+# Pictures of this case study: bun run visuals movie-recommendation-system
+cover:
+  motif: clusters
+  label: Movies you may like
+  source: content/projects/movie-recommendation-system.md#summary
+diagram:
+  label: Two approaches
+  source: content/projects/movie-recommendation-system.md#approach
+  nodes:
+    - { id: ratings-data, label: Ratings data, note: "9,742 movies", col: 0, row: 0 }
+    - { id: content-based, label: Content-based, note: cosine similarity, col: 1, row: 0 }
+    - { id: collaborative, label: Collaborative, note: "K-Means, deep learning", col: 1, row: 1 }
+    - { id: suggestions, label: Suggestions, note: by genre and by taste, col: 2, row: 0 }
+  edges:
+    - { from: ratings-data, to: content-based }
+    - { from: ratings-data, to: collaborative }
+    - { from: content-based, to: suggestions }
+    - { from: collaborative, to: suggestions }
+result:
+  type: list
+  label: What it delivers
+  items:
+    - { label: Suggestions by genre similarity, source: content/projects/movie-recommendation-system.md#result }
+    - { label: Suggestions by rating behavior, source: content/projects/movie-recommendation-system.md#approach }
+    - { label: "100,836 ratings, 610 users", source: content/projects/movie-recommendation-system.md#result }

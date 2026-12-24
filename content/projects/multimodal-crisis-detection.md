@@ -12,6 +12,22 @@ metrics:
   - { value: "−35%", label: { en: false negatives, id: false negative } }
 links:
   repo: https://github.com/harrymardika/suicide-crisis-detection
+images:
+  - src: media/projects/multimodal-crisis-detection/cover.webp
+    alt:
+      en: "Abstract heatmap of squares with two warm areas, one square outlined"
+      id: "Peta panas abstrak dari kotak-kotak dengan dua area pekat, satu kotak diberi garis tepi"
+    kind: cover
+  - src: media/projects/multimodal-crisis-detection/diagram.webp
+    alt:
+      en: "Pipeline: facial emotion and body pose from MobileNetV3 and Indonesian speech from an NLP pipeline are fused, quantized to 8-bit, and run on a Hailo-8L chip"
+      id: "Alur: emosi wajah dan pose tubuh dari MobileNetV3 serta ucapan bahasa Indonesia dari pipeline NLP digabungkan, dikuantisasi ke 8-bit, dan berjalan di chip Hailo-8L"
+    kind: diagram
+  - src: media/projects/multimodal-crisis-detection/result.webp
+    alt:
+      en: "Bar chart: 92.5% accuracy, AUC 0.96, and F1 0.92, with 35% fewer life-critical false negatives"
+      id: "Grafik batang: akurasi 92,5%, AUC 0,96, dan F1 0,92, dengan false negative kritis berkurang 35%"
+    kind: result
 featured: true
 order: 3
 draft: false

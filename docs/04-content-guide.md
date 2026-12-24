@@ -200,6 +200,8 @@ Lalu daftarkan ketiganya di `images` pada frontmatter studi kasus (dengan `alt`)
 | `diagram` | `label`, `source`, `nodes` (2–7; `id`, `label` ≤ 15 huruf, `note` ≤ 22 huruf, `col` 0–2, `row` 0–2), `edges` (`from`, `to`). Simpul **terakhir** di daftar diwarnai penuh (hasil akhir) |
 | `result` | `type: bars` (`label`, `max`, `note`, 1–3 `items`: `label`, `value`, `display`, `source`) atau `type: list` untuk proyek **tanpa angka** (2–4 `items`: `label`, `source`) |
 
+`diagram` atau `result` boleh **dihilangkan** bila studi kasus memakai gambar asli untuk jenis itu (sketsa, foto prototipe, screenshot; mis. Reclaimyt dan Dompet Juara).
+
 **Motif sampul:** `class-grid` (klasifikasi), `detection` (deteksi objek), `time-series` (prakiraan), `text` (NLP), `pipeline` (alur data/ETL/IoT), `chat` (chatbot), `heatmap` (analisis/interpretasi), `clusters` (pengelompokan/rekomendasi). Sampul abstrak: tidak boleh menyerupai screenshot atau data asli.
 
 **Jujur (wajib):** setiap angka dan klaim harus tertulis di studi kasus atau repo. `source` menunjuk ke `content/projects/<slug>.md#<bagian>` (judul bagian, atau nama field frontmatter seperti `summary`/`metrics`) atau URL `https://github.com/...`. `display` ditulis persis seperti di studi kasus; tes `tests/unit/visuals/` memeriksanya. Teks di gambar berbahasa Inggris dan sesingkat mungkin; penjelasan EN/ID ada di `alt`.

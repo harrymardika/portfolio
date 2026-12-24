@@ -29,6 +29,22 @@ metrics:
       id: Konfigurasi model dievaluasi
 links:
   repo: https://github.com/harrymardika/gold-price-prediction
+images:
+  - src: media/projects/gold-price-prediction/cover.webp
+    alt:
+      en: "Abstract pixel columns like a price history, followed by the years still to predict"
+      id: "Kolom piksel abstrak seperti riwayat harga, diikuti tahun-tahun yang akan diprediksi"
+    kind: cover
+  - src: media/projects/gold-price-prediction/diagram.webp
+    alt:
+      en: "Workflow: 30 years of data with 15 variables, PCA and feature selection, more than 70 model configurations, tuning with cross-validation, and Lasso LARS as the best model"
+      id: "Alur kerja: data 30 tahun dengan 15 variabel, PCA dan seleksi fitur, lebih dari 70 konfigurasi model, penyetelan dengan validasi silang, dan Lasso LARS sebagai model terbaik"
+    kind: diagram
+  - src: media/projects/gold-price-prediction/result.webp
+    alt:
+      en: "Bar chart of R² scores: Lasso LARS 0.9899 and Gradient Boosting 0.9609"
+      id: "Grafik batang skor R²: Lasso LARS 0,9899 dan Gradient Boosting 0,9609"
+    kind: result
 featured: false
 draft: false
 ---

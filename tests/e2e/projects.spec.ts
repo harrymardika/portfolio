@@ -347,11 +347,11 @@ for (const study of withImages) {
   });
 }
 
-for (const path of [
+for (const path of new Set([
   '/projects/',
   '/id/projects/decklify/',
   ...withImages.slice(0, 1).map((study) => `/id/projects/${study.slug}/`),
-]) {
+])) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`${path} has no serious accessibility violations (${colorScheme})`, async ({ page }) => {
       await setTheme(page, colorScheme);

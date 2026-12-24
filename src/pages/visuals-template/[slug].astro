@@ -34,10 +34,14 @@ const { cover, diagram, result } = readVisuals(process.cwd(), slug);
   <Frame kind="cover" label={cover.label}>
     <Cover cover={cover} seed={seedFrom(slug)} />
   </Frame>
-  <Frame kind="diagram" label={diagram.label}>
-    <Diagram diagram={diagram} />
-  </Frame>
-  <Frame kind="result" label={result.label}>
-    <Result result={result} />
-  </Frame>
+  {diagram && (
+    <Frame kind="diagram" label={diagram.label}>
+      <Diagram diagram={diagram} />
+    </Frame>
+  )}
+  {result && (
+    <Frame kind="result" label={result.label}>
+      <Result result={result} />
+    </Frame>
+  )}
 </BaseLayout>
