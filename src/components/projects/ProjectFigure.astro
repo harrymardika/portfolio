@@ -1,6 +1,7 @@
 ---
 /**
- * One case study image (T17.1, D25; v2 layout T18.4). Width and height come from the file, so the page
+ * One case study image (T17.1, D25; v2.1 layout T19.8), always at its own ratio so nothing is cropped.
+ * A lazy picture fades in over a placeholder block (data-media); the eager cover does not wait for scripts. Width and height come from the file, so the page
  * does not shift while it loads; responsive widths stay within the original size. A gallery picture
  * (diagram or result) gets its kind as a mono caption, `[ DIAGRAM ]` or `[ RESULT ]`.
  */
@@ -21,8 +22,8 @@ interface Props {
 const { locale, image, eager = false } = Astro.props;
 const t = UI[locale];
 const source = contentImage(image.src);
-// Sharp for 2x screens: the original width stands in for 1520 when the file is smaller.
-const widths = [...new Set([480, 760, 1520].map((width) => Math.min(width, source.width)))];
+// Sharp for 2x screens: the original width stands in for 2400 when the file is smaller.
+const widths = [...new Set([480, 760, 1520, 2400].map((width) => Math.min(width, source.width)))];
 // The cover opens the page without a caption; diagrams and results are labelled by kind.
 const caption =
   image.kind === 'diagram'
@@ -32,13 +33,13 @@ const caption =
       : undefined;
 ---
 
-<figure class="grid gap-3" data-project-image={image.kind}>
-  <div class="overflow-hidden border border-line bg-pill">
+<figure class="grid content-start gap-3" data-project-image={image.kind}>
+  <div class="bg-placeholder" data-media={eager ? undefined : ''}>
     <Image
       src={source}
       alt={localize(image.alt, locale)}
       widths={widths}
-      sizes="(min-width: 1120px) 1120px, 100vw"
+      sizes={eager ? '100vw' : '(min-width: 768px) 50vw, 100vw'}
       loading={eager ? 'eager' : 'lazy'}
       fetchpriority={eager ? 'high' : undefined}
       decoding="async"

@@ -28,17 +28,23 @@ const intro = localize(profile.projects.intro, locale);
   description={intro}
   profile={profile}
 >
-  <section class="ll-container grid gap-12 py-16 md:py-24">
-    <header class="grid gap-7">
+  <section class="ll-container pt-32 pb-16 md:pt-44 md:pb-24">
+    <header class="grid justify-items-center gap-7 pb-16 text-center md:pb-32">
       <Label>{`${items.length} ${t['projects.countLabel']}`}</Label>
-      <div class="flex flex-col gap-8 md:flex-row md:items-end md:justify-between md:gap-12">
-        <h1 class="font-display text-display uppercase">{t['projects.title']}.</h1>
-        <p class="max-w-[380px] text-lead md:text-right">{intro}</p>
-      </div>
+      <h1 class="font-display text-display uppercase">{t['projects.title']}.</h1>
+      <p class="max-w-[380px] text-lead">{intro}</p>
     </header>
-    <div class="grid gap-8">
+    <!-- The filter is first in the DOM and last on screen (order), so it can stick to the bottom. -->
+    <div class="flex flex-col">
       {items.length > 1 && <ProjectFilter locale={locale} categories={filters} total={items.length} />}
       <ProjectIndex locale={locale} items={items} headingLevel={2} categories={categories} />
     </div>
   </section>
 </PageLayout>
+
+<style is:global>
+  /* Keeps a focused row clear of the floating filter bar and the chat button (WCAG 2.4.11). */
+  html:has([data-project-filter]) {
+    scroll-padding-bottom: 12rem;
+  }
+</style>

@@ -1,12 +1,13 @@
 ---
 /**
- * Project case study (T18.4 layout, docs/12-v2.md §E2). Indonesian pages render the translation in
+ * Project case study (T19.8 layout, docs/13-v2-fidelity.md §1.13). Indonesian pages render the translation in
  * content/projects/id/ (T9.3); until a case study has one, they show the English body with a note and
  * lang="en" for screen readers. The page ends with a link to the next case study in the site's order.
  */
 import { render } from 'astro:content';
 
 import ProjectFigure from '@/components/projects/ProjectFigure.astro';
+import Button from '@/components/ui/Button.astro';
 import Chip from '@/components/ui/Chip.astro';
 import Label from '@/components/ui/Label.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
@@ -56,6 +57,7 @@ const links = (
     ['repo', t['projects.repo']],
   ] as const
 ).flatMap(([key, label]) => (project.links[key] ? [{ href: project.links[key], label }] : []));
+const factRow = 'grid grid-cols-[5.5rem_minmax(0,1fr)] gap-4 border-t border-line py-3';
 const site = requireSite(Astro.site);
 const jsonLd = [
   projectJsonLd({
@@ -75,89 +77,112 @@ const jsonLd = [
   profile={profile}
   jsonLd={jsonLd}
 >
-  <article class="ll-container grid gap-12 py-16 md:py-24">
-    <a
-      href={localizePath('/projects/', locale)}
-      class="w-max rounded-sm text-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-fg"
-    >
-      <span aria-hidden="true">←</span> <Label>{t['projects.back']}</Label>
-    </a>
+  <article class="ll-container grid grid-cols-[minmax(0,1fr)] gap-12 pt-4 pb-16 md:pb-24 lg:pt-28">
+    <div class="lg:fixed lg:top-4 lg:left-4 lg:z-40">
+      <Button href={localizePath('/projects/', locale)} variant="dark" arrow={false} scramble={false}>
+        <span class="flex items-center gap-2">
+          <svg
+            class="size-[7px] shrink-0"
+            viewBox="0 0 7 7"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.2"
+            stroke-linecap="square"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M6 6 1 1M1 5V1h4" />
+          </svg>
+          <span data-scramble>{t['projects.backToWork']}</span>
+        </span>
+      </Button>
+    </div>
     <header class="grid gap-8">
-      <h1 class="font-display text-display-lg uppercase">{heading}</h1>
-      <p class="max-w-[46ch] text-lead">{summary}</p>
-      <dl class="divide-y divide-line border-y border-line">
-        <div class="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-4 py-4 md:grid-cols-[8rem_minmax(0,1fr)]">
-          <dt class="font-mono text-label text-muted uppercase">{t['projects.role']}</dt>
-          <dd>{localize(project.role, locale)}</dd>
+      <h1 class="font-display text-display-lg break-words hyphens-auto uppercase lg:max-w-[75%]" lang="en">
+        {heading}
+      </h1>
+      <div class="h-px bg-line" data-reveal="draw"></div>
+      <div class="ll-grid gap-y-8">
+        <div class="col-span-full grid content-start gap-8 lg:col-span-5">
+          <p class="max-w-[46ch] text-body">{summary}</p>
+          <dl class="border-b border-line font-mono text-label">
+            <div class={factRow}>
+              <dt class="text-muted uppercase">{t['projects.role']}</dt>
+              <dd>{localize(project.role, locale)}</dd>
+            </div>
+            <div class={factRow}>
+              <dt class="text-muted uppercase">{t['projects.year']}</dt>
+              <dd class="tabular-nums">{project.year}</dd>
+            </div>
+            {result && (
+              <div class={factRow}>
+                <dt class="text-muted uppercase">{t['projects.result']}</dt>
+                <dd>
+                  <span class="tabular-nums">{localizeNumber(result.value, locale)}</span>{' '}
+                  <span class="text-muted">{localize(result.label, locale)}</span>
+                </dd>
+              </div>
+            )}
+            {project.tags.length > 0 && (
+              <div class={factRow}>
+                <dt class="text-muted uppercase">{t['projects.stack']}</dt>
+                <dd>
+                  <ul class="flex flex-wrap gap-1.5">
+                    {project.tags.map((tag) => (
+                      <li>
+                        <Chip>{tag}</Chip>
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            )}
+          </dl>
         </div>
-        <div class="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-4 py-4 md:grid-cols-[8rem_minmax(0,1fr)]">
-          <dt class="font-mono text-label text-muted uppercase">{t['projects.year']}</dt>
-          <dd class="tabular-nums">{project.year}</dd>
-        </div>
-        {result && (
-          <div class="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-4 py-4 md:grid-cols-[8rem_minmax(0,1fr)]">
-            <dt class="font-mono text-label text-muted uppercase">{t['projects.result']}</dt>
-            <dd class="grid gap-1">
-              <span class="font-display text-statement tabular-nums">
-                {localizeNumber(result.value, locale)}
-              </span>
-              <span class="font-mono text-label text-muted">{localize(result.label, locale)}</span>
-            </dd>
-          </div>
+        {links.length > 0 && (
+          <p class="col-span-full flex flex-wrap content-start gap-2 lg:col-span-6 lg:col-start-7 lg:justify-end">
+            {links.map((link) => (
+              <Button href={link.href} rel="noopener">
+                {link.label}
+              </Button>
+            ))}
+          </p>
         )}
-        {project.tags.length > 0 && (
-          <div class="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-4 py-4 md:grid-cols-[8rem_minmax(0,1fr)]">
-            <dt class="font-mono text-label text-muted uppercase">{t['projects.stack']}</dt>
-            <dd>
-              <ul class="flex flex-wrap gap-1.5">
-                {project.tags.map((tag) => (
-                  <li>
-                    <Chip>{tag}</Chip>
-                  </li>
-                ))}
-              </ul>
-            </dd>
-          </div>
-        )}
-      </dl>
-      {links.length > 0 && (
-        <p class="flex flex-wrap gap-3">
-          {links.map((link) => (
-            <a
-              href={link.href}
-              rel="noopener"
-              class="inline-flex min-h-11 items-center border border-fg px-5 font-mono text-label text-fg uppercase hover:bg-fg hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
-            >
-              {link.label} <span aria-hidden="true">↗</span>
-            </a>
-          ))}
-        </p>
-      )}
+      </div>
     </header>
     {cover && <ProjectFigure locale={locale} image={cover} eager />}
-    {body.isFallback && (
-      <p class="border border-line px-4 py-3 font-mono text-label text-muted">{t['projects.englishOnly']}</p>
-    )}
-    <div class="case-body prose max-w-[68ch]" lang={body.isFallback ? 'en' : undefined}>
-      <Content />
+    <div class="ll-grid gap-y-6">
+      {body.isFallback && (
+        <p class="col-span-full border border-line px-4 py-3 font-mono text-label text-muted lg:col-span-8 lg:col-start-3">
+          {t['projects.englishOnly']}
+        </p>
+      )}
+      <div
+        class="case-body prose col-span-full min-w-0 break-words lg:col-span-8 lg:col-start-3"
+        lang={body.isFallback ? 'en' : undefined}
+      >
+        <Content />
+      </div>
     </div>
     {gallery.length > 0 && (
-      <section class="grid gap-8" aria-labelledby="gallery-title">
+      <section class="grid gap-6" aria-labelledby="gallery-title">
         <Label as="h2" id="gallery-title">
           {t['projects.gallery']}
         </Label>
-        {gallery.map((image) => (
-          <ProjectFigure locale={locale} image={image} />
-        ))}
+        <div class="grid gap-6 md:grid-cols-2">
+          {gallery.map((image) => (
+            <ProjectFigure locale={locale} image={image} />
+          ))}
+        </div>
       </section>
     )}
     {next && (
       <a
         href={localizePath(`/projects/${next.id}/`, locale)}
-        class="group grid gap-3 border-t border-line pt-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-fg"
+        class="group grid gap-6 border-t border-line pt-8 pb-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-fg"
       >
         <Label>{t['projects.next']}</Label>
-        <span class="font-display text-statement-sm uppercase group-hover:underline underline-offset-4">
+        <span class="font-display text-display-lg break-words hyphens-auto uppercase underline-offset-4 group-hover:underline">
           {next.data.title}
         </span>
       </a>
@@ -166,14 +191,27 @@ const jsonLd = [
 </PageLayout>
 
 <style>
-  /* Markdown headings read as mono labels, as in the v2 design; the prose class sets the rest. */
+  .case-body.prose {
+    max-width: 68ch;
+  }
+
   .case-body.prose :global(h2) {
     margin-top: 3rem;
     margin-bottom: 1rem;
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-    font-weight: 500;
-    text-transform: uppercase;
-    color: var(--muted);
+    font-size: var(--text-statement-sm);
+    line-height: 1;
+    font-weight: 400;
+  }
+
+  .case-body.prose :global(h3) {
+    margin-top: 2rem;
+    font-size: var(--text-title);
+  }
+
+  /* Wide content scrolls inside itself instead of widening the page. */
+  .case-body.prose :global(:is(pre, table)) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
   }
 </style>
