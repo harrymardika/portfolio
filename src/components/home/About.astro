@@ -1,16 +1,16 @@
 ---
 /**
- * About on the home page (docs/12-v2.md §E2): a big statement from profile.summary (with **bold**
- * phrases) and the three profile.stats as a row of figures. Everything comes from profile.yaml.
+ * Intro on the home page (docs/13-v2-fidelity.md §1.11): the owner's short statement from profile.intro,
+ * indented two grid columns on its first line, the three profile.stats as a quiet row, and the label of
+ * the work list that follows at the bottom right.
  */
 import Label from '@/components/ui/Label.astro';
-import RichText from '@/components/ui/RichText.astro';
 import { localize, localizeNumber, type Profile } from '@/lib/content';
 import { type Locale, UI } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
-  profile: Pick<Profile, 'summary' | 'stats'>;
+  profile: Pick<Profile, 'intro' | 'stats'>;
 }
 
 const { locale, profile } = Astro.props;
@@ -21,22 +21,24 @@ const t = UI[locale];
   id="about"
   aria-labelledby="about-title"
   data-nav-label={t['nav.section.about']}
-  class="ll-container grid scroll-mt-20 gap-10 py-20 md:py-28"
+  class="ll-container grid scroll-mt-20 gap-14 pt-24 pb-4 md:pt-32"
 >
-  <Label as="h2" id="about-title">
+  <h2 id="about-title" class="sr-only">
     {t['nav.section.about']}
-  </Label>
-  <p class="max-w-[28ch] text-statement lg:indent-[calc((100%+1.5rem)/6)]">
-    <RichText text={localize(profile.summary, locale)} />
+  </h2>
+  <p
+    class="indent-[calc((100%+0.625rem)/3)] text-statement lg:indent-[calc((100%+1.5rem)/6)]"
+    data-reveal="lines"
+  >
+    {localize(profile.intro, locale)}
   </p>
-  <dl class="grid border-t border-line md:grid-cols-3">
+  <dl class="grid gap-x-6 gap-y-4 border-t border-line pt-5 md:grid-cols-3">
     {profile.stats.map((stat) => (
-      <div class="flex flex-col gap-2 border-b border-line py-6 md:border-r md:border-b-0 md:px-6 md:first:pl-0 md:last:border-r-0 md:last:pr-0">
+      <div class="flex flex-col gap-1">
         <dt class="order-2 font-mono text-label text-muted uppercase">{localize(stat.label, locale)}</dt>
-        <dd class="order-1 font-display text-statement-xl tabular-nums">
-          {localizeNumber(stat.value, locale)}
-        </dd>
+        <dd class="order-1 text-statement-sm tabular-nums">{localizeNumber(stat.value, locale)}</dd>
       </div>
     ))}
   </dl>
+  <Label class="justify-self-end">{t['nav.section.work']}</Label>
 </section>

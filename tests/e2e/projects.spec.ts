@@ -165,8 +165,31 @@ test('the home page shows selected projects with a link to all projects', async 
       .filter((project) => project.featured)
       .slice(0, 4).length,
   );
-  await section.getByRole('link', { name: /^All projects \( \d+ \)/ }).click();
+  // T19.6: the "All projects" text link became the sticky "All work" button with the same count.
+  const all = section.getByRole('link', { name: /^All work \( \d+ \)$/ });
+  const promised = Number((await all.textContent())?.match(/\d+/)?.[0]);
+  await all.click();
   await expect(page).toHaveURL(/\/projects\/$/);
+  await expect(page.locator('[data-project-grid] > li')).toHaveCount(promised);
+});
+
+test('the All work button stays on screen with the work list and never covers the chat button', async ({
+  page,
+}) => {
+  await page.route('**/api/ask/health', (route) => route.fulfill({ json: { ok: true, enabled: true } }));
+  await page.goto('/');
+  const button = page.locator('#work').getByRole('link', { name: /^All work/ });
+  const chat = page.getByRole('button', { name: UI.en['ask.open'] });
+  await page
+    .locator('#work > ul > li')
+    .first()
+    .evaluate((element) => element.scrollIntoView({ behavior: 'instant' }));
+  await expect(button).toBeInViewport();
+  await expect(chat).toBeVisible();
+  const [a, b] = [await button.boundingBox(), await chat.boundingBox()];
+  if (!a || !b) throw new Error('Missing box');
+  const overlaps = a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  expect(overlaps, JSON.stringify({ button: a, chat: b })).toBe(false);
 });
 
 const visibleCards = '[data-project-grid] li:not([hidden]) > [data-project]';

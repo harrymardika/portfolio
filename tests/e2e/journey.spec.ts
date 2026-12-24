@@ -4,8 +4,11 @@ import { setTheme } from './helpers';
 
 const rows = '#journey ol > li';
 
-// The first span of each row is its year (the row is a button with a story, or a plain div).
-const years = (page: Page) => page.locator(`${rows} > :is(button, div) > span:first-child`).allTextContents();
+// The first span of each row is its year label, "[ 2024 ]" (the row is a button with a story, or a plain div).
+const years = async (page: Page) =>
+  (await page.locator(`${rows} > :is(button, div) > span:first-child`).allTextContents()).map((text) =>
+    text.replace(/[[\]\s]/g, ''),
+  );
 
 test('the journey lists every milestone as a row, oldest first', async ({ page }) => {
   await page.goto('/');

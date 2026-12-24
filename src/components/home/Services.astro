@@ -1,0 +1,80 @@
+---
+/**
+ * "What I do." on the home page (docs/13-v2-fidelity.md §1.11): title, chips that open the Projects page
+ * filtered to a field, a statement, and three columns of skills (profile.services, skills.yaml) over a dim
+ * halftone picture. On phones the columns are bordered cards in a sideways scroller.
+ */
+import HalftoneImage from '@/components/hero/HalftoneImage.astro';
+import Chip from '@/components/ui/Chip.astro';
+import Label from '@/components/ui/Label.astro';
+import { localize, type Profile, type SkillGroup } from '@/lib/content';
+import { localizePath, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+  services: Profile['services'];
+  groups: SkillGroup[];
+}
+
+const { locale, services, groups } = Astro.props;
+const title = localize(services.title, locale);
+const columns = services.columns.map((column) => ({
+  label: localize(column.label, locale),
+  href: `${localizePath('/projects/', locale)}?filter=${column.filter}`,
+  skills: column.skills.flatMap((id) => {
+    const group = groups.find((candidate) => candidate.id === id);
+    if (!group) throw new Error(`profile.services: unknown skill group "${id}"`);
+    return group.items.map((item) => localize(item, locale));
+  }),
+}));
+---
+
+<section
+  id="how"
+  aria-labelledby="how-title"
+  data-nav-label={title}
+  class="relative isolate scroll-mt-20 overflow-hidden py-20 md:py-28"
+>
+  <HalftoneImage
+    variant="wide"
+    class="pointer-events-none absolute inset-0 -z-10 opacity-15 [&_img]:size-full [&_img]:object-cover"
+  />
+  <div class="ll-container grid gap-10">
+    <h2 id="how-title" class="font-display text-display-lg uppercase" data-reveal="lines">
+      {title}
+    </h2>
+    <ul class="flex flex-wrap gap-2">
+      {columns.map((column) => (
+        <li>
+          <Chip href={column.href}>{column.label}</Chip>
+        </li>
+      ))}
+    </ul>
+    <div class="ll-grid">
+      <p class="col-span-full text-statement-sm lg:col-span-7 lg:col-start-6" data-reveal="lines">
+        {localize(services.statement, locale)}
+      </p>
+    </div>
+
+    {/* A sideways scroller must be reachable by keyboard. */}
+    {/* eslint-disable astro/jsx-a11y/no-noninteractive-tabindex */}
+    <div
+      class="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-fg md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0"
+      role="group"
+      tabindex="0"
+      aria-label={title}
+      data-lenis-prevent-horizontal
+    >
+      {columns.map((column) => (
+        <div class="grid w-[72%] shrink-0 snap-start content-start gap-4 border border-line p-4 md:w-auto md:border-x-0 md:border-b-0 md:px-0">
+          <Label as="h3">{column.label}</Label>
+          <ul class="grid gap-1">
+            {column.skills.map((skill) => (
+              <li>{skill}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

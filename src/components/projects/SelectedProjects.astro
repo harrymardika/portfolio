@@ -1,147 +1,57 @@
 ---
 /**
- * Selected work on the home page (docs/12-v2.md §E2, T18.3): the featured case studies as rows. Each row
- * has the title (a link to the case study), a `( + )` panel with the summary, the first metric and the
- * year (native <details>, works without JS), up to three tags, and a strip of up to three images on the
- * right. A link under the list goes to all projects with the total count.
+ * Selected work on the home page (docs/13-v2-fidelity.md §1.11): the featured case studies as shared
+ * WorkRows, and an "All work" button that sticks to the bottom centre while the section is on screen
+ * (CSS only). On phones it is full width and sits above the chat button.
  */
-import { Image } from 'astro:assets';
-
-import Chip from '@/components/ui/Chip.astro';
-import Label from '@/components/ui/Label.astro';
-import { itemTags, itemYear, localize, localizeNumber, orderedImages, type ProjectItem } from '@/lib/content';
-import { contentImage } from '@/lib/content/media';
-import { fill, localizePath, type Locale, UI } from '@/lib/i18n';
+import WorkRow from './WorkRow.astro';
+import Button from '@/components/ui/Button.astro';
+import type { ProjectItem } from '@/lib/content';
+import { localizePath, type Locale, UI } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
   /** Featured items in page order (already limited by the caller). */
   items: ProjectItem[];
-  /** Every project, for the link's count. */
+  /** Every project, for the button's count. */
   total: number;
 }
 
-const MAX_IMAGES = 3;
-const MAX_TAGS = 3;
-
 const { locale, items, total } = Astro.props;
 const t = UI[locale];
-const rows = items.filter((item): item is Extract<ProjectItem, { kind: 'local' }> => item.kind === 'local');
 ---
 
+{/* Not a grid or flex parent: the sticky button needs the whole section as its containing block. */}
 <section
   id="work"
   aria-labelledby="work-title"
   data-nav-label={t['nav.section.work']}
-  class="ll-container grid scroll-mt-20 gap-10 py-20 md:py-28"
+  class="ll-container scroll-mt-20 pb-16"
 >
-  <div class="grid gap-4">
-    <Label>{t['nav.section.work']}</Label>
-    <h2 id="work-title" class="font-display text-display-lg uppercase after:content-['.']">
-      {t['home.work.title']}
-    </h2>
-  </div>
+  <h2 id="work-title" class="sr-only">
+    {t['home.work.title']}
+  </h2>
 
-  <ul class="border-t border-line">
-    {rows.map((item) => {
-      const { project } = item;
-      const title = project.title;
-      const href = localizePath(`/projects/${item.slug}/`, locale);
-      const summary = localize(project.summary, locale);
-      const metric = project.metrics[0];
-      const tags = itemTags(item).slice(0, MAX_TAGS);
-      const images = orderedImages(project).slice(0, MAX_IMAGES);
-      const year = String(itemYear(item));
-      return (
-        <li class="grid gap-6 border-b border-line py-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-12">
-          <div class="grid min-w-0 gap-4">
-            <h3 class="font-display text-title break-words">
-              <a
-                href={href}
-                class="rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-fg"
-              >
-                {title}
-              </a>
-            </h3>
-            <details class="summary-panel">
-              <summary class="inline-flex min-h-11 cursor-pointer items-center font-mono text-label text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg">
-                <span class="sign-open" aria-hidden="true">
-                  ( + )
-                </span>
-                <span class="sign-close" aria-hidden="true">
-                  ( − )
-                </span>
-                <span class="sr-only">{fill(t['projects.summaryOf'], { title })}</span>
-              </summary>
-              <div class="grid max-w-[60ch] gap-3 pt-2 pb-2">
-                <p class="text-muted">{summary}</p>
-                {metric && (
-                  <p class="font-display text-statement-sm tabular-nums">
-                    {localizeNumber(metric.value, locale)}{' '}
-                    <span class="font-mono text-label text-muted uppercase">
-                      {localize(metric.label, locale)}
-                    </span>
-                  </p>
-                )}
-                <p class="font-mono text-label text-muted">{year}</p>
-              </div>
-            </details>
-            {tags.length > 0 && (
-              <ul class="flex flex-wrap gap-1.5" aria-label={t['projects.tags']}>
-                {tags.map((tag) => (
-                  <li>
-                    <Chip>{tag}</Chip>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-          {images.length > 0 && (
-            <ul class="flex min-w-0 gap-2 md:justify-end">
-              {images.map((image) => (
-                <li class="min-w-0">
-                  <Image
-                    src={contentImage(image.src)}
-                    alt={localize(image.alt, locale)}
-                    width={180}
-                    height={120}
-                    loading="lazy"
-                    decoding="async"
-                    class="aspect-[3/2] h-auto w-[30vw] max-w-[180px] border border-line object-cover"
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
-        </li>
-      );
-    })}
+  {/* While the section is below the screen the sticky button rests at its top: give it room there. */}
+  <div aria-hidden="true" class="h-24"></div>
+
+  <ul class="divide-y divide-line border-y border-line">
+    {items.map((item) => (
+      <li>
+        <WorkRow locale={locale} item={item} headingLevel={3} />
+      </li>
+    ))}
   </ul>
 
-  <a
-    href={localizePath('/projects/', locale)}
-    class="inline-flex min-h-11 w-max items-center font-mono text-label uppercase underline underline-offset-4 hover:decoration-current"
-  >
-    {fill(t['home.allProjects'], { count: total })}
-  </a>
+  <div data-all-work class="sticky bottom-20 z-20 mt-8 flex justify-center md:bottom-4">
+    <Button
+      href={localizePath('/projects/', locale)}
+      variant="dark"
+      arrow={false}
+      scramble={false}
+      class="w-full md:w-auto md:min-w-60"
+    >
+      <span aria-hidden="true">( + )</span> {t['home.allWork']} <span class="sr-only">( {total} )</span>
+    </Button>
+  </div>
 </section>
-
-<style>
-  /* Native disclosure: the summary's own marker is hidden; the sign swaps with the open state. */
-  .summary-panel > summary {
-    list-style: none;
-  }
-
-  .summary-panel > summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .sign-close,
-  .summary-panel[open] .sign-open {
-    display: none;
-  }
-
-  .summary-panel[open] .sign-close {
-    display: inline;
-  }
-</style>

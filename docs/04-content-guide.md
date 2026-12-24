@@ -70,6 +70,7 @@ Format `YYYY-MM` (mis. `2025-09`). Untuk yang masih berjalan, tulis `end: presen
 | `headline` | LocalizedText | ✔ | Kalimat di bawah nama di hero (H1 = `name`, D19). `*bintang*` masih diterima: diberi warna aksen hanya di Portfolio PDF, di web tampil polos |
 | `tagline` | LocalizedText | ✔ | Paragraf di bawah H1 |
 | `summary` | LocalizedText | ✔ | Ringkasan untuk About dan CV |
+| `intro` | LocalizedText | ✔ | Pengantar singkat (satu paragraf) di bawah hero di beranda |
 | `location` | string | ✔ | |
 | `email` | string | ✔ | |
 | `photo` | path | ✔ | Foto di website, relatif ke `content/`. Dibuat dari `media/profile.jpg` dengan `bun run photo` (latar krem, warna arang/krem; wajah tidak diubah) |
@@ -79,6 +80,7 @@ Format `YYYY-MM` (mis. `2025-09`). Untuk yang masih berjalan, tulis `end: presen
 | `stats[]` | `{ value, label: LocalizedText }` | ✔ | Tepat 3 item untuk hero; label memberi konteks lengkap (mis. `months from idea to commercial launch at Decklify`) |
 | `journey` | `{ title, intro }` (LocalizedText) | ✔ | Judul (boleh `*penekanan*`) dan paragraf bagian Journey |
 | `projects` | `{ intro }` (LocalizedText) | ✔ | Paragraf pembuka halaman Projects dan bagian proyek pilihan di beranda |
+| `services` | `{ title, statement, columns[] }` (LocalizedText) | ✔ | Bagian "Yang saya kerjakan" di beranda. `columns` tepat 3 item: `label` (LocalizedText), `skills[]` (id grup di `skills.yaml`, minimal 1), dan `filter` (id kategori di `projects.categories`; kolom mengarah ke `/projects/?filter=<id>`) |
 | `contact` | `{ title, intro }` (LocalizedText) | ✔ | Bagian Contact di beranda (judul boleh `*penekanan*`). Kanal kontak diambil dari `socials` |
 
 ### `experience.yaml`

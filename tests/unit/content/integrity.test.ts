@@ -74,6 +74,16 @@ describe('content files', () => {
     expectValid(profileSchema, parseYamlSingleton(read('profile.yaml'), 'profile')['profile'], 'profile.yaml');
   });
 
+  it('profile.yaml services columns list existing skill groups, each group once', () => {
+    const groups = new Set(parseYamlList(read('skills.yaml'), 'groups').map((group) => group['id']));
+    const profile = parseYamlSingleton(read('profile.yaml'), 'profile')['profile'] as {
+      services: { columns: { skills: string[] }[] };
+    };
+    const ids = profile.services.columns.flatMap((column) => column.skills);
+    expect(ids.filter((id) => !groups.has(id))).toEqual([]);
+    expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
+  });
+
   it('github.yaml matches the schema', () => {
     expect(() => githubConfigSchema.parse(pruneEmpty(load(read('github.yaml'))))).not.toThrow();
   });
