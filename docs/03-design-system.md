@@ -1,12 +1,10 @@
-# 03 · Design system v2
+# 03 · Design system v2.1
 
-> **Catatan:** palet "Giok → Nila" (ADR 0018) dan tampilan 3D "satu ruang" **sudah diganti** oleh v2 (ADR 0021, D38–D44). Pratinjau yang disetujui: https://claude.ai/artifact/Hg54NKQQXvVmtDhsiLq5iM · markup acuan: `docs/design/v2-preview/` · spesifikasi lengkap: `docs/12-v2.md` §E2.
->
-> Token lama (`--forest`, `--amber`, `--room-*`, dll.) masih ada di `src/styles/tokens.css` **hanya sampai T18.6** menghapusnya. Kode baru **tidak boleh** memakainya.
+> **Catatan:** palet "Giok → Nila" (ADR 0018) dan tampilan 3D "satu ruang" **sudah diganti** oleh v2 (ADR 0021, D38–D44), lalu disetel ulang di v2.1 (Fase 19, D49–D50). Spesifikasi: `docs/13-v2-fidelity.md` §5; dasar tata letak: `docs/12-v2.md` §E2 dan markup acuan `docs/design/v2-preview/`. Palet lama hanya dipakai halaman cetak (`:root[data-print]`).
 
 ## 1. Konsep
 
-Halaman arang dan krem yang tegas, dengan satu aksen merah sinyal yang dipakai sebagai hiasan. Huruf besar yang padat untuk judul, label mono kecil untuk penanda, dan ruang kosong yang cukup. Tenang, jelas, dan tidak ramai.
+Halaman arang dan krem yang tegas. Judul kapital yang rapat tetapi tidak terlalu besar, teks grotesk biasa, label mono kecil, dan ruang kosong yang cukup. Merah sinyal hampir tidak terlihat. Spesifikasi v2.1: `docs/13-v2-fidelity.md` §5.
 
 ## 2. Token warna
 
@@ -14,34 +12,25 @@ Semua warna memakai token ini. Nilai mentah (hex, `rgba`) hanya boleh ditulis di
 
 | Token | Gelap (bawaan) | Terang | Dipakai untuk |
 |---|---|---|---|
-| `--bg` | `#17191A` | `#F3EEE4` | latar halaman |
-| `--fg` | `#F3EEE4` | `#17191A` | teks utama, garis tebal |
+| `--bg` | `#1A1C1C` | `#F3EEE4` | latar halaman |
+| `--fg` | `#F9F4EB` | `#1A1C1C` | teks utama, garis tebal |
 | `--muted` | `#A9A49B` | `#5C5851` | teks sekunder (≥ 4,5:1) |
-| `--line` | `rgba(243,238,228,.16)` | `rgba(23,25,26,.16)` | garis pemisah baris |
-| `--dot` | `rgba(243,238,228,.13)` | `rgba(23,25,26,.14)` | pola titik hero |
-| `--pill` | `#0E0F10` | `#E6E0D5` | navigasi pil, panel |
-| `--panel` / `--panel-fg` | `#D9D4CB` / `#17191A` | `#17191A` / `#F3EEE4` | tombol "Get in touch" |
-| `--chip` / `--chip-fg` | `#000000` / `#F3EEE4` | `#17191A` / `#F3EEE4` | chip tag |
-| `--accent` | `#FF4D2E` | `#FF4D2E` | **dekorasi saja**: titik jam, ✦ marquee, kotak deteksi, kata "useful." |
+| `--line` | `--fg` 20% | `--fg` 20% | garis baris dan tombol |
+| `--dot` | `--fg` 13% | `--fg` 14% | pola titik hero |
+| `--pill` | `#0E0F10` | `#E6E0D5` | navigasi pil, daftar di panel |
+| `--card` / `--card-fg` | `#D9D4CB` / `#1A1C1C` | `#1A1C1C` / `#F3EEE4` | kartu "Get in touch", tombol CTA terisi |
+| `--chip` / `--chip-fg` | `#000000` / `#F9F4EB` | `#1A1C1C` / `#F9F4EB` | chip tag |
+| `--loader` | `#000000` | `#000000` | layar loader |
+| `--placeholder` | `#444444` | `#D6D0C4` | blok media sebelum termuat (bukan latar teks) |
+| `--accent` | `#FF4D2E` | `#FF4D2E` | **hanya** titik jam, piksel loader/transisi, garis progres (D49) |
 
-Utilitas Tailwind (dipetakan di `src/styles/global.css`):
-
-| Utilitas | Token |
-|---|---|
-| `bg-bg` | `--bg` |
-| `text-fg` | `--fg` |
-| `text-muted` | `--muted` |
-| `border-line` | `--line` |
-| `bg-pill` | `--pill` |
-| `bg-panel text-panel-fg` | `--panel` / `--panel-fg` |
-| `bg-chip text-chip-fg` | `--chip` / `--chip-fg` |
-| `text-accent`, `bg-accent` | `--accent` |
+Utilitas Tailwind (dipetakan di `src/styles/global.css`): `bg-bg`, `text-fg`, `text-muted`, `border-line`, `bg-pill`, `bg-card text-card-fg`, `bg-chip text-chip-fg`, `bg-loader`, `bg-placeholder`, `bg-accent`.
 
 ## 3. Aturan warna
 
 - **Hex hanya di `src/styles/tokens.css`.** Dijaga oleh `bun run lint:tokens`; jika gagal, perbaiki kodenya, jangan longgarkan skrip.
-- **`--accent` hanya untuk dekorasi.** Jangan pakai untuk teks kecil; kontrasnya tidak cukup.
-- **Kontras minimal 4,5:1** untuk teks normal. `tests/unit/tokens-contrast.test.ts` memeriksa kedua tema untuk pasangan: `--fg` dan `--muted` di atas `--bg` dan `--pill`; `--chip-fg` di atas `--chip`; `--panel-fg` di atas `--panel`. Pasangan baru harus ditambahkan ke tes itu.
+- **Merah (`--accent`) tidak pernah untuk teks, latar, garis bingkai, atau hiasan lain.** Hanya titik jam, piksel loader/transisi, dan garis progres. Di tema terang kontrasnya terhadap latar hanya sekitar 2,9:1, jadi jangan pernah membawa informasi sendirian.
+- **Kontras minimal 4,5:1** untuk teks normal. `tests/unit/tokens-contrast.test.ts` memeriksa kedua tema: `--fg` dan `--muted` di atas `--bg` dan `--pill`; `--chip-fg` di atas `--chip`; `--card-fg` di atas `--card`; `--bg` di atas `--fg` (tombol terisi). Pasangan baru harus ditambahkan ke tes itu.
 
 ## 4. Tema
 
@@ -53,36 +42,52 @@ Utilitas Tailwind (dipetakan di `src/styles/global.css`):
 
 ## 5. Tipografi
 
-| Peran | Font | Kelas | Catatan |
-|---|---|---|---|
-| Display (H1 hero, judul bagian) | **Host Grotesk** (`@fontsource-variable/host-grotesk`, OFL, self-hosted, subset Latin, `wght`) | `font-display` | huruf kapital, berat 800 |
-| Label, angka kecil, penanda | **IBM Plex Mono** | `font-mono` | `[ TEKS ]`, chip, metrik |
-| Isi (body) | **Plus Jakarta Sans** | `font-sans` | tetap untuk sementara |
-| Serif | **Young Serif** | — | hanya halaman cetak dan ruang 3D lama, sampai T18.6 menghapusnya |
-
-Skala ukuran (token di `global.css`, dipetakan ke utilitas):
-
-| Utilitas | Token | Nilai |
+| Peran | Font | Kelas |
 |---|---|---|
-| `text-display` | `--text-display` | `clamp(4rem, …, 11rem)`, line-height `.84`, tracking `-.035em`, kapital, berat 800 (H1 hero) |
-| `text-section` | `--text-section` | `clamp(3.25rem, …, 6.5rem)`, line-height `.84`, tracking `-.035em`, kapital (judul bagian) |
-| `text-statement` | `--text-statement` | `clamp(1.875rem, …, 3.25rem)`, line-height `1.05`, huruf biasa (pernyataan besar) |
-| `text-label` | `--text-label` | `0.6875rem` (11 px), tracking `.08em`, kapital |
+| Judul dan teks | **Host Grotesk** (`@fontsource-variable/host-grotesk`, OFL, self-hosted, subset Latin) | `font-display`, `font-sans` |
+| Label, chip, tombol, bilah info | **Sometype Mono** 400/500 (`@fontsource/sometype-mono`, OFL) | `font-mono` |
+| Halaman cetak (CV dan Portfolio PDF) | **Plus Jakarta Sans**, **IBM Plex Mono**, **Young Serif** | `--font-print-sans`, `--font-print-mono`, `--font-print-display` |
 
-Baris judul dipatah sengaja lewat `<br>` dari teks UI (i18n), **bukan** dari isi. Selalu pakai `font-display: swap` dengan fallback yang sesuai.
+Komponen cetak **wajib** memakai `var(--font-print-*)`, bukan `--font-sans`/`--font-mono`, supaya PDF tidak berubah saat font layar diganti. `body` cetak juga mempertahankan `line-height: 1.6` tanpa tracking.
+
+Body layar: 16 px, `line-height 1.4`, `letter-spacing -0.02em`.
+
+Skala (token di `global.css`; nilai mengalir dengan `clamp()` dari lebar 412 px ke 1440 px):
+
+| Utilitas | Desktop | HP | Gaya |
+|---|---|---|---|
+| `text-display` (H1 hero, judul halaman) | 72 px / 0,8 | 40 px | 700, kapital, −0,02em |
+| `text-display-lg` (judul seksi, judul studi kasus) | 80 px / 0,8 | 40 px | 700, kapital, −0,02em |
+| `text-statement-xl` | 48 px / 0,9 | 32 px | 400 |
+| `text-statement` (intro menjorok 2 kolom) | 40 px / 1,0 | 32 px | 400 |
+| `text-statement-sm` | 32 px / 1,0 | 28 px | 400 |
+| `text-lead` | 20 px / 1,2 | 18 px | 400 |
+| `text-title` (nama proyek, judul item) | 20 px / 1,2 | 18 px | 400, huruf biasa |
+| `text-body` | 16 px / 1,4 | 16 px | 400, −0,02em |
+| `text-label` | 10 px / 18 px | 10 px | mono 500, kapital, −0,02em |
+
+Tidak ada berat 800 pada judul situs. Baris judul dipatah sengaja lewat `<br>` dari teks UI (i18n), **bukan** dari isi.
 
 ## 6. Komponen dasar
 
-- **`Label`** (`src/components/ui/Label.astro`): menampilkan `[ teks ]` dalam mono, kapital, 11 px, tracking `.08em`. Prop `as` default `span`.
-- **`Chip`** (`src/components/ui/Chip.astro`): mono 10 px kapital, latar `bg-chip`, teks `text-chip-fg`, sudut siku, padding `5px 8px`.
+- **`Label`** (`src/components/ui/Label.astro`): `[ teks ]` dalam mono kapital (`text-label`). Prop `as` default `span`.
+- **`Chip`** (`src/components/ui/Chip.astro`): mono kapital, latar `bg-chip`, teks `text-chip-fg`.
 
 Kedua komponen **tidak memuat teks sendiri**. Teks datang dari pemanggil: label UI dari `src/lib/i18n/`, isi dari `content/`.
 
 Tombol teks seperti `( + )` dan `( − )` memakai mono. Garis tebal memakai `--fg`.
 
-## 7. Layout & spacing
+## 7. Grid, layout, dan spasi
 
-- Layar HP (412 px): baris dua kolom menumpuk, padding samping 20 px, tidak ada gulir menyamping.
+| | < 1024 px | ≥ 1024 px |
+|---|---|---|
+| Kolom | 6 | 12 |
+| Margin halaman | 16 px | 40 px |
+| Gutter | 10 px | 24 px |
+
+- `ll-container` memberi margin halaman (lebar penuh, tanpa batas `max-width`); batasi panjang baris teks dengan `max-w-[…ch]`.
+- `ll-grid` memberi kolom dan gutter.
+- Layar HP (412 px): baris dua kolom menumpuk, tidak ada gulir menyamping.
 - Navigasi pil tetap di atas dan tidak boleh menutupi isi saat gulir.
 
 ## 8. Aksesibilitas

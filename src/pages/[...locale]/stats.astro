@@ -27,15 +27,15 @@ const profile = await getProfile();
   description={t['stats.intro']}
   profile={profile}
 >
-  <div class="mx-auto grid max-w-[1120px] gap-16 px-5 pt-20 pb-24 md:px-10">
+  <div class="ll-container grid gap-16 pt-20 pb-24">
     <header class="grid max-w-[65ch] gap-6">
       <Label as="p" class="text-muted">
         {profile.name}
       </Label>
-      <h1 id="stats-title" class="font-display text-section uppercase after:text-accent after:content-['.']">
+      <h1 id="stats-title" class="font-display text-display uppercase after:content-['.']">
         {t['stats.title']}
       </h1>
-      <p class="text-[22px] leading-snug text-muted">{t['stats.intro']}</p>
+      <p class="text-lead text-muted">{t['stats.intro']}</p>
       <ServerStatus locale={locale} />
     </header>
 

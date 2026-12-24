@@ -273,7 +273,7 @@ const awardDate = (date: string): string => (date.length === 4 ? date : formatYe
 
 <style>
   .cv {
-    font-family: var(--font-sans);
+    font-family: var(--font-print-sans);
     /* Plus Jakarta Sans swaps a hyphen next to a digit for a minus glyph ("5-person" became
        "5−person" in the PDF text), which breaks ATS keyword matches (T16.5). */
     font-variant-ligatures: no-contextual;
@@ -318,7 +318,7 @@ const awardDate = (date: string): string => (date.length === 4 ? date : formatYe
   }
 
   .cv h2 {
-    font-family: var(--font-sans);
+    font-family: var(--font-print-sans);
     font-size: 9pt;
     font-weight: 800;
     letter-spacing: 0.06em;
@@ -351,7 +351,7 @@ const awardDate = (date: string): string => (date.length === 4 ? date : formatYe
   }
 
   .cv :global(.cv-entry h3) {
-    font-family: var(--font-sans);
+    font-family: var(--font-print-sans);
     font-size: 9pt;
     font-weight: 700;
     color: var(--print-ink);

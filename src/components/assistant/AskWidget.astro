@@ -41,7 +41,7 @@ const examples = [t['ask.example1'], t['ask.example2'], t['ask.example3']];
     hidden
   >
     <header class="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-      <h2 id="ask-title" class="font-display text-h3">
+      <h2 id="ask-title" class="font-display text-title">
         {t['ask.title']}
       </h2>
       <button type="button" class="ask-icon-button" aria-label={t['ask.close']} data-ask-close>
@@ -65,7 +65,7 @@ const examples = [t['ask.example1'], t['ask.example2'], t['ask.example3']];
     </div>
 
     <div class="px-4 pb-2" data-ask-examples>
-      <p class="text-eyebrow text-muted">{t['ask.examples']}</p>
+      <p class="font-mono text-label text-muted">{t['ask.examples']}</p>
       <ul class="mt-2 flex flex-wrap gap-2">
         {examples.map((example) => (
           <li>
@@ -95,7 +95,7 @@ const examples = [t['ask.example1'], t['ask.example2'], t['ask.example3']];
       </button>
     </form>
 
-    <footer class="flex items-start justify-between gap-3 px-4 pb-3 text-sm text-muted">
+    <footer class="flex items-start justify-between gap-3 px-4 pb-3 text-body text-muted">
       <!-- Collapsed by default so the input stays roomy; the full notice is one tap away (D14). -->
       <details class="ask-privacy">
         <summary class="inline-flex min-h-11 cursor-pointer items-center gap-1 underline underline-offset-4">

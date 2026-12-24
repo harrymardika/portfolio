@@ -10,6 +10,7 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 - Motion core (`src/lib/motion/`): line and fade reveals, drawn lines, mono text scramble, media fade-in, and Lenis smooth scrolling for mouse users; everything stays readable without JavaScript and still under reduced motion. New `Button` and `MediaFrame` components and a link variant of `Chip` (T19.2).
 
 ### Changed
+- New v2.1 look: warmer charcoal and cream, a 12/6-column page grid, a calmer type scale (72 px hero title instead of 176 px, 20 px project names), Host Grotesk for all text, Sometype Mono for labels, and red only on the clock dot; the PDFs are unchanged (T19.1).
 - The statistics beacon no longer pulls Zod into every page: about 24 KB gzip less JavaScript on all pages except Statistics (T19.2).
 
 ### Fixed

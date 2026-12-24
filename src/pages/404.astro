@@ -12,29 +12,29 @@ const profile = await getProfile();
 ---
 
 <BaseLayout locale="en" title={`${UI.en['notFound.title']} · ${profile.name}`} noindex linkAlternates={false}>
-  <main id="main" class="mx-auto grid min-h-[70vh] max-w-[1120px] content-center gap-16 px-5 py-24 md:px-10">
+  <main id="main" class="ll-container grid min-h-[70vh] content-center gap-16 py-24">
     <div class="grid gap-6">
       <Label as="p" class="text-muted">
         {profile.name}
       </Label>
-      <p class="font-display text-display text-fg after:text-accent after:content-['.']">404</p>
+      <p class="font-display text-display text-fg after:content-['.']">404</p>
     </div>
     {LOCALES.map((locale, index) => (
       <section lang={LOCALE_TAGS[locale]} class="grid gap-6 border-t border-line pt-10">
         {/* One h1 per page; the second language uses an h2 with the same look. */}
         {index === 0 ? (
-          <h1 class="font-display text-section uppercase after:text-accent after:content-['.']">
+          <h1 class="font-display text-display uppercase after:content-['.']">
             {UI[locale]['notFound.title']}
           </h1>
         ) : (
-          <h2 class="font-display text-section uppercase after:text-accent after:content-['.']">
+          <h2 class="font-display text-display uppercase after:content-['.']">
             {UI[locale]['notFound.title']}
           </h2>
         )}
-        <p class="max-w-[46ch] text-[22px] leading-snug text-muted">{UI[locale]['notFound.body']}</p>
+        <p class="max-w-[46ch] text-lead text-muted">{UI[locale]['notFound.body']}</p>
         <a
           href={localizePath('/', locale)}
-          class="inline-flex min-h-11 w-max items-center bg-fg px-5 font-mono text-sm tracking-[0.08em] text-bg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
+          class="inline-flex min-h-11 w-max items-center bg-fg px-5 font-mono text-label text-bg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
         >
           {UI[locale]['notFound.home']}
         </a>

@@ -34,7 +34,7 @@ const hasSlot = Astro.slots.has('default');
 
 <div
   data-media
-  class:list={['relative overflow-hidden bg-(--placeholder)', className]}
+  class:list={['relative overflow-hidden bg-placeholder', className]}
   style={`aspect-ratio: ${ratio}`}
 >
   {hasSlot && <slot />}

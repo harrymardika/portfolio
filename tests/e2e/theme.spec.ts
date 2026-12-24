@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 const bodyBackground = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
 // Token values from src/styles/tokens.css (--bg, the body's color), as computed RGB.
-const DARK_BG = 'rgb(23, 25, 26)';
+const DARK_BG = 'rgb(26, 28, 28)';
 const LIGHT_BG = 'rgb(243, 238, 228)';
 
 test('is dark by default, even when the OS prefers light', async ({ page }) => {

@@ -56,7 +56,7 @@ const t = UI[locale];
     </div>
     <button
       type="submit"
-      class="inline-flex min-h-11 items-center border border-fg bg-fg px-5 font-mono text-sm tracking-[0.08em] text-bg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
+      class="inline-flex min-h-11 items-center border border-fg bg-fg px-5 font-mono text-label text-bg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
     >
       {t['messages.review.open']}
     </button>
@@ -65,14 +65,14 @@ const t = UI[locale];
   <div class="flex flex-wrap gap-3" data-signed-in hidden>
     <button
       type="button"
-      class="inline-flex min-h-11 items-center border border-fg px-5 font-mono text-sm tracking-[0.08em] text-fg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
+      class="inline-flex min-h-11 items-center border border-fg px-5 font-mono text-label text-fg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
       data-reload
     >
       {t['messages.review.reload']}
     </button>
     <button
       type="button"
-      class="inline-flex min-h-11 items-center border border-fg px-5 font-mono text-sm tracking-[0.08em] text-fg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
+      class="inline-flex min-h-11 items-center border border-fg px-5 font-mono text-label text-fg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
       data-forget
     >
       {t['messages.review.forget']}
@@ -171,7 +171,7 @@ const t = UI[locale];
 
     const card = (message: QueuedMessage): HTMLLIElement => {
       const item = element('li', undefined, 'grid gap-3 border-b border-line py-8');
-      const heading = element('h2', message.name, 'font-sans text-xl font-semibold text-fg');
+      const heading = element('h2', message.name, 'text-title text-fg');
       heading.id = `review-${message.id}`;
       heading.tabIndex = -1;
       item.append(heading);
@@ -194,17 +194,17 @@ const t = UI[locale];
           const link = element(
             'a',
             safe.href,
-            'w-max max-w-full break-all text-sm underline underline-offset-4',
+            'w-max max-w-full break-all text-body underline underline-offset-4',
           );
           link.href = safe.href;
           link.rel = 'noopener noreferrer nofollow';
           link.target = '_blank';
           item.append(link);
         } else {
-          item.append(element('p', message.link, 'text-sm text-muted break-all'));
+          item.append(element('p', message.link, 'text-body text-muted break-all'));
         }
       }
-      item.append(element('blockquote', message.message, 'whitespace-pre-line text-lg text-fg'));
+      item.append(element('blockquote', message.message, 'whitespace-pre-line text-lead text-fg'));
 
       const actions = element('div', undefined, 'flex flex-wrap gap-3');
       const buttons: HTMLButtonElement[] = [];
@@ -241,8 +241,8 @@ const t = UI[locale];
           'button',
           text(action),
           action === 'approve'
-            ? 'inline-flex min-h-11 items-center border border-fg bg-fg px-5 font-mono text-sm tracking-[0.08em] text-bg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg disabled:opacity-60'
-            : 'inline-flex min-h-11 items-center border border-fg px-5 font-mono text-sm tracking-[0.08em] text-fg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg disabled:opacity-60',
+            ? 'inline-flex min-h-11 items-center border border-fg bg-fg px-5 font-mono text-label text-bg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg disabled:opacity-60'
+            : 'inline-flex min-h-11 items-center border border-fg px-5 font-mono text-label text-fg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg disabled:opacity-60',
         );
         button.type = 'button';
         // Several cards: each button also names its writer for screen readers.
