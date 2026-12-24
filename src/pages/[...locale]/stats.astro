@@ -28,15 +28,18 @@ const profile = await getProfile();
   profile={profile}
 >
   <div class="ll-container grid gap-16 pt-20 pb-24">
-    <header class="grid max-w-[65ch] gap-6">
-      <Label as="p" class="text-muted">
-        {profile.name}
-      </Label>
-      <h1 id="stats-title" class="font-display text-display uppercase after:content-['.']">
-        {t['stats.title']}
-      </h1>
-      <p class="text-lead text-muted">{t['stats.intro']}</p>
-      <ServerStatus locale={locale} />
+    <header class="ll-grid">
+      <div class="col-span-full grid justify-items-start gap-6 lg:col-span-7">
+        <Label as="p" scramble class="text-muted">
+          {profile.name}
+        </Label>
+        <h1 id="stats-title" class="font-display text-display uppercase" data-reveal="lines">
+          {t['stats.title']}
+          <span aria-hidden="true">.</span>
+        </h1>
+        <p class="text-lead text-muted">{t['stats.intro']}</p>
+        <ServerStatus locale={locale} />
+      </div>
     </header>
 
     <SiteStats locale={locale} />

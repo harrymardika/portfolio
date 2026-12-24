@@ -232,7 +232,7 @@ for (const locale of LOCALES) {
 
     test('statistics, the message form, and the 404 page', async ({ page }) => {
       await page.goto(path('/stats/'));
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(t['stats.title']);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(t['stats.title']);
       await expect(page.getByText(t['status.label']).first()).toBeAttached();
 
       await page.goto(path('/messages/'));

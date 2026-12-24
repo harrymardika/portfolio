@@ -5,6 +5,7 @@
  * marks each field the service refused. Every text is UI copy; the owner's name and e-mail come from
  * content/profile.yaml.
  */
+import Button from '@/components/ui/Button.astro';
 import { MESSAGE_LIMITS } from '@/lib/messages';
 import { localizePath, type Locale, UI } from '@/lib/i18n';
 
@@ -162,13 +163,15 @@ const [before, after] = t['messages.form.privacy'].replaceAll('{name}', ownerNam
 
   <p class="msg-status" data-form-status role="status" aria-live="polite"></p>
 
-  <button
+  <Button
     type="submit"
-    class="msg-submit inline-flex min-h-11 items-center justify-self-start bg-fg px-6 font-mono text-label text-bg uppercase"
+    variant="filled"
+    scramble={false}
+    class="justify-self-start disabled:opacity-60"
     data-submit
   >
-    {t['messages.form.submit']}
-  </button>
+    <span data-submit-label>{t['messages.form.submit']}</span>
+  </Button>
 </form>
 
 <style>
@@ -217,15 +220,6 @@ const [before, after] = t['messages.form.privacy'].replaceAll('{name}', ownerNam
     height: 1px;
     overflow: hidden;
   }
-
-  .msg-submit:disabled {
-    opacity: 0.6;
-  }
-
-  .msg-submit:focus-visible {
-    outline: 2px solid var(--fg);
-    outline-offset: 3px;
-  }
 </style>
 
 <script>
@@ -236,6 +230,7 @@ const [before, after] = t['messages.form.privacy'].replaceAll('{name}', ownerNam
     const text = (key: string): string => form.dataset[key] ?? '';
     const status = form.querySelector<HTMLElement>('[data-form-status]');
     const submit = form.querySelector<HTMLButtonElement>('[data-submit]');
+    const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]');
     const message = form.querySelector<HTMLTextAreaElement>('#msg-message');
     const counter = form.querySelector<HTMLElement>('[data-counter]');
     const problemText: Readonly<Record<Problem, string>> = {
@@ -303,10 +298,10 @@ const [before, after] = t['messages.form.privacy'].replaceAll('{name}', ownerNam
       clear();
       const data: Record<string, unknown> = Object.fromEntries(new FormData(form));
       data['consent'] = (form.elements.namedItem('consent') as HTMLInputElement | null)?.checked === true;
-      const label = submit?.textContent ?? '';
+      const label = submitLabel?.textContent ?? '';
       if (submit) {
         submit.disabled = true;
-        submit.textContent = text('sending');
+        if (submitLabel) submitLabel.textContent = text('sending');
       }
       fetch(form.action, {
         method: 'POST',
@@ -344,7 +339,7 @@ const [before, after] = t['messages.form.privacy'].replaceAll('{name}', ownerNam
           busy = false;
           if (submit) {
             submit.disabled = false;
-            submit.textContent = label;
+            if (submitLabel) submitLabel.textContent = label;
           }
         });
     });

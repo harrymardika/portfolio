@@ -1,9 +1,10 @@
 ---
-import Label from '@/components/ui/Label.astro';
 /**
  * Not-found page. A static server returns this single file for every unknown URL in either
  * language, so it speaks both and links to both home pages.
  */
+import Button from '@/components/ui/Button.astro';
+import Label from '@/components/ui/Label.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getProfile } from '@/lib/content/queries';
 import { LOCALES, LOCALE_TAGS, localizePath, UI } from '@/lib/i18n';
@@ -32,12 +33,9 @@ const profile = await getProfile();
           </h2>
         )}
         <p class="max-w-[46ch] text-lead text-muted">{UI[locale]['notFound.body']}</p>
-        <a
-          href={localizePath('/', locale)}
-          class="inline-flex min-h-11 w-max items-center bg-fg px-5 font-mono text-label text-bg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
-        >
+        <Button href={localizePath('/', locale)} variant="filled" class="w-max">
           {UI[locale]['notFound.home']}
-        </a>
+        </Button>
       </section>
     ))}
   </main>

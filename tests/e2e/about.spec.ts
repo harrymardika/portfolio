@@ -47,6 +47,8 @@ test('experience is newest first and ongoing roles say Present', async ({ page }
 });
 
 test('phrases marked **bold** in content render as bold text, without asterisks', async ({ page }) => {
+  // The scramble effect shows random signs, sometimes two asterisks in a row.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const path of ['/about/', '/id/about/']) {
     await page.goto(path);
     expect(await page.locator('main li strong').count()).toBeGreaterThan(5);
@@ -81,6 +83,30 @@ test('the header links to About', async ({ page }) => {
   await page.getByRole('button', { name: 'Menu' }).click();
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'About' }).click();
   await expect(page).toHaveURL(/\/about\/$/);
+});
+
+test('the first screen shows the portrait, and the fixed panel covers none of its text', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The panel is desktop only.');
+  for (const width of [1024, 1440]) {
+    await page.setViewportSize({ width, height: 768 });
+    await page.goto('/about/');
+    await expect(page.locator('main header img:visible')).toHaveCount(1);
+    const panel = await page.locator('[data-site-panel]').boundingBox();
+    if (!panel) throw new Error('the panel is not shown');
+    for (const text of await page.locator('main header :is(h1, p)').all()) {
+      const box = await text.boundingBox();
+      if (!box) throw new Error('header text is not shown');
+      const overlaps =
+        box.x < panel.x + panel.width &&
+        box.x + box.width > panel.x &&
+        box.y < panel.y + panel.height &&
+        box.y + box.height > panel.y;
+      expect(overlaps).toBe(false);
+    }
+  }
 });
 
 for (const path of ['/about/', '/id/about/']) {

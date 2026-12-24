@@ -191,7 +191,7 @@ test('the page is private: noindex, disallowed for robots, and not counted', asy
   });
   await mockQueue(page, []);
   await page.goto('/id/messages/review/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(UI.id['messages.review.title']);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(UI.id['messages.review.title']);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   await page.waitForTimeout(500);
   expect(events).toEqual([]);

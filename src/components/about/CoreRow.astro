@@ -1,0 +1,40 @@
+---
+/**
+ * One "core value" row of the About page (docs/13-v2-fidelity.md, T19.9): a line that draws on scroll,
+ * a bracketed label (dates or type), the title on the left, and the text (default slot) on the right.
+ * The text comes from the caller.
+ */
+import Label from '@/components/ui/Label.astro';
+
+interface Props {
+  /** Date or type, shown in brackets; rows without either leave it out. */
+  label?: string;
+  title: string;
+  /** `sm` for long lists and long titles (publications, certificates). */
+  size?: 'md' | 'sm';
+  /** The element of the title; rows that are entries of a section use a heading. */
+  as?: 'h3' | 'p';
+}
+
+const { label, title, size = 'md', as: Title = 'h3' } = Astro.props;
+---
+
+<li class="ll-grid content-start gap-y-4 pb-10">
+  <span aria-hidden="true" data-reveal="draw" class="col-span-full h-px bg-line"></span>
+  <div class="col-span-full grid content-start justify-items-start gap-3 lg:col-span-6">
+    {label && (
+      <Label as="p" class="text-muted tabular-nums">
+        {label}
+      </Label>
+    )}
+    <Title
+      class:list={['font-display text-fg', size === 'md' ? 'text-statement' : 'text-statement-sm']}
+      data-reveal="lines"
+    >
+      {title}
+    </Title>
+  </div>
+  <div class="col-span-full grid content-start gap-3 lg:col-span-5 lg:col-start-8" data-reveal="fade">
+    <slot />
+  </div>
+</li>

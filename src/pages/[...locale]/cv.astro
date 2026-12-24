@@ -1,10 +1,11 @@
 ---
-import Label from '@/components/ui/Label.astro';
 /**
  * CVs by role (T10.2, D10): every CV variant PDF in both languages, linked from the footer at the
  * owner's request. noindex so search results keep the main positioning; downloads are counted like the
  * hero's CV button. The PDFs are made by scripts/generate-pdf.ts.
  */
+import Button from '@/components/ui/Button.astro';
+import Label from '@/components/ui/Label.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
 import { localize } from '@/lib/content';
 import { getCvVariants, getProfile } from '@/lib/content/queries';
@@ -45,15 +46,9 @@ const rows = variants.map((variant) => ({
       <h1 class="font-display text-display uppercase after:content-['.']">{t['cvVariants.title']}</h1>
       <p class="max-w-[46ch] text-lead text-muted">{t['cvVariants.intro']}</p>
       <p>
-        <a
-          href={downloadPath(profile.name, 'cv', locale)}
-          download
-          data-download="cv"
-          class="inline-flex min-h-11 items-center bg-fg px-5 font-mono text-label text-bg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
-        >
-          {fill(t['cvVariants.main'], { role: localize(profile.role, locale) })}{' '}
-          <span aria-hidden="true">↓</span>
-        </a>
+        <Button href={downloadPath(profile.name, 'cv', locale)} variant="filled" download data-download="cv">
+          {fill(t['cvVariants.main'], { role: localize(profile.role, locale) })}
+        </Button>
       </p>
     </header>
     {rows.length === 0 ? (
@@ -75,16 +70,15 @@ const rows = variants.map((variant) => ({
             <ul class="flex flex-wrap gap-3" aria-label={t['cvVariants.files']}>
               {files.map((file) => (
                 <li>
-                  <a
+                  <Button
                     href={file.href}
                     hreflang={file.lang}
                     download
                     data-download="cv"
-                    class="inline-flex min-h-11 min-w-11 items-center justify-center border border-fg px-4 font-mono text-label text-fg uppercase hover:bg-fg hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg"
                     aria-label={`${localize(variant.name, locale)} ${t['cvVariants.files']} ${file.label}`}
                   >
-                    {file.label} <span aria-hidden="true">↓</span>
-                  </a>
+                    {file.label}
+                  </Button>
                 </li>
               ))}
             </ul>

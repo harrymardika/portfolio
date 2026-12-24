@@ -29,14 +29,19 @@ const intro = t['messages.review.intro'].replaceAll('{name}', profile.name);
   noindex
   track={false}
 >
-  <div class="ll-container mx-auto grid max-w-[760px] gap-12 pt-20 pb-24">
-    <header class="grid gap-6">
-      <Label as="p" class="text-muted">
+  <div class="ll-container ll-grid content-start gap-y-12 pt-20 pb-24">
+    <header class="col-span-full grid justify-items-start gap-6 lg:col-span-8">
+      <Label as="p" scramble class="text-muted">
         {profile.name}
       </Label>
-      <h1 class="font-display text-display uppercase after:content-['.']">{t['messages.review.title']}</h1>
+      <h1 class="font-display text-display uppercase" data-reveal="lines">
+        {t['messages.review.title']}
+        <span aria-hidden="true">.</span>
+      </h1>
       <p class="text-lead text-muted">{intro}</p>
     </header>
-    <MessageReview locale={locale} />
+    <div class="col-span-full lg:col-span-8">
+      <MessageReview locale={locale} />
+    </div>
   </div>
 </PageLayout>
