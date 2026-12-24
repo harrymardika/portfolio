@@ -69,8 +69,14 @@ const lists = [
 
 <script>
   import { isLocale } from '@/lib/i18n/locales';
-  import { STATS_SUMMARY_URL } from '@/lib/stats/events';
-  import { countryName, formatCount, formatSince, summarySchema, type Ranked } from '@/lib/stats/summary';
+  import {
+    countryName,
+    formatCount,
+    formatSince,
+    STATS_SUMMARY_URL,
+    summarySchema,
+    type Ranked,
+  } from '@/lib/stats/summary';
 
   async function load(section: HTMLElement): Promise<void> {
     const locale = isLocale(section.dataset['locale']) ? section.dataset['locale'] : 'en';

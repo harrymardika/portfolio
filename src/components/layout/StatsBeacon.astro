@@ -8,8 +8,8 @@ const enabled = import.meta.env.PUBLIC_STATS_ENABLED === 'true';
 ---
 
 {enabled && <script>
-  import { pageviewPayload, shouldSend, STATS_DEBUG_KEY } from '@/lib/stats/beacon';
-  import { STATS_EVENT_URL, type EventPayload } from '@/lib/stats/events';
+  import { pageviewPayload, shouldSend, STATS_DEBUG_KEY, STATS_EVENT_URL } from '@/lib/stats/beacon';
+  import type { EventPayload } from '@/lib/stats/events';
   import { isLocale } from '@/lib/i18n/locales';
 
   function readDebug(): boolean {

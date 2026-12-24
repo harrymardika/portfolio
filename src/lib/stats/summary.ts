@@ -6,6 +6,9 @@ import { z } from 'astro/zod';
 
 import { LOCALE_TAGS, type Locale } from '@/lib/i18n/locales';
 
+/** Read by the statistics page; Caddy routes /api/stats/* to the stats service. */
+export const STATS_SUMMARY_URL = '/api/stats/summary';
+
 const ranked = z.array(z.strictObject({ key: z.string(), count: z.number().int().min(0) }));
 
 export const summarySchema = z.strictObject({

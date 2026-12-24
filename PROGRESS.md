@@ -115,7 +115,7 @@ Rencana lengkap, hasil pengamatan, spesifikasi, dan pembagian file per pekerja a
 - [~] (Claude Code, Opus) **T19.0b** Desain logo sederhana ala lamalama (tanda piksel satu warna di grid 8×8, bukan "LL"): D56 = A (monogram **HM** berpiksel): pratinjau 3–4 varian HM, pemilik memilih satu (permintaan pemilik 2026-12-20)
 - [~] (Claude Code, manajer 1) **T19.1** Token, grid 12/6 kolom, skala huruf baru (H1 72 px, judul seksi 80 px, nama proyek 20 px, teks 16/1,4, label mono 10 px), font, aksen (§5.1–5.3)
 - [ ] **T19.1b** Logo dan favicon: `Logo.astro` di pil, favicon v1 hijau-emas diganti, PNG 32/180 px dari satu data grid, logotype di bilah info dan OG (§5.6)
-- [~] (Claude Code, manajer 2) **T19.2** Inti gerak `src/lib/motion/` (reveal per baris, acak teks mono, garis tergambar, media), `Button`, `MediaFrame`, smooth scroll (§5.4–5.5)
+- [x] **T19.2** Inti gerak `src/lib/motion/` (reveal per baris, acak teks mono, garis tergambar, media), `Button`, `MediaFrame`, smooth scroll (§5.4–5.5)
 - [ ] **T19.3** Loader (persen + grid piksel, sekali per sesi) dan transisi halaman dither (gelombang B, pekerja 1)
 - [ ] **T19.4** Pil (blur, logo piksel per seksi, teks diacak), menu yang memanjang dari pil, panel kanan yang menutup saat scroll, label kursor, bilah info (gelombang B, pekerja 2)
 - [ ] **T19.5** Hero halftone: skrip peta luminans, kanvas 2D dengan glitch, gangguan kursor, larut saat scroll (gelombang B, pekerja 3)

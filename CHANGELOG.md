@@ -5,6 +5,12 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 
 ## [Unreleased]
 
+### Added
+- Motion core (`src/lib/motion/`): line and fade reveals, drawn lines, mono text scramble, media fade-in, and Lenis smooth scrolling for mouse users; everything stays readable without JavaScript and still under reduced motion. New `Button` and `MediaFrame` components and a link variant of `Chip` (T19.2).
+
+### Changed
+- The statistics beacon no longer pulls Zod into every page: about 24 KB gzip less JavaScript on all pages except Statistics (T19.2).
+
 ### Fixed
 - The aksara detection box on the home page: the letter no longer spills out of the box on phones, and the box no longer sits under the Downloads panel at 1440 px.
 
