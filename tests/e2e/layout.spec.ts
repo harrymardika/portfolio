@@ -137,34 +137,48 @@ test.describe('pill and side panel', () => {
     await expect(card).toHaveAttribute('open', '');
   });
 
-  test('the cards fold away while reading down and come back on scroll up, hover, and focus', async ({
-    page,
-  }) => {
-    for (const path of ['/', '/projects/']) {
+  test('the cards fold away from the first screen and open on hover and keyboard focus', async ({ page }) => {
+    const panel = page.locator('[data-site-panel]');
+    const contact = panel.getByRole('link', { name: 'Get in touch' });
+    const height = async () => (await panel.boundingBox())?.height ?? 0;
+    const scrollTo = (top: number) =>
+      page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
+
+    await page.goto('/');
+    await expect.poll(height).toBeGreaterThan(200);
+    // A mouse click inside the panel must not keep it open.
+    await panel.locator('summary').click();
+    await page.mouse.move(400, 500);
+    await scrollTo(1200);
+    await expect.poll(height).toBeLessThan(60);
+
+    for (const path of ['/projects/', '/cv/', '/about/']) {
       await page.goto(path);
-      const panel = page.locator('[data-site-panel]');
-      const cv = panel.getByRole('link', { name: 'Download CV' });
-      const contact = panel.getByRole('link', { name: 'Get in touch' });
-      const scrollTo = (top: number) =>
-        page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
-      // Away from the home page the cards also wait at the top, over the page's own heading.
-      if (path !== '/') await expect(cv).toBeHidden();
-      await scrollTo(1200);
-      await expect(cv).toBeHidden();
-      await expect(contact).toBeVisible();
-      await scrollTo(1000);
-      await expect(cv).toBeVisible();
-      await scrollTo(1300);
-      await expect(cv).toBeHidden();
-      await contact.focus();
-      await expect(cv).toBeVisible();
-      await contact.blur();
-      await expect(cv).toBeHidden();
-      await contact.hover();
-      await expect(cv).toBeVisible();
-      await page.mouse.move(400, 500);
+      for (const top of [0, 300, 700]) {
+        await scrollTo(top);
+        await expect.poll(height, `${path} at ${top}`).toBeLessThan(60);
+      }
     }
+    await contact.hover();
+    await expect.poll(height).toBeGreaterThan(200);
+    await page.mouse.move(400, 500);
+    await expect.poll(height).toBeLessThan(60);
+    // Shift+Tab from the page reaches the last card, which opens the panel.
+    await page.locator('main a[href]').first().focus();
+    await page.keyboard.press('Shift+Tab');
+    await expect(panel.locator(':scope > :last-child')).toBeFocused();
+    await expect.poll(height).toBeGreaterThan(200);
   });
+});
+
+test('the page behind the open menu does not scroll', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Mouse wheel');
+  await page.goto('/about/');
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await page.mouse.move(100, 600);
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(400);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
 test('the bar under the hero never covers the name or tagline', async ({ page, isMobile }) => {

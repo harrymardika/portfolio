@@ -81,3 +81,15 @@ test('the statistics section has no serious accessibility violations', async ({ 
     results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id),
   ).toEqual([]);
 });
+
+test('a long page name is cut off instead of widening the page', async ({ page }) => {
+  const pages = [{ key: '/projects/netflix-prize-data-warehouse-recommender/', count: 12 }];
+  await page.route('**/api/stats/summary', (route) =>
+    route.fulfill({ json: { ...SUMMARY, topPages: pages } }),
+  );
+  await page.goto('/stats/');
+  await expect(page.locator('[data-stat-list]').getByText('netflix-prize')).toBeAttached();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+  ).toBeLessThanOrEqual(0);
+});

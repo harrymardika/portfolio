@@ -29,8 +29,6 @@ const t = UI[locale];
   data-written-in={t['messages.review.writtenIn']}
   data-lang-en={t['messages.review.langEn']}
   data-lang-id={t['messages.review.langId']}
-  data-approve={t['messages.review.approve']}
-  data-reject={t['messages.review.reject']}
   data-confirm-approve={t['messages.review.confirmApprove']}
   data-confirm-reject={t['messages.review.confirmReject']}
   data-approved={t['messages.review.approved']}
@@ -41,6 +39,18 @@ const t = UI[locale];
   <noscript>
     <p class="font-semibold text-fg">{t['messages.review.noscript']}</p>
   </noscript>
+
+  {/* Cloned for each waiting message, so these buttons are the same component as the rest. */}
+  <template data-action-approve>
+    <Button variant="filled" arrow={false} scramble={false} class="disabled:opacity-60">
+      {t['messages.review.approve']}
+    </Button>
+  </template>
+  <template data-action-reject>
+    <Button arrow={false} scramble={false} class="disabled:opacity-60">
+      {t['messages.review.reject']}
+    </Button>
+  </template>
 
   <form class="flex flex-wrap items-end gap-3" data-token-form hidden>
     <div class="grid min-w-64 flex-1 gap-1.5">
@@ -184,7 +194,7 @@ const t = UI[locale];
           const link = element(
             'a',
             safe.href,
-            'w-max max-w-full break-all text-body underline underline-offset-4',
+            'max-w-full justify-self-start break-all text-body underline underline-offset-4',
           );
           link.href = safe.href;
           link.rel = 'noopener noreferrer nofollow';
@@ -227,14 +237,11 @@ const t = UI[locale];
           });
       };
       for (const action of ['approve', 'reject'] as const) {
-        const button = element(
-          'button',
-          text(action),
-          action === 'approve'
-            ? 'inline-flex h-[50px] items-center rounded-[4px] bg-card px-4 font-mono text-label text-card-fg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg disabled:opacity-60'
-            : 'inline-flex h-[50px] items-center rounded-[4px] border-[0.6px] border-line px-4 font-mono text-label text-fg uppercase focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-fg disabled:opacity-60',
-        );
-        button.type = 'button';
+        const button = root
+          .querySelector<HTMLTemplateElement>(`[data-action-${action}]`)
+          ?.content.querySelector('button')
+          ?.cloneNode(true) as HTMLButtonElement | undefined;
+        if (!button) continue;
         // Several cards: each button also names its writer for screen readers.
         button.setAttribute('aria-describedby', heading.id);
         button.addEventListener('click', () => act(action));

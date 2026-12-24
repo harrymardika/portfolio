@@ -29,7 +29,7 @@ Utilitas Tailwind (dipetakan di `src/styles/global.css`): `bg-bg`, `text-fg`, `t
 ## 3. Aturan warna
 
 - **Hex hanya di `src/styles/tokens.css`.** Dijaga oleh `bun run lint:tokens`; jika gagal, perbaiki kodenya, jangan longgarkan skrip.
-- **Merah (`--accent`) tidak pernah untuk teks, latar, garis bingkai, atau hiasan lain.** Hanya titik jam, piksel loader/transisi, dan garis progres. Di tema terang kontrasnya terhadap latar hanya sekitar 2,9:1, jadi jangan pernah membawa informasi sendirian.
+- **Merah (`--accent`) tidak pernah untuk teks, latar, garis bingkai, atau hiasan lain.** Hanya titik jam, piksel loader/transisi, dan garis progres. Pengecualian: gambar proyek (`visuals-template`), yang memakai satu aksen merah sebagai penanda (disetujui pemilik, D60 dan D62). Di tema terang kontrasnya terhadap latar hanya sekitar 2,9:1, jadi jangan pernah membawa informasi sendirian.
 - **Kontras minimal 4,5:1** untuk teks normal. `tests/unit/tokens-contrast.test.ts` memeriksa kedua tema: `--fg` dan `--muted` di atas `--bg` dan `--pill`; `--chip-fg` di atas `--chip`; `--card-fg` di atas `--card`; `--bg` di atas `--fg` (tombol terisi). Pasangan baru harus ditambahkan ke tes itu.
 
 ## 4. Tema
@@ -71,9 +71,10 @@ Tidak ada berat 800 pada judul situs. Baris judul dipatah sengaja lewat `<br>` d
 ## 6. Komponen dasar
 
 - **`Label`** (`src/components/ui/Label.astro`): `[ teks ]` dalam mono kapital (`text-label`). Prop `as` default `span`.
-- **`Chip`** (`src/components/ui/Chip.astro`): mono kapital, latar `bg-chip`, teks `text-chip-fg`.
+- **`Chip`** (`src/components/ui/Chip.astro`): mono kapital, latar `bg-chip`, teks `text-chip-fg`. Dengan `href` menjadi tautan bertanda ↗.
+- **`Button`** (`src/components/ui/Button.astro`): kotak 50 px, mono kapital, latar naik dari bawah saat hover/fokus. `variant`: `outline`, `filled`, `dark`; `href` membuatnya tautan; panah ↗ untuk tautan dan ↓ untuk unduhan (`download`), hilang dengan `arrow={false}`; `scramble={false}` bila skrip mengganti teksnya.
 
-Kedua komponen **tidak memuat teks sendiri**. Teks datang dari pemanggil: label UI dari `src/lib/i18n/`, isi dari `content/`.
+Semua komponen ini **tidak memuat teks sendiri**. Teks datang dari pemanggil: label UI dari `src/lib/i18n/`, isi dari `content/`.
 
 Tombol teks seperti `( + )` dan `( − )` memakai mono. Garis tebal memakai `--fg`.
 

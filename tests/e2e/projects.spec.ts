@@ -476,3 +476,28 @@ test('on phones the picture strip swipes sideways and a tap on it opens the row'
   await strip.click();
   await expect(row.locator('details')).toHaveAttribute('open', '');
 });
+
+test('sticky bars never hide the focused project row', async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 412, height: 800 });
+  for (const [path, bar] of [
+    ['/', '[data-all-work]'],
+    ['/projects/?q=a', '[data-project-filter]'],
+  ] as const) {
+    await page.goto(path);
+    const links = page.locator('[data-project]:visible h2 a, [data-project]:visible h3 a');
+    const count = Math.min(await links.count(), 6);
+    expect(count).toBeGreaterThan(1);
+    for (let index = 0; index < count; index += 1) {
+      await links.nth(index).focus();
+      await page.waitForTimeout(100);
+      const link = await links.nth(index).boundingBox();
+      const cover = await page.locator(bar).boundingBox();
+      const hidden =
+        link !== null &&
+        cover !== null &&
+        link.y >= cover.y &&
+        link.y + link.height <= cover.y + cover.height;
+      expect(hidden, `${path} row ${index}`).toBe(false);
+    }
+  }
+});

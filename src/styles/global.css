@@ -108,6 +108,10 @@
     /* The fixed navigation pill must not cover an anchored heading. */
     scroll-padding-top: 5rem;
   }
+  /* Nor may the sticky "All work" button cover a focused project row (WCAG 2.4.11). */
+  html:has([data-all-work]) {
+    scroll-padding-bottom: 10rem;
+  }
 
   /* v2: a flat page color. */
   body {

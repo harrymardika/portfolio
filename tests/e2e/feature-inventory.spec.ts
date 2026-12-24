@@ -21,7 +21,7 @@ interface Profile {
   stats: unknown[];
   services: {
     title: Record<Locale, string>;
-    columns: { label: Record<Locale, string>; filter: string }[];
+    columns: { label: Record<Locale, string>; filter?: string }[];
   };
   socials: { platform: string; url: string }[];
 }
@@ -151,7 +151,7 @@ for (const locale of LOCALES) {
       for (const column of profile.services.columns) {
         await expect(how.getByRole('link', { name: column.label[locale] })).toHaveAttribute(
           'href',
-          `${path('/projects/')}?filter=${column.filter}`,
+          path('/projects/') + (column.filter ? `?filter=${column.filter}` : ''),
         );
         await expect(how.getByRole('heading', { level: 3, name: column.label[locale] })).toBeAttached();
       }
@@ -223,7 +223,7 @@ for (const locale of LOCALES) {
 
     test('CVs by role: every variant with its PDFs', async ({ page }) => {
       await page.goto(path('/cv/'));
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(t['cvVariants.title']);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(t['cvVariants.title']);
       // Two PDFs (EN and ID) per variant.
       await expect(page.locator('main a[href^="/downloads/cv/"][href$=".pdf"]')).toHaveCount(
         cvVariants().length * 2,

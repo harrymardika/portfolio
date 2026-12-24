@@ -268,11 +268,17 @@ const t = UI[locale];
       typing = setTimeout(() => apply(true), 200);
     });
     clear.addEventListener('click', () => {
+      // Focus goes back to what was cleared: the search box, or the chips (no keyboard popping up on phones).
+      const searched = input.value !== '';
       category = '';
       input.value = '';
       apply(true);
-      openSearch(true);
-      input.focus();
+      if (searched) {
+        openSearch(true);
+        input.focus();
+      } else {
+        root.querySelector<HTMLButtonElement>('button[data-category=""]')?.focus();
+      }
     });
   }
 </script>

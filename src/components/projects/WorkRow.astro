@@ -83,7 +83,7 @@ const searchText = [
   data-search={categories.length > 0 ? searchText : undefined}
 >
   <div class="head ll-grid content-start gap-y-4 py-6 lg:min-h-[168px]">
-    <Heading class="col-span-5 self-start text-title break-words lg:col-span-2">
+    <Heading class="col-span-5 self-start text-title break-words lg:col-span-2 lg:max-xl:text-body">
       <a
         href={href}
         rel={project ? undefined : 'noopener'}
@@ -208,6 +208,15 @@ const searchText = [
     strip.addEventListener('click', () => {
       const panel = strip.closest('[data-project]')?.querySelector<HTMLDetailsElement>('details');
       if (panel) panel.open = true;
+    });
+  }
+  // The "View" cursor label invites to open a row, so an open row has none.
+  for (const summary of document.querySelectorAll<HTMLElement>('[data-project] summary[data-cursor]')) {
+    const label = summary.dataset['cursor'] ?? '';
+    const panel = summary.parentElement as HTMLDetailsElement;
+    panel.addEventListener('toggle', () => {
+      if (panel.open) delete summary.dataset['cursor'];
+      else summary.dataset['cursor'] = label;
     });
   }
 </script>

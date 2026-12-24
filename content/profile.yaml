@@ -107,7 +107,7 @@ projects:
       label: { en: Data & forecasting, id: Data & prediksi }
       tags: [Time Series, LSTM, Data Engineering, Recommender Systems]
 
-# "What I do" section on the home page (T19.6). Exactly 3 columns; each filter must be a projects.categories id.
+# "What I do" section on the home page (T19.6). Exactly 3 columns; filter (optional) is a projects.categories id, without it the chip opens all projects.
 services:
   title:
     en: What I do.
@@ -118,7 +118,6 @@ services:
   columns:
     - label: { en: "AI & ML", id: "AI & ML" }
       skills: [ai-ml, llm-genai]
-      filter: computer-vision
     - label: { en: Product, id: Produk }
       skills: [web-product]
       filter: web-product

@@ -56,13 +56,13 @@ const lists = [
     </div>
     <div class="ll-grid gap-y-10">
       {lists.map((list) => (
-        <div class="col-span-full grid content-start gap-3 md:col-span-2 lg:col-span-4">
+        <div class="col-span-full grid grid-cols-1 content-start gap-3 md:col-span-2 lg:col-span-4">
           <div data-reveal="fade">
             <Label as="h2" class="text-muted">
               {list.label}
             </Label>
           </div>
-          <ol class="grid border-t border-line text-body" data-stat-list={list.key}>
+          <ol class="grid grid-cols-1 border-t border-line text-body" data-stat-list={list.key}>
             <li class="py-2 text-muted">—</li>
           </ol>
         </div>

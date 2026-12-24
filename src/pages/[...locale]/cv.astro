@@ -43,7 +43,10 @@ const rows = variants.map((variant) => ({
       <Label as="p" class="text-muted">
         {profile.name}
       </Label>
-      <h1 class="font-display text-display uppercase after:content-['.']">{t['cvVariants.title']}</h1>
+      <h1 class="font-display text-display uppercase" data-reveal="lines">
+        {t['cvVariants.title']}
+        <span aria-hidden="true">.</span>
+      </h1>
       <p class="max-w-[46ch] text-lead text-muted">{t['cvVariants.intro']}</p>
       <p>
         <Button href={downloadPath(profile.name, 'cv', locale)} variant="filled" download data-download="cv">

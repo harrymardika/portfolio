@@ -114,6 +114,27 @@ const rowClass =
   const button = root?.querySelector<HTMLButtonElement>('.menu-button');
   const menu = root?.querySelector<HTMLElement>('.site-menu');
 
+  if (button && menu && !('showPopover' in menu)) {
+    const fallback: HTMLElement = menu;
+    button.addEventListener('click', () => fallback.toggleAttribute('data-open'));
+    fallback.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a')) fallback.removeAttribute('data-open');
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') fallback.removeAttribute('data-open');
+    });
+  }
+
+  // The page behind the open menu stays where it is.
+  root?.querySelector('.menu-overlay')?.addEventListener(
+    'wheel',
+    (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    },
+    { passive: false },
+  );
+
   if (button && menu && 'showPopover' in menu) {
     let linkChosen = false;
     const isOpen = (): boolean => menu.matches(':popover-open');
@@ -168,9 +189,9 @@ const rowClass =
     clip-path: inset(0);
   }
 
-  /* Browsers without the Popover API would show the menu all the time. */
+  /* Browsers without the Popover API show the menu all the time; there the script opens and closes it. */
   @supports not selector(:popover-open) {
-    .site-menu {
+    :global(.js) .site-menu:not([data-open]) {
       display: none;
     }
   }

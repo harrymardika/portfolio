@@ -172,13 +172,13 @@ content:
           - { name: statement, label: Kalimat pembuka, component: localizedLong, required: true }
           - name: columns
             label: Tiga kolom
-            description: 'Tepat 3 kolom. Filter harus berupa id kategori di Bagian Projects → Kategori filter; kolom mengarah ke /projects/?filter=<id>.'
+            description: 'Tepat 3 kolom. Filter (opsional) berupa id kategori di Bagian Projects → Kategori filter; kolom mengarah ke /projects/?filter=<id>, atau ke semua proyek bila kosong.'
             type: object
             list: { min: 3, max: 3, collapsible: { collapsed: true, summary: '{filter}' } }
             fields:
               - { name: label, label: Judul kolom, component: localized, required: true }
               - { name: skills, label: Grup keahlian (id dari Keahlian), type: string, list: { min: 1 } }
-              - { name: filter, label: Id kategori filter, type: string, required: true }
+              - { name: filter, label: Id kategori filter (opsional), type: string }
       - name: contact
         label: Bagian Kontak
         type: object

@@ -20,7 +20,7 @@ const { locale, services, groups } = Astro.props;
 const title = localize(services.title, locale);
 const columns = services.columns.map((column) => ({
   label: localize(column.label, locale),
-  href: `${localizePath('/projects/', locale)}?filter=${column.filter}`,
+  href: `${localizePath('/projects/', locale)}${column.filter ? `?filter=${column.filter}` : ''}`,
   skills: column.skills.flatMap((id) => {
     const group = groups.find((candidate) => candidate.id === id);
     if (!group) throw new Error(`profile.services: unknown skill group "${id}"`);

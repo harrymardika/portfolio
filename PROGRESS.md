@@ -3,7 +3,7 @@
 > Satu-satunya sumber kebenaran tentang status proyek. **Perbarui setiap kali menyelesaikan atau menghentikan tugas.**
 > Legenda: `[ ]` belum · `[~]` sedang dikerjakan (tulis siapa) · `[x]` selesai · `[!]` terblokir (tulis alasannya)
 
-**Terakhir diperbarui:** 2026-12-24 · **Fase aktif:** Fase 19 (v2.1) bersama sisa Fase 17 · **Tugas berikutnya:** gelombang C (T19.6–T19.9)
+**Terakhir diperbarui:** 2026-12-24 · **Fase aktif:** tidak ada (rilis 2.1.0 menutup Fase 17 dan 19) · **Tugas berikutnya:** hal yang menunggu pemilik di log sesi 2026-12-24
 
 ## Ringkasan
 
@@ -26,9 +26,9 @@
 | 14 | Beranda "full 3D" persis artifact: ruangan selayar penuh, kamera bergerak (§H2, D22) | ✅ Selesai 2026-10-13 (rilis 1.6.0) |
 | 15 | ~~Halaman lain (Projects, About, Statistik, 404) dalam ruang 3D yang sama (§H)~~ | ❌ Dibatalkan 2026-10-28 (D23, digantikan versi 2) |
 | 16 | Perbaikan dan konten: deploy, Kind words, PIMNAS dan Decklify, evaluasi CV per posisi, tracker issue, AI editor Kind words (`docs/12-v2.md` §A–C2) | ✅ Selesai 2026-10-30 (rilis 1.6.1 dan 1.7.0) |
-| 17 | Gambar proyek (3 per proyek) dan Portfolio PDF bergambar (`docs/12-v2.md` §D) | Berjalan bersamaan dengan Fase 19 (D57); tidak ada rilis 1.8.0 terpisah, ikut rilis 2.1.0 |
+| 17 | Gambar proyek (3 per proyek) dan Portfolio PDF bergambar (`docs/12-v2.md` §D) | ✅ Selesai 2026-12-24 (rilis 2.1.0, bersama Fase 19) |
 | 18 | **Versi 2**: tampilan ala lamalama.com, ruangan 3D diganti (`docs/12-v2.md` §E, ADR 0021) | ✅ Selesai, rilis **2.0.0** tayang 2026-12-20 (PR #40, tag `v2.0.0`) |
-| 19 | **v2.1**: kesetiaan penuh pada lamalama.com: skala huruf, loader, kursor, gerak saat scroll, transisi halaman, halftone, logo (`docs/13-v2-fidelity.md`, ADR 0025) | Rencana disetujui 2026-12-20; berikutnya T19.0b (rilis 2.1.0 bersama Fase 17) |
+| 19 | **v2.1**: kesetiaan penuh pada lamalama.com: skala huruf, loader, kursor, gerak saat scroll, transisi halaman, halftone, logo (`docs/13-v2-fidelity.md`, ADR 0025) | ✅ Selesai 2026-12-24 (rilis 2.1.0) |
 
 Progres keseluruhan: **Fase 0–14 dan 16 selesai (Fase 15 dibatalkan); situs online sejak 2026-10-06, chatbot dan formulir kesan & pesan sejak 2026-10-09, tampilan Giok → Nila sejak 2026-10-10, beranda "full 3D" sejak 2026-10-13, Decklify lengkap, CV per posisi dengan proyek pilihan, tracker permintaan, dan AI editor Kind words sejak 2026-10-30 (rilis 1.7.0). Berikutnya Fase 17–18 (versi 2): `docs/12-v2.md`**
 
@@ -68,13 +68,13 @@ Tiga gambar per studi kasus (sampul, diagram, hasil), jujur dan dibuat skrip; ti
   - Kriteria: field `images` di frontmatter studi kasus (`src`, `alt` EN/ID, `kind`: `cover`/`diagram`/`result`) di skema + Pages CMS; galeri di halaman studi kasus (EN/ID, `loading="lazy"` di luar layar pertama, ukuran tetap tanpa CLS); sampul di daftar Projects; tes: setiap gambar ada filenya dan punya `alt` EN; dua gambar lama (reclaimyt, dompet-juara) dipakai; tes tidak mengasumsikan jumlah proyek.
 - [x] **T17.2** Skrip `scripts/generate-project-visuals.ts`: skrip dan 2 contoh selesai 2026-12-24, **gaya disetujui pemilik 2026-12-24**
   - Kriteria: pola `generate-og.ts` (halaman template Astro + Chromium Playwright → WebP), tanpa dependency baru; masukan `content/media/projects/<slug>/visuals.yaml` (motif sampul, simpul/panah diagram, data grafik) divalidasi skema; warna dari token desain; hasil di-commit; dijalankan ulang menghasilkan file yang sama; diuji pada 2 proyek dan ditinjau pemilik sebelum T17.3.
-- [x] **T17.3** Isi gambar untuk semua studi kasus: selesai 2026-12-24, 36 studi kasus; gambar asli Reclaimyt dan Dompet Juara tetap dipakai; **menunggu tinjauan pemilik sebelum rilis**. Belum: draf AI (T8.2) belum membuat `visuals.yaml` sendiri, jadi draf baru harus diberi gambar sebelum di-merge (tes `tests/unit/visuals/` menolaknya)
+- [x] **T17.3** Isi gambar untuk semua studi kasus: selesai 2026-12-24, 36 studi kasus; gambar asli Reclaimyt dan Dompet Juara tetap dipakai; **disetujui pemilik** (D62). Belum: draf AI (T8.2) belum membuat `visuals.yaml` sendiri, jadi draf baru harus diberi gambar sebelum di-merge (tes `tests/unit/visuals/` menolaknya)
   - Kriteria: setiap studi kasus terbit punya tepat 3 gambar; data diagram dan grafik hanya dari studi kasus/repo (sumber dicatat di `visuals.yaml`); tes "setiap studi kasus terbit punya 3 gambar" diaktifkan; dikerjakan per batch (±7 proyek) dan tiap batch ditinjau pemilik; draf AI baru (T8.2) ikut membuat `visuals.yaml`.
 - [x] **T17.4** Portfolio PDF bergambar: selesai 2026-12-24 (10 halaman, ±1,6 MB); sekalian memperbaiki isi Decklify yang terpotong
   - Kriteria: setiap proyek di Portfolio PDF EN/ID menampilkan sampul dan gambar hasil (diagram bila muat); ukuran PDF wajar (target dicatat di `docs/09-pdf-generation.md`); CV PDF dan tujuh varian tetap tanpa gambar (ATS); tes PDF diperbarui.
 
 ---
-- [ ] **T17.5** Penutupan Fase 17 (AGENTS.md §2a), **digabung ke T19.Z, rilis 2.1.0** (D57; semula 1.8.0)
+- [x] **T17.5** Penutupan Fase 17 (AGENTS.md §2a), **digabung ke T19.Z, rilis 2.1.0** (D57; semula 1.8.0)
   - Kriteria: seperti T13.7; `docs/04-content-guide.md` menjelaskan `images` dan `visuals.yaml`; laporan ke pemilik.
 
 ## Fase 18: Versi 2, tampilan ala lamalama.com (`docs/12-v2.md` §E; ADR 0021; D23, D28)
@@ -119,13 +119,13 @@ Rencana lengkap, hasil pengamatan, spesifikasi, dan pembagian file per pekerja a
 - [x] **T19.3** Loader (persen + grid piksel, sekali per sesi) dan transisi halaman dither (gelombang B, pekerja 1)
 - [x] **T19.4** Pil (blur, logo piksel per seksi, teks diacak), menu yang memanjang dari pil, panel kanan yang menutup saat scroll, label kursor, bilah info (gelombang B, pekerja 2)
 - [x] **T19.5** Hero halftone: skrip peta luminans, kanvas 2D dengan glitch, gangguan kursor, larut saat scroll (gelombang B, pekerja 3)
-- [ ] **T19.6** Beranda: intro menjorok, baris proyek yang terbuka di tempat dengan galeri, tombol lengket, "WHAT I DO.", organisasi, Journey, Kind words, kontak (gelombang C, pekerja 1)
-- [ ] **T19.7** Projects: judul tengah, baris bersama, bilah filter mengambang (gelombang C, pekerja 2)
-- [ ] **T19.8** Studi kasus: `↖ BACK TO WORK`, judul 80 px, galeri dua kolom (gelombang C, pekerja 3)
-- [ ] **T19.9** About (potret halftone, baris "core value") dan halaman lain (gelombang C, pekerja 4)
-- [ ] **T19.10** HP dan tablet (412, 768, 1024)
-- [ ] **T19.11** QA: axe, tanpa JS, reduced motion, keyboard, Lighthouse, anggaran JS, Firefox/Safari, `/security-review`
-- [ ] **T19.Z** Penutupan Fase 19 dan Fase 17 (AGENTS.md §2a; termasuk T17.5), rilis **2.1.0**
+- [x] **T19.6** Beranda: intro menjorok, baris proyek yang terbuka di tempat dengan galeri, tombol lengket, "WHAT I DO.", organisasi, Journey, Kind words, kontak (gelombang C, pekerja 1)
+- [x] **T19.7** Projects: judul tengah, baris bersama, bilah filter mengambang (gelombang C, pekerja 2)
+- [x] **T19.8** Studi kasus: `↖ BACK TO WORK`, judul 80 px, galeri dua kolom (gelombang C, pekerja 3)
+- [x] **T19.9** About (potret halftone, baris "core value") dan halaman lain (gelombang C, pekerja 4)
+- [x] **T19.10** HP dan tablet (412, 768, 1024): selesai 2026-12-24; panel kanan melipat di luar layar pertama beranda (menunggu persetujuan pemilik, berbeda dari D55)
+- [x] **T19.11** QA: axe, tanpa JS, reduced motion, keyboard, Lighthouse, anggaran JS, Firefox/Safari, `/security-review`: selesai 2026-12-24. Lighthouse HP 99–100 (performa), 100 (a11y); **belum**: uji langsung di Firefox dan Safari (`firefox` tidak ada di daftar izin lean-ctx, Playwright hanya punya Chromium)
+- [x] **T19.Z** Penutupan Fase 19 dan Fase 17 (AGENTS.md §2a; termasuk T17.5), rilis **2.1.0**
 
 **Fase 17 berjalan bersamaan (D57):** T17.2 di gelombang B setelah T19.1 (token baru), T17.3 per batch di gelombang B–C dengan tinjauan pemilik tiap batch, T17.4 di gelombang C, T17.5 digabung ke T19.Z.
 
@@ -226,6 +226,14 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 
 Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / belum / langkah berikutnya / catatan. Entri terbaru di atas. Simpan sekitar 5 entri terakhir di sini; entri yang lebih lama dipindah ke [`docs/progress-archive.md`](docs/progress-archive.md) agar file ini tetap ringkas.
 
+### 2026-12-24 · Claude Code (Opus; manajer Sonnet, pekerja, dan 4 reviewer paralel) · T17.3–T17.4, T19.0b–T19.11, penutupan · ringkasan Fase 17 dan 19
+- **Dibangun:** logo HM berpiksel dan ikon situs; warna, grid, dan skala huruf v2.1; modul gerak sendiri (reveal, acak teks, garis, Lenis); loader sekali per sesi; transisi halaman dither; pil, menu, panel kartu, label kursor, bilah info; hero halftone; beranda dengan baris proyek yang membuka di tempat dan "What I do"; Projects dengan bilah filter mengambang; studi kasus, About, Statistik, pesan, CV, 404 bergaya sama; 3 gambar untuk ke-36 studi kasus; Portfolio PDF bergambar.
+- **Tinjauan (4 `team-reviewer` paralel):** tidak ada blocker. Diperbaiki: panel kanan yang menutupi teks dan tombol `/cv/`; bilah lengket yang menutupi baris terfokus; Statistik dan tinjau pesan yang melebar di HP; menu di browser tanpa Popover API; label "Where I've worked" kembali menjadi "Organizations" karena daftarnya memuat program dan komunitas; chip AI & ML kini membuka semua proyek; bagian `visuals.yaml` di `docs/04` yang terselip di dalam contoh.
+- **Keputusan pemilik:** D59–D63; rilis disetujui 2026-12-24 ("kalau lulus langsung saja commit dan release").
+- **Keamanan:** pemeriksaan perubahan tanpa temuan tinggi atau menengah.
+- **Menunggu pemilik:** (1) panel melipat (berbeda dari D55); (2) teks studi kasus situs ini masih menyebut laptop rumah 1,8 GB, padahal server pindah 2026-12-14 (D37); (3) studi kasus leukemia: aplikasi Streamlit memakai MobileNetV2 + CBAM, sedangkan diagram menyiratkan salah satu dari tiga model yang dibandingkan; (4) izin menghapus branch dan worktree `wt/*` serta file tak terpakai: `ProjectRow.astro`, `Icon.astro`, `MediaFrame.astro`, `DownloadIcon.astro`, dan fungsi `sortingLine()`.
+- **Catatan:** `/stats/` best practices 96 di Lighthouse. Teks di dalam gambar proyek hanya bahasa Inggris. Subagent kadang mendapat "[POLICY BLOCKED]" dari lean-ctx saat membaca file; minta ulang lewat `ctx_read`.
+
 ### 2026-12-20 · Claude Code (Opus) · T19.0 keputusan pemilik
 - **Dijawab pemilik:** "semua usul diterima" → D45–D56 = semua pilihan ★ (lihat tabel keputusan); ADR 0025 *Accepted*. Rencana di-merge ke `main`.
 - **Belum:** semua kode Fase 19 dan T17.2–T17.5. Pemilik melanjutkan di lain hari.
@@ -249,9 +257,3 @@ Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / be
 - **Keputusan pemilik:** D38–D44 (arah v2, Host Grotesk, aksen merah sinyal, navigasi pil dan marquee, avatar kecil di panel, Journey berbaris, tanpa 3D).
 - **Sisa untuk pemilik:** Fase 17: gambar untuk semua studi kasus (T17.2–T17.3) dan Portfolio PDF bergambar (T17.4), lalu rilis 1.8.0 (T17.5). Kartu OG v2 selesai. Setelah review, merge `phase/18` ke `main` dan deploy 2.0.0; cek situs live (EN/ID, PDF, statistik).
 - **Catatan:** `docs/02-architecture.md` §6 sudah menggambarkan beranda tanpa 3D; ADR lama tidak diubah.
-
-### 2026-12-20 · Claude Code (Sonnet, manajer; 3 pekerja Haiku) · T18.3, T18.5 (OG), T18.6, T18.7 (gelombang 4)
-- **Dikerjakan:** T18.3 beranda v2 (hero titik + kanvas 2D + kotak deteksi `HA · AKSARA`, About dari `profile.summary` dan `stats`, Selected work maks. 4 baris dengan strip gambar, marquee organisasi, Journey berbaris, Kind words, Contact), tanpa field `content/` baru. T18.7 menghapus `src/scenes/`, `src/components/room/`, `three`, hash CSP skrip ruangan awal, dan tes khusus 3D. Kartu OG bergaya v2. T18.6: cincin fokus `--fg`, hover/transisi CSS (mati untuk reduced motion), token lama dihapus kecuali palet cetak, widget Ask Harry dipindah ke token v2, judul `text-fg`, ringkasan About di HP 22 px.
-- **Angka:** Lighthouse HP (median 3 run, tanpa GPU) 100/100/100/100 di semua halaman kecuali `/stats/` best practices 96. JS inline gzip per halaman: beranda ≈ 2,0 KB, `/projects/` ≈ 1,5 KB, `/about/` ≈ 1,3 KB, studi kasus ≈ 1,1 KB; sebelumnya ±158 KB gzip JS 3D di beranda (v1.6.0).
-- **Tes:** `home-room.spec.ts` dan tes 3D dihapus; `feature-inventory`, `deployment`, `hero`, `projects` mengikuti beranda baru; `tokens-contrast.test.ts` ditulis ulang (pasangan v2 + palet cetak).
-- **Catatan:** `generate-project-visuals` tidak ada. Token lama hanya tersisa di `:root[data-print]` untuk PDF.

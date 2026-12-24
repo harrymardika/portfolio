@@ -100,8 +100,8 @@ export const profileSchema = z.strictObject({
           label: localizedText,
           /** Skill group ids from skills.yaml, shown under the label. */
           skills: z.array(slug).min(1),
-          /** A category id from `projects.categories`; the column links to that filter on /projects/. */
-          filter: slug,
+          /** A category id from `projects.categories`: the column links to that filter; without it, to all projects. */
+          filter: slug.optional(),
         }),
       )
       .length(3, 'The services section shows exactly 3 columns'),
@@ -111,7 +111,7 @@ export const profileSchema = z.strictObject({
   // Kept as a refinement on the object (not a wrapper) so `profileSchema.shape` still works.
   const categoryIds = new Set(profile.projects.categories.map((category) => category.id));
   profile.services.columns.forEach((column, index) => {
-    if (!categoryIds.has(column.filter)) {
+    if (column.filter !== undefined && !categoryIds.has(column.filter)) {
       ctx.addIssue({
         code: 'custom',
         message: `"${column.filter}" is not a category id in projects.categories`,

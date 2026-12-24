@@ -31,7 +31,9 @@ const intro = localize(profile.projects.intro, locale);
   <section class="ll-container pt-32 pb-16 md:pt-44 md:pb-24">
     <header class="grid justify-items-center gap-7 pb-16 text-center md:pb-32">
       <Label>{`${items.length} ${t['projects.countLabel']}`}</Label>
-      <h1 class="font-display text-display uppercase">{t['projects.title']}.</h1>
+      <h1 class="font-display text-display uppercase" data-reveal="lines">
+        {t['projects.title']}.
+      </h1>
       <p class="max-w-[380px] text-lead">{intro}</p>
     </header>
     <!-- The filter is first in the DOM and last on screen (order), so it can stick to the bottom. -->
@@ -51,5 +53,11 @@ const intro = localize(profile.projects.intro, locale);
   /* Keeps a focused row clear of the floating filter bar and the chat button (WCAG 2.4.11). */
   html:has([data-project-filter]) {
     scroll-padding-bottom: 12rem;
+  }
+
+  /* The bar is taller with the search box and the status line open. */
+  html:has([data-filter-panel]:not([hidden])),
+  html:has([data-filter-clear]:not([hidden])) {
+    scroll-padding-bottom: 18rem;
   }
 </style>

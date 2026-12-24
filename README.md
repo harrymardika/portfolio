@@ -3,7 +3,7 @@
 Website portfolio pribadi **Harry Mardika** (AI Product Manager; Founder, Decklify), dwibahasa, dengan CV dan Portfolio PDF yang dibuat otomatis, di-host sendiri di server rumah.
 
 - **Live:** https://harry.mardika.my.id (Indonesia: https://harry.mardika.my.id/id/)
-- **Status:** online sejak 2026-10-06. Fase 0–14, 16, dan 18 selesai: chatbot "Tanya Harry" dan formulir kesan & pesan (2026-10-09), CV per posisi dan perbaikan konten (rilis 1.7.x), lalu **versi 2** (rilis 2.0.0, 2026-12-20): tampilan arang dan krem ala lamalama.com, Host Grotesk, tema gelap bawaan, gambar proyek, tanpa 3D. Sisa pekerjaan: gambar untuk semua studi kasus dan Portfolio PDF bergambar (Fase 17, T17.2–T17.5). Rencana di [`docs/12-v2.md`](docs/12-v2.md); detail di [`PROGRESS.md`](PROGRESS.md).
+- **Status:** online sejak 2026-10-06. Fase 0–14 dan 16–19 selesai: chatbot "Tanya Harry" dan formulir kesan & pesan (2026-10-09), CV per posisi dan perbaikan konten (rilis 1.7.x), lalu **versi 2** (rilis 2.0.0, 2026-12-20): tampilan arang dan krem ala lamalama.com, Host Grotesk, tema gelap bawaan, tanpa 3D. **Versi 2.1** menambahkan gerak (loader, transisi, halftone), gambar untuk semua studi kasus, dan Portfolio PDF bergambar. Rencana di [`docs/13-v2-fidelity.md`](docs/13-v2-fidelity.md); detail di [`PROGRESS.md`](PROGRESS.md).
 - **Dokumentasi:** [`docs/`](docs/README.md). Untuk pemilik, mulai dari **[panduan operasional](docs/10-operations.md)**.
 
 ## Fitur

@@ -5,10 +5,15 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-24
+
+Closer to lamalama.com: motion, a halftone hero, and pictures for every case study.
+
 ### Added
 - Home page in the v2.1 style: an indented intro, project rows that open in place with their pictures and a link to the case study, and a new "What I do" section with links to the matching project filter (T19.6, D63).
+- The "AI & ML" chip opens all projects, because no single project category covers it (T19.6).
 - A floating filter and search bar on the Projects page (T19.7).
-- Case studies start with a "Back to work" link and a large centered title, and show their pictures in two columns (T19.8).
+- Case studies start with a "Back to work" link and a large title, and show their pictures in two columns (T19.8).
 - About opens with a halftone portrait; experience, education, and awards are rows with drawn lines (T19.9).
 - A test keeps the JavaScript of every page within its budget: 30 KB gzip on the home page, 20 KB elsewhere (T19.11).
 - Pictures for every case study: a cover, a diagram, and a result with alt text in English and Indonesian; a test checks each number against its case study (T17.3).
@@ -29,7 +34,8 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 - The statistics beacon no longer pulls Zod into every page: about 24 KB gzip less JavaScript on all pages except Statistics (T19.2).
 
 ### Fixed
-- The side panel no longer covers the text while reading: its cards fold into "Get in touch" on the way down and return on scroll up, hover, or focus (T19.10).
+- The side panel no longer covers the text while reading: past the first screen of the home page, and on every other page, its cards fold into "Get in touch" and open on hover or keyboard focus (T19.10).
+- Sticky bars no longer hide a focused project row, long links and page names no longer widen the Statistics and message review pages on phones, and the page behind the open menu stays still (T19.11).
 - The project search box stays on screen when nothing matches, and the picture strips swipe on phones and are no longer cut at 1024 px (T19.10).
 - Blurred bars and overlays also work in Safari 16 and 17, and the menu stays closed in browsers without the Popover API (T19.11).
 - The Portfolio PDF cut off most of the Decklify case study, including its results; long case studies now continue on a second page (T17.4).

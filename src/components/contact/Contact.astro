@@ -22,6 +22,8 @@ interface Props {
 const { locale, profile } = Astro.props;
 const t = UI[locale];
 const titleParts = splitEmphasis(localize(profile.contact.title, locale));
+// Split for a line break after the @ on narrow phones.
+const [emailUser, emailHost] = profile.email.split('@');
 const email = profile.socials.find((social) => social.platform === 'email');
 const profiles = profile.socials.filter((social) => social.platform !== 'email');
 ---
@@ -51,9 +53,10 @@ const profiles = profile.socials.filter((social) => social.platform !== 'email')
         <a
           href={email.url}
           data-outbound="email"
-          class="min-w-0 flex-1 py-2 text-body break-all sm:text-lead underline decoration-1 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-card-fg"
+          class="min-w-0 flex-1 py-2 text-body [overflow-wrap:anywhere] sm:text-lead underline decoration-1 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-card-fg"
         >
-          {profile.email}
+          {emailUser}@<wbr />
+          {emailHost}
         </a>
         <button
           type="button"

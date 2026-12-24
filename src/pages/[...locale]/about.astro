@@ -6,7 +6,6 @@ import TimelineItem from '@/components/about/TimelineItem.astro';
 import Button from '@/components/ui/Button.astro';
 import Chip from '@/components/ui/Chip.astro';
 import Label from '@/components/ui/Label.astro';
-import DownloadIcon from '@/components/ui/DownloadIcon.astro';
 import RichText from '@/components/ui/RichText.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
 import {
@@ -89,23 +88,11 @@ const linkClass =
             download
             data-download="cv"
             variant="filled"
-            arrow={false}
           >
-            <span class="inline-flex items-center gap-2">
-              <DownloadIcon />
-              {t['download.cv']}
-            </span>
+            {t['download.cv']}
           </Button>
-          <Button
-            href={downloadPath(profile.name, 'portfolio', locale)}
-            download
-            data-download="portfolio"
-            arrow={false}
-          >
-            <span class="inline-flex items-center gap-2">
-              <DownloadIcon />
-              {t['download.portfolio']}
-            </span>
+          <Button href={downloadPath(profile.name, 'portfolio', locale)} download data-download="portfolio">
+            {t['download.portfolio']}
           </Button>
         </p>
       </div>
