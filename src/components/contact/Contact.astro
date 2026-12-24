@@ -30,56 +30,58 @@ const profiles = profile.socials.filter((social) => social.platform !== 'email')
   id="contact"
   aria-labelledby="contact-title"
   data-nav-label={t['nav.section.contact']}
-  class="ll-container grid scroll-mt-20 gap-10 py-20 md:py-28"
+  class="ll-container scroll-mt-20 py-20 md:py-28"
 >
-  <h2 id="contact-title" class="font-display text-display-lg uppercase" data-reveal="lines">
+  <h2 id="contact-title" class="mb-10 font-display text-display-lg uppercase lg:mb-16" data-reveal="lines">
     {titleParts.map((part) => part.text)}
   </h2>
 
-  {email && (
-    <div class="flex w-full max-w-[34rem] flex-wrap items-center gap-3 rounded-[4px] bg-card p-3 text-card-fg">
-      <Image
-        src={contentImage(profile.photo)}
-        alt=""
-        width={128}
-        height={128}
-        loading="lazy"
-        decoding="async"
-        class="size-12 rounded-[4px] object-cover sm:size-16"
-      />
-      <a
-        href={email.url}
-        data-outbound="email"
-        class="min-w-0 flex-1 py-2 text-body break-all sm:text-lead underline decoration-1 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-card-fg"
-      >
-        {profile.email}
-      </a>
-      <button
-        type="button"
-        data-copy={profile.email}
-        data-label-copied={t['contact.copied']}
-        aria-label={t['contact.copyEmail']}
-        class="hidden min-h-11 rounded-[4px] border border-card-fg px-3 font-mono text-label uppercase hover:bg-card-fg hover:text-card focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-card-fg [.js_&]:inline-flex [.js_&]:items-center"
-      >
-        <span data-copy-label>{t['contact.copy']}</span>
-      </button>
-    </div>
-  )}
+  <div class="ll-grid gap-y-10">
+    {email && (
+      <div class="col-span-full flex w-full max-w-[34rem] self-start lg:col-span-6 flex-wrap items-center gap-3 rounded-[4px] bg-card p-3 text-card-fg">
+        <Image
+          src={contentImage(profile.photo)}
+          alt=""
+          width={128}
+          height={128}
+          loading="lazy"
+          decoding="async"
+          class="size-12 rounded-[4px] object-cover sm:size-16"
+        />
+        <a
+          href={email.url}
+          data-outbound="email"
+          class="min-w-0 flex-1 py-2 text-body break-all sm:text-lead underline decoration-1 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-card-fg"
+        >
+          {profile.email}
+        </a>
+        <button
+          type="button"
+          data-copy={profile.email}
+          data-label-copied={t['contact.copied']}
+          aria-label={t['contact.copyEmail']}
+          class="hidden min-h-11 rounded-[4px] border border-card-fg px-3 font-mono text-label uppercase hover:bg-card-fg hover:text-card focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-card-fg [.js_&]:inline-flex [.js_&]:items-center"
+        >
+          <span data-copy-label>{t['contact.copy']}</span>
+        </button>
+      </div>
+    )}
 
-  <div class="grid gap-6">
-    <Label>{t['nav.section.contact']}</Label>
-    <p class="max-w-[40ch] text-lead">{localize(profile.contact.intro, locale)}</p>
-    <div class="flex flex-wrap gap-2">
-      <Button href={downloadPath(profile.name, 'cv', locale)} variant="filled" download data-download="cv">
-        {t['download.cv']}
-      </Button>
-      <Button href={downloadPath(profile.name, 'portfolio', locale)} download data-download="portfolio">
-        {t['download.portfolio']}
-      </Button>
+    <div class="col-span-full grid gap-6 lg:col-span-4 lg:col-start-9">
+      <Label>{t['nav.section.contact']}</Label>
+      <p class="max-w-[40ch] text-lead">{localize(profile.contact.intro, locale)}</p>
+      <div class="flex flex-wrap gap-2">
+        <Button href={downloadPath(profile.name, 'cv', locale)} variant="filled" download data-download="cv">
+          {t['download.cv']}
+        </Button>
+        <Button href={downloadPath(profile.name, 'portfolio', locale)} download data-download="portfolio">
+          {t['download.portfolio']}
+        </Button>
+      </div>
     </div>
   </div>
 
-  <ul class="flex flex-wrap gap-x-6 gap-y-2">
+  <ul class="mt-10 flex flex-wrap gap-x-6 gap-y-2">
     {profiles.map((social) => (
       <li>
         <a
