@@ -140,7 +140,7 @@ Tindak lanjut dari penutupan Fase 19 (permintaan pemilik 2026-12-24: tambahan ma
   - Kriteria: studi kasus situs ini (EN/ID, gambar, tag, metrik) dan label status server tidak menyebut tempat atau perangkat hosting; studi kasus leukemia menyebut aplikasi Streamlit memakai MobileNetV2 + CBAM, terpisah dari tiga model yang dibandingkan, juga di diagramnya; `bun run verify` lulus.
 - [x] **T20.2** Panel kanan: **tetap melipat** (D66, pilihan pemilik 2026-12-24)
   - Kriteria: pilihan dicatat sebagai keputusan; bila berubah, panel tidak menutupi teks atau tombol di 1024, 1280, dan 1440 px; tes `layout.spec.ts` diperbarui.
-- [ ] **T20.3** Bersih-bersih: **diizinkan pemilik 2026-12-24**; worktree dan branch dihapus hari itu, penghapusan kode belum
+- [ ] **T20.3** Bersih-bersih: **diizinkan pemilik 2026-12-24**; worktree dan branch dihapus hari itu; kode dihapus di branch `chore/T20.3-cleanup` (merge setelah `bun run verify` lulus)
   - Kriteria: `ProjectRow.astro`, `Icon.astro`, `MediaFrame.astro`, `DownloadIcon.astro`, dan `sortingLine()` beserta tesnya dihapus setelah dipastikan tidak dipakai; worktree `portfolio-wt-*`, branch `wt/*`, dan branch `phase/19` dihapus setelah dipastikan sudah di-merge.
 - [ ] **T20.4** Uji langsung di Firefox dan Safari (iPhone)
   - Kriteria: beranda, menu, panel, transisi halaman, Projects, dan formulir pesan dicoba; temuan diperbaiki atau dicatat. Butuh perangkat pemilik, atau `firefox` di daftar izin lean-ctx.

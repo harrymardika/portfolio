@@ -120,7 +120,7 @@ Aturan:
 │   │                            #   body permintaan, membaca jawaban), eval (penilai uji T11.5); tanpa API Node
 │   ├── components/
 │   │   ├── layout/              # Header (pil), InfoBar, TopPanel (panel kanan), CursorLabel, LangSwitch, ThemeToggle, MobileMenu, SkipLink, StatsBeacon
-│   │   ├── ui/                  # Button, Chip, Label, Logo, DownloadIcon, RichText (generik, tanpa domain)
+│   │   ├── ui/                  # Button, Chip, Label, Logo, RichText (generik, tanpa domain)
 │   │   ├── visuals/             # Frame, Cover (+ motifs/), Diagram, Result: SVG gambar proyek, hanya untuk visuals-template
 │   │   ├── home/                  # bagian beranda v2 (T18.3): urutan bagian di 12-v2.md §E2
 │   │   ├── hero/                  # Hero.astro + hero.ts (kanvas halftone), HalftoneImage.astro (gambar diam: hero, panel, wide)
