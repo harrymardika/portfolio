@@ -199,3 +199,28 @@ test('the pill and side panel do not cover the name or tagline on small desktops
     }
   }
 });
+
+test('the bar under the hero stays one row, so it never covers the tagline', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'sets its own widths');
+  for (const width of [768, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const bar = await page.locator('[data-info-bar="compact"]').boundingBox();
+    const tagline = await page.locator('[data-hero] p').last().boundingBox();
+    expect(bar?.height).toBeLessThanOrEqual(70);
+    expect((tagline?.y ?? 0) + (tagline?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
+  }
+});
+
+test('every icon link in the head points at an existing image', async ({ page, request }) => {
+  await page.goto('/');
+  const icons = page.locator('head link[rel="icon"], head link[rel="apple-touch-icon"]');
+  await expect(icons).toHaveCount(3);
+  for (const href of await icons.evaluateAll((links) =>
+    links.map((link) => link.getAttribute('href') ?? ''),
+  )) {
+    const response = await request.get(href);
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('image/');
+  }
+});
