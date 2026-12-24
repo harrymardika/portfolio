@@ -6,6 +6,7 @@
  */
 import BaseLayout from './BaseLayout.astro';
 import AskWidget from '@/components/assistant/AskWidget.astro';
+import CursorLabel from '@/components/layout/CursorLabel.astro';
 import Header from '@/components/layout/Header.astro';
 import InfoBar from '@/components/layout/InfoBar.astro';
 import SkipLink from '@/components/layout/SkipLink.astro';
@@ -49,9 +50,10 @@ const assistant = import.meta.env.PUBLIC_ASSISTANT_ENABLED === 'true';
   <SkipLink locale={base.locale} />
   <Header locale={base.locale} siteName={profile.name} navLabel={navLabel} name={profile.name} />
   <TopPanel locale={base.locale} name={profile.name} photo={profile.photo} />
-  <main id="main" tabindex="-1" class="pt-16 focus:outline-none">
+  <main id="main" tabindex="-1" class="pt-[4.5rem] focus:outline-none">
     <slot />
   </main>
   <InfoBar locale={base.locale} profile={profile} />
+  <CursorLabel />
   {assistant && <AskWidget locale={base.locale} profile={profile} />}
 </BaseLayout>

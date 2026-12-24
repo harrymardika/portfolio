@@ -107,3 +107,95 @@ test('no page scrolls sideways on a small phone', async ({ page }) => {
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
 });
+
+test.describe('pill and side panel', () => {
+  test.beforeEach(({ isMobile }) => {
+    test.skip(isMobile, 'The panel is hidden on phones; its items are in the menu');
+  });
+
+  test('the portrait card closes on scroll and the pill follows the section', async ({ page }) => {
+    await page.goto('/');
+    const card = page.locator('[data-panel-portrait-card]');
+    await expect(card).toHaveAttribute('open', '');
+    await page.locator('#work').evaluate((element) => element.scrollIntoView({ behavior: 'instant' }));
+    await expect(card).not.toHaveAttribute('open', '');
+    await expect(page.locator('[data-site-pill] [data-nav-label-text]')).toHaveText('Things I shipped');
+  });
+
+  test('a card the visitor opened stays open while scrolling', async ({ page }) => {
+    await page.goto('/');
+    const card = page.locator('[data-panel-portrait-card]');
+    const summary = card.locator('summary');
+    await summary.click();
+    await summary.click();
+    await expect(card).toHaveAttribute('open', '');
+    await page.locator('#work').evaluate((element) => element.scrollIntoView({ behavior: 'instant' }));
+    await expect(page.locator('[data-panel-progress]')).not.toHaveCSS(
+      'transform',
+      'matrix(0, 0, 0, 1, 0, 0)',
+    );
+    await expect(card).toHaveAttribute('open', '');
+  });
+
+  test('other pages show the download cards only after scrolling', async ({ page }) => {
+    await page.goto('/projects/');
+    const cv = page.locator('[data-site-panel]').getByRole('link', { name: 'Download CV' });
+    await expect(cv).toBeHidden();
+    await page.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }));
+    await expect(cv).toBeVisible();
+  });
+});
+
+test('the bar under the hero never covers the name or tagline', async ({ page, isMobile }) => {
+  if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const heading = await page.getByRole('heading', { level: 1 }).boundingBox();
+  const bar = await page.locator('[data-info-bar="compact"]').boundingBox();
+  expect(heading && bar && heading.y + heading.height <= bar.y).toBe(true);
+});
+
+test('the bar under the hero fades away once the hero has scrolled past', async ({ page }) => {
+  await page.goto('/');
+  const bar = page.locator('[data-info-bar="compact"]');
+  await expect(bar).toBeVisible();
+  await page.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }));
+  await expect(bar).toBeHidden();
+});
+
+test('the side panel is a stack of cards with leaving a message last', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The panel is hidden on phones; its items are in the menu');
+  await page.goto('/');
+  const panel = page.locator('[data-site-panel]');
+  await expect(panel.locator(':scope > :last-child')).toHaveAttribute('href', '/messages/');
+  await expect(panel.getByRole('link', { name: 'Leave a message' })).toBeVisible();
+  await expect(panel.getByText('Downloads')).toHaveCount(0);
+});
+
+test('the pill and side panel do not cover the name or tagline on small desktops', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The panel is hidden on phones');
+  for (const [width, height] of [
+    [1024, 700],
+    [1440, 900],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const hero = page.locator('main > section').first();
+    for (const text of [hero.getByRole('heading', { level: 1 }), hero.locator('p').last()]) {
+      const box = await text.boundingBox();
+      for (const fixed of ['[data-site-pill]', '[data-site-panel]']) {
+        const other = await page.locator(fixed).boundingBox();
+        const overlaps =
+          box !== null &&
+          other !== null &&
+          box.x < other.x + other.width &&
+          other.x < box.x + box.width &&
+          box.y < other.y + other.height &&
+          other.y < box.y + box.height;
+        expect(overlaps, `${fixed} at ${width}x${height}`).toBe(false);
+      }
+    }
+  }
+});

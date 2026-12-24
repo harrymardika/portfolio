@@ -71,3 +71,61 @@ test.describe('desktop', () => {
     await expect(menu.getByRole('link', { name: 'Site statistics' })).toBeVisible();
   });
 });
+
+test.describe('menu behaviour', () => {
+  test('keeps focus inside while open and returns it on close', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Keyboard navigation is a desktop concern');
+    await page.goto('/');
+    const button = page.getByRole('button', { name: 'Menu' });
+    await button.focus();
+    await page.keyboard.press('Enter');
+    const menu = page.locator('#mobile-menu');
+    await expect(menu).toBeVisible();
+
+    // More steps than the menu has items, so the cycle wraps at least once.
+    for (let i = 0; i < 20; i++) {
+      await page.keyboard.press('Tab');
+      const inside = await page.evaluate(() => Boolean(document.activeElement?.closest('.menu-root')));
+      expect(inside).toBe(true);
+    }
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await expect(button).toBeFocused();
+  });
+
+  test('closes on a click outside, without following what is underneath', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Menu' }).click();
+    const menu = page.locator('#mobile-menu');
+    await expect(menu).toBeVisible();
+    const size = page.viewportSize();
+    await page.mouse.click(8, (size?.height ?? 700) - 8);
+    await expect(menu).toBeHidden();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole('button', { name: 'Menu' })).toBeFocused();
+  });
+
+  test('offers the downloads and the message page as buttons', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Menu' }).click();
+    const menu = page.locator('#mobile-menu');
+    await expect(menu.getByRole('link', { name: 'Download CV' })).toHaveAttribute('data-download', 'cv');
+    await expect(menu.getByRole('link', { name: 'Portfolio PDF' })).toHaveAttribute(
+      'data-download',
+      'portfolio',
+    );
+    await expect(menu.getByRole('link', { name: 'Leave a message' })).toHaveAttribute('href', '/messages/');
+  });
+});
+
+test('Ask Harry from the phone menu closes the menu and opens the chat', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'On desktop Ask Harry is in the side panel');
+  await page.route('**/api/ask/health', (route) => route.fulfill({ json: { ok: true, enabled: true } }));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Menu' }).click();
+  const menu = page.locator('#mobile-menu');
+  await menu.getByRole('button', { name: 'Ask Harry', exact: true }).click();
+  await expect(menu).toBeHidden();
+  await expect(page.getByRole('dialog', { name: 'Ask Harry' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Menu' })).not.toBeFocused();
+});
