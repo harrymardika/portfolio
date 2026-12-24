@@ -180,6 +180,8 @@ for (const locale of LOCALES) {
   test.describe(`${locale}: other pages`, () => {
     test('projects: search, field filters, filter links, every case study', async ({ page }) => {
       await page.goto(path('/projects/'));
+      // The magnifier in the filter bar opens the search box (T19.7).
+      await page.getByRole('button', { name: t['projects.openSearch'] }).click();
       await expect(page.getByRole('searchbox', { name: t['projects.search'] })).toBeVisible();
       const filters = page.getByRole('group', { name: t['projects.filterLabel'] });
       await expect(filters.getByRole('button', { name: new RegExp(`^${t['projects.all']}`) })).toBeVisible();
@@ -197,7 +199,7 @@ for (const locale of LOCALES) {
       if (!first) throw new Error('No published case study');
       await page.goto(path(`/projects/${first.slug}/`));
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      await expect(page.getByRole('link', { name: t['projects.back'] }).first()).toHaveAttribute(
+      await expect(page.getByRole('link', { name: t['projects.backToWork'] }).first()).toHaveAttribute(
         'href',
         path('/projects/'),
       );
