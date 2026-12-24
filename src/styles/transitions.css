@@ -1,0 +1,143 @@
+/*
+ * Cross-document page transition (T19.3, D47 A, docs/13-v2-fidelity.md §1.10): the old page dissolves
+ * into an ordered-dither pixel grid, then the new page builds up from it, pixels getting finer. The
+ * opt-in (`@view-transition`) is inline in BaseLayout, for screen pages only. The masks come from
+ * scripts/generate-dither-mask.ts (4x4 image pixels per tile: `mask-size` / 4 = cell size).
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* The pill and the panel stay still. A name must match one element only, or the browser skips the
+     whole transition, so the structural fallbacks apply only while no data-vt element exists. */
+  [data-vt='pill'],
+  body:not(:has([data-vt='pill'])) > header:has(> nav) {
+    view-transition-name: nav-pill;
+  }
+
+  [data-vt='panel'],
+  body:not(:has([data-vt='panel'])) > header ~ aside {
+    view-transition-name: top-panel;
+  }
+
+  ::view-transition {
+    background: var(--bg);
+  }
+
+  ::view-transition-group(nav-pill),
+  ::view-transition-group(top-panel),
+  ::view-transition-new(nav-pill),
+  ::view-transition-new(top-panel) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-old(nav-pill),
+  ::view-transition-old(top-panel) {
+    display: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    mix-blend-mode: normal;
+    image-rendering: pixelated;
+  }
+
+  /* steps(1, end): each keyframe holds until the next, so the mask jumps from level to level. */
+  ::view-transition-old(root) {
+    animation: page-dissolve-out 500ms steps(1, end) both;
+  }
+
+  /* Hidden until the old page is gone; only the running or finished animation shows it. */
+  ::view-transition-new(root) {
+    opacity: 0;
+    animation: page-dissolve-in 500ms steps(1, end) 500ms forwards;
+  }
+
+  @keyframes page-dissolve-out {
+    0% {
+      mask-image: url('../assets/transition/dither-14.png');
+      mask-size: 16px;
+    }
+
+    14.29% {
+      mask-image: url('../assets/transition/dither-12.png');
+      mask-size: 16px;
+    }
+
+    28.57% {
+      mask-image: url('../assets/transition/dither-10.png');
+      mask-size: 24px;
+    }
+
+    42.86% {
+      mask-image: url('../assets/transition/dither-8.png');
+      mask-size: 24px;
+    }
+
+    57.14% {
+      mask-image: url('../assets/transition/dither-6.png');
+      mask-size: 32px;
+    }
+
+    71.43% {
+      mask-image: url('../assets/transition/dither-4.png');
+      mask-size: 40px;
+    }
+
+    85.71% {
+      mask-image: url('../assets/transition/dither-2.png');
+      mask-size: 48px;
+    }
+
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes page-dissolve-in {
+    0% {
+      opacity: 1;
+      mask-image: url('../assets/transition/dither-2.png');
+      mask-size: 48px;
+    }
+
+    14.29% {
+      opacity: 1;
+      mask-image: url('../assets/transition/dither-4.png');
+      mask-size: 40px;
+    }
+
+    28.57% {
+      opacity: 1;
+      mask-image: url('../assets/transition/dither-6.png');
+      mask-size: 32px;
+    }
+
+    42.86% {
+      opacity: 1;
+      mask-image: url('../assets/transition/dither-8.png');
+      mask-size: 24px;
+    }
+
+    57.14% {
+      opacity: 1;
+      mask-image: url('../assets/transition/dither-10.png');
+      mask-size: 24px;
+    }
+
+    71.43% {
+      opacity: 1;
+      mask-image: url('../assets/transition/dither-12.png');
+      mask-size: 16px;
+    }
+
+    85.71% {
+      opacity: 1;
+      mask-image: url('../assets/transition/dither-14.png');
+      mask-size: 16px;
+    }
+
+    100% {
+      opacity: 1;
+      mask-image: none;
+    }
+  }
+}

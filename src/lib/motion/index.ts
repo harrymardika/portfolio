@@ -4,7 +4,7 @@
  * `motion:refresh` on `document`.
  */
 import { scanDraw } from './draw';
-import { FINE_POINTER, READY_CLASS, REDUCED_MOTION } from './env';
+import { FINE_POINTER, READY_CLASS, REDUCED_MOTION, whenLoaderDone } from './env';
 import { scanMedia } from './media';
 import { finishLines, finishReveals, scanReveal } from './reveal';
 import { finishScrambles, scanScramble } from './scramble';
@@ -18,7 +18,8 @@ function scan(ready: Promise<unknown>): void {
   scanReveal(document, ready);
   scanDraw(document);
   scanMedia(document);
-  scanScramble(document);
+  // A first-view scramble must not play under the intro loader.
+  void whenLoaderDone().then(() => scanScramble(document));
 }
 
 function finishAll(): void {
@@ -29,10 +30,12 @@ function finishAll(): void {
 export function initMotion(): void {
   const root = document.documentElement;
   try {
-    const ready = Promise.race([
+    const fonts = Promise.race([
       document.fonts.ready,
       new Promise((resolve) => setTimeout(resolve, FONT_WAIT_MS)),
     ]);
+    // First-screen reveals start when the intro loader starts to dissolve.
+    const ready = Promise.all([fonts, whenLoaderDone()]);
     scan(ready);
     document.addEventListener('motion:refresh', () => scan(ready));
 
@@ -48,8 +51,11 @@ export function initMotion(): void {
       width = window.innerWidth;
     });
     void syncSmoothScroll();
-    // Tells the safety timer in BaseLayout that hidden content will be shown.
-    root.dataset['motion'] = 'on';
+    // Tells the safety timer in BaseLayout that hidden content will be shown. Set once the effects are
+    // wired; the loader always ends before that timer.
+    void whenLoaderDone().then(() => {
+      root.dataset['motion'] = 'on';
+    });
   } catch (error) {
     root.classList.remove(READY_CLASS);
     console.error('Motion disabled:', error);
