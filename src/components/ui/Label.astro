@@ -8,12 +8,18 @@ interface Props {
   as?: 'span' | 'p' | 'div' | 'h2' | 'h3';
   id?: string;
   class?: string;
+  /** Scramble the text in mono characters on appear and on hover/focus (data-scramble). */
+  scramble?: boolean;
 }
 
-const { as: Tag = 'span', id, class: className } = Astro.props;
+const { as: Tag = 'span', id, class: className, scramble = false } = Astro.props;
 ---
 
-<Tag id={id} class:list={['font-mono text-label uppercase', className]}>
+<Tag
+  id={id}
+  class:list={['font-mono text-label uppercase', className]}
+  data-scramble={scramble ? '' : undefined}
+>
   <span aria-hidden="true">[ </span>
   <slot />
   <span aria-hidden="true"> ]</span>
