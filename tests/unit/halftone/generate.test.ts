@@ -109,6 +109,14 @@ describe('committed halftone outputs', () => {
     expect(data[(info.height >> 1) * info.width + (info.width >> 1)]).toBeGreaterThan(0);
   });
 
+  it('writes the backdrop map beside the hero frames, not among them', async () => {
+    expect(manifest.frames.map((frame) => frame.id)).toEqual(['profile', 'aksara', 'stocks']);
+    const bytes = await readFile(join(OUT_DIR, 'profile-wide.map.png'));
+    const info = await sharp(bytes).metadata();
+    expect([info.width, info.height, info.channels]).toEqual([240, 120, 1]);
+    expect(bytes.length).toBeLessThanOrEqual(12 * 1024);
+  });
+
   it('keeps each still within its size budget', async () => {
     for (const variant of ['hero', 'panel', 'wide']) {
       for (const theme of ['dark', 'light']) {

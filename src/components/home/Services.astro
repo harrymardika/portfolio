@@ -2,8 +2,9 @@
 /**
  * "What I do." on the home page (docs/13-v2-fidelity.md §1.11): title, chips that open the Projects page
  * filtered to a field, a statement, and three columns of skills (profile.services, skills.yaml) over a dim
- * halftone picture. On phones the columns are bordered cards in a sideways scroller.
+ * halftone picture that stays fixed on screen (Backdrop.astro; the still picture without it). On phones the columns are bordered cards in a sideways scroller.
  */
+import Backdrop from './Backdrop.astro';
 import HalftoneImage from '@/components/hero/HalftoneImage.astro';
 import Chip from '@/components/ui/Chip.astro';
 import Label from '@/components/ui/Label.astro';
@@ -29,6 +30,7 @@ const columns = services.columns.map((column) => ({
 }));
 ---
 
+<Backdrop />
 <section
   id="how"
   aria-labelledby="how-title"
@@ -37,7 +39,7 @@ const columns = services.columns.map((column) => ({
 >
   <HalftoneImage
     variant="wide"
-    class="pointer-events-none absolute inset-0 -z-10 opacity-15 [&_img]:size-full [&_img]:object-cover"
+    class="pointer-events-none absolute inset-0 -z-10 opacity-15 in-data-backdrop:hidden [&_img]:size-full [&_img]:object-cover"
   />
   <div class="ll-container grid gap-10">
     <h2 id="how-title" class="font-display text-display-lg uppercase" data-reveal="lines">

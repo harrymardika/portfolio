@@ -142,6 +142,9 @@ export async function renderOutputs(): Promise<Map<string, Buffer>> {
   };
   files.set('manifest.json', Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`));
   for (const [name, bytes] of await stills(photo, mask)) files.set(name, bytes);
+  // The fixed backdrop behind "What I do" (T21.3). Not in the manifest: the hero plays all of its frames.
+  const wide = stillMap(photo, mask, HALFTONE_STILLS.wide);
+  files.set('profile-wide.map.png', await mapPng(wide.data, wide.width, wide.height));
   return files;
 }
 
