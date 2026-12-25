@@ -260,6 +260,26 @@ test('the preview of each card stays inside the viewport at 1440x900 and 1024x70
   }
 });
 
+test('each preview is opaque and has the shape of its PDF page', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The panel is hidden on phones');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  for (const kind of ['cv', 'portfolio'] as const) {
+    const card = page.locator(`[data-site-panel] [data-download="${kind}"]`);
+    await card.hover();
+    await expect(card, kind).toHaveCSS('opacity', '1');
+    const img = card.locator('img');
+    await expect
+      .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth), { message: kind })
+      .toBeGreaterThan(0);
+    const ratios = await img.evaluate((el: HTMLImageElement) => ({
+      box: el.clientWidth / el.clientHeight,
+      page: el.naturalWidth / el.naturalHeight,
+    }));
+    expect(Math.abs(ratios.box - ratios.page), kind).toBeLessThan(0.03);
+  }
+});
+
 test('the preview images are lazy, have empty alt text, and show the PDF they stand for', async ({
   page,
   isMobile,
