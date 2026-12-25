@@ -82,6 +82,12 @@ async function readRecord(page: Page): Promise<LoaderRecord> {
   return page.evaluate(() => (window as unknown as { loaderRecord: LoaderRecord }).loaderRecord);
 }
 
+/** Waits for the whole run: right after `commit` there is no loader yet, so a count of 0 proves nothing. */
+async function finished(page: Page): Promise<void> {
+  await expect(html(page)).toHaveAttribute('data-loader-done', /.+/, GONE_WITHIN);
+  await expect(loader(page)).toHaveCount(0, GONE_WITHIN);
+}
+
 const expectNoLoader = async (page: Page): Promise<void> => {
   await page.waitForLoadState('load');
   await expect(html(page)).not.toHaveAttribute('data-loader');
@@ -191,7 +197,7 @@ test.describe('loader', () => {
   test('shows 100% for the hold time before the canvas replaces it', async ({ page }) => {
     await recordLoader(page);
     await page.goto('/', { waitUntil: 'commit' });
-    await expect(loader(page)).toHaveCount(0, GONE_WITHIN);
+    await finished(page);
 
     const { first100, gone100 } = await readRecord(page);
     expect(first100).not.toBeNull();
@@ -202,7 +208,7 @@ test.describe('loader', () => {
   test('counts up through several numbers that never fall', async ({ page }) => {
     await recordLoader(page);
     await page.goto('/', { waitUntil: 'commit' });
-    await expect(loader(page)).toHaveCount(0, GONE_WITHIN);
+    await finished(page);
 
     const { values } = await readRecord(page);
     expect(new Set(values).size).toBeGreaterThanOrEqual(MIN_DISTINCT_VALUES);
