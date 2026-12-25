@@ -9,9 +9,12 @@
  * raw-dir defaults to <system temp>/portfolio-logos-raw and holds, each from the owner's own site:
  *   gunadarma/logoug-1-1.png  https://www.gunadarma.ac.id/wp-content/uploads/2024/03/logoug-1-1.png
  *   mtg/logoputih.png         https://mtg.co.id/assets_homepage/images/logoputih.png
+ *   xlsmart/logo-white.png    https://www.xlsmart.co.id/id/tentang-xlsmart/media, the media kit's "FA LOGO (RGB)/
+ *                             Primary Logo Configuration/72ppi/Logogram XLSMART - Tertiary_1.png"
+ *   idcamp/logo.png           https://idcamp.ioh.co.id/ (the logo in the header)
  *   decklify/home.html        https://decklify.id/ (the header mark is an inline SVG)
  *
- * Only organisations whose terms were checked belong here (see the task report and §2 of the plan).
+ * Check the owner's terms before adding one (docs/14-v2.2-motion-visuals.md §2).
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -153,4 +156,6 @@ await save(
   'mitra-teknologi-gemilang',
   await mask(await readFile(join(RAW_DIR, 'mtg', 'logoputih.png')), fromAlpha),
 );
+await save('xlsmart', await mask(await readFile(join(RAW_DIR, 'xlsmart', 'logo-white.png')), fromAlpha));
+await save('idcamp', await mask(await readFile(join(RAW_DIR, 'idcamp', 'logo.png')), fromAlpha));
 await save('decklify', await decklify());
