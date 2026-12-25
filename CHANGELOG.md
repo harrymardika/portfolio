@@ -5,6 +5,19 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-25
+
+AI drafts now arrive with their pictures, and the site was tested in Firefox and WebKit, the engine of Safari.
+
+### Added
+
+- An AI case study draft includes `visuals.yaml` and its three pictures, so the pull request can be merged without manual work. Numbers and names in them must be in the README (T20.5, ADR 0028).
+- The e2e suite runs in Firefox and in WebKit, desktop and iPhone size, with `E2E_ALL_BROWSERS=1` (T20.4).
+
+### Fixed
+
+- Safari lost a tap on a link or button while its label was still scrambling (T20.4).
+
 ## [2.3.0] - 2026-12-25
 
 The scroll now behaves like lamalama.com: the info bar and the hero picture stay put on the screen, and the intro is short and smooth.

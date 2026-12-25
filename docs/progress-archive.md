@@ -4,6 +4,20 @@
 
 ## Log sesi lama
 
+### 2026-12-24 · Claude Code (Opus) · T20.1 koreksi isi dan rencana Fase 20
+
+- **Selesai di branch `feat/T20.1-content-fixes`:** penyebutan hosting dihapus dari studi kasus situs ini dan label status; aplikasi leukemia ditulis memakai MobileNetV2 + CBAM; dua diagram dibuat ulang. `bun run verify` lulus (999 unit, 627 e2e).
+- **Izin pemilik 2026-12-24:** merge, deploy, dan hapus semua yang ada di T20.3; panel tetap melipat (D66).
+- **Langkah berikutnya:** cek Deploy di GitHub Actions sukses dan situs live memuat koreksi T20.1 (server menarik image sendiri tiap 10 menit). T20.3 selesai (997 unit, 627 e2e lulus). Berikutnya T20.5; T20.4 butuh perangkat pemilik.
+
+### 2026-12-24 · Claude Code (Opus; manajer Sonnet, pekerja, dan 4 reviewer paralel) · T17.3–T17.4, T19.0b–T19.11, penutupan · ringkasan Fase 17 dan 19
+- **Dibangun:** logo HM berpiksel dan ikon situs; warna, grid, dan skala huruf v2.1; modul gerak sendiri (reveal, acak teks, garis, Lenis); loader sekali per sesi; transisi halaman dither; pil, menu, panel kartu, label kursor, bilah info; hero halftone; beranda dengan baris proyek yang membuka di tempat dan "What I do"; Projects dengan bilah filter mengambang; studi kasus, About, Statistik, pesan, CV, 404 bergaya sama; 3 gambar untuk ke-36 studi kasus; Portfolio PDF bergambar.
+- **Tinjauan (4 `team-reviewer` paralel):** tidak ada blocker. Diperbaiki: panel kanan yang menutupi teks dan tombol `/cv/`; bilah lengket yang menutupi baris terfokus; Statistik dan tinjau pesan yang melebar di HP; menu di browser tanpa Popover API; label "Where I've worked" kembali menjadi "Organizations" karena daftarnya memuat program dan komunitas; chip AI & ML kini membuka semua proyek; bagian `visuals.yaml` di `docs/04` yang terselip di dalam contoh.
+- **Keputusan pemilik:** D59–D63; rilis disetujui 2026-12-24 ("kalau lulus langsung saja commit dan release").
+- **Keamanan:** pemeriksaan perubahan tanpa temuan tinggi atau menengah.
+- **Menunggu pemilik:** (1) panel melipat (berbeda dari D55); (2) teks studi kasus situs ini masih menyebut laptop rumah 1,8 GB, padahal server pindah 2026-12-14 (D37); (3) studi kasus leukemia: aplikasi Streamlit memakai MobileNetV2 + CBAM, sedangkan diagram menyiratkan salah satu dari tiga model yang dibandingkan; (4) izin menghapus branch dan worktree `wt/*` serta file tak terpakai: `ProjectRow.astro`, `Icon.astro`, `MediaFrame.astro`, `DownloadIcon.astro`, dan fungsi `sortingLine()`.
+- **Catatan:** `/stats/` best practices 96 di Lighthouse. Teks di dalam gambar proyek hanya bahasa Inggris. Subagent kadang mendapat "[POLICY BLOCKED]" dari lean-ctx saat membaca file; minta ulang lewat `ctx_read`.
+
 ### 2026-12-20 · Claude Code (Opus) · T19.0 keputusan pemilik
 - **Dijawab pemilik:** "semua usul diterima" → D45–D56 = semua pilihan ★ (lihat tabel keputusan); ADR 0025 *Accepted*. Rencana di-merge ke `main`.
 - **Belum:** semua kode Fase 19 dan T17.2–T17.5. Pemilik melanjutkan di lain hari.

@@ -3,7 +3,7 @@
 > Satu-satunya sumber kebenaran tentang status proyek. **Perbarui setiap kali menyelesaikan atau menghentikan tugas.**
 > Legenda: `[ ]` belum · `[~]` sedang dikerjakan (tulis siapa) · `[x]` selesai · `[!]` terblokir (tulis alasannya)
 
-**Terakhir diperbarui:** 2026-12-25 · **Fase aktif:** Fase 20 · **Tugas berikutnya:** T20.5; T20.4 butuh perangkat pemilik
+**Terakhir diperbarui:** 2026-12-25 · **Fase aktif:** tidak ada (Fase 20 ditutup) · **Tugas berikutnya:** menunggu permintaan pemilik
 
 ## Ringkasan
 
@@ -29,7 +29,7 @@
 | 17 | Gambar proyek (3 per proyek) dan Portfolio PDF bergambar (`docs/12-v2.md` §D) | ✅ Selesai 2026-12-24 (rilis 2.1.0, bersama Fase 19) |
 | 18 | **Versi 2**: tampilan ala lamalama.com, ruangan 3D diganti (`docs/12-v2.md` §E, ADR 0021) | ✅ Selesai, rilis **2.0.0** tayang 2026-12-20 (PR #40, tag `v2.0.0`) |
 | 19 | **v2.1**: kesetiaan penuh pada lamalama.com: skala huruf, loader, kursor, gerak saat scroll, transisi halaman, halftone, logo (`docs/13-v2-fidelity.md`, ADR 0025) | ✅ Selesai 2026-12-24 (rilis 2.1.0) |
-| 20 | Perapian setelah 2.1.0: koreksi isi, panel kanan, bersih-bersih, uji Firefox/Safari, gambar untuk draf AI | Berjalan |
+| 20 | Perapian setelah 2.1.0: koreksi isi, panel kanan, bersih-bersih, uji Firefox/Safari, gambar untuk draf AI | ✅ Selesai 2026-12-25 (rilis 2.4.0) |
 | 21 | **v2.2**: loader lebih lama, efek scroll halftone, tanpa indentasi, logo organisasi dan gambar (`docs/14-v2.2-motion-visuals.md`) | ✅ Selesai 2026-12-25 (rilis 2.2.0) |
 | 22 | **v2.3**: bilah jam dan hero yang diam di layar, loader mulus, enam logo (`docs/15-v2.3-scroll-loader-logos.md`) | ✅ Selesai 2026-12-25 (rilis 2.3.0) |
 
@@ -144,11 +144,11 @@ Tindak lanjut dari penutupan Fase 19 (permintaan pemilik 2026-12-24: tambahan ma
   - Kriteria: pilihan dicatat sebagai keputusan; bila berubah, panel tidak menutupi teks atau tombol di 1024, 1280, dan 1440 px; tes `layout.spec.ts` diperbarui.
 - [x] **T20.3** Bersih-bersih: selesai 2026-12-24 (diizinkan pemilik)
   - Kriteria: `ProjectRow.astro`, `Icon.astro`, `MediaFrame.astro`, `DownloadIcon.astro`, dan `sortingLine()` beserta tesnya dihapus setelah dipastikan tidak dipakai; worktree `portfolio-wt-*`, branch `wt/*`, dan branch `phase/19` dihapus setelah dipastikan sudah di-merge.
-- [ ] **T20.4** Uji langsung di Firefox dan Safari (iPhone)
-  - Kriteria: beranda, menu, panel, transisi halaman, Projects, dan formulir pesan dicoba; temuan diperbaiki atau dicatat. Butuh perangkat pemilik, atau `firefox` di daftar izin lean-ctx.
-- [ ] **T20.5** Draf studi kasus AI ikut membuat `visuals.yaml` (sisa T17.3)
+- [x] **T20.4** Uji di Firefox dan Safari (iPhone): selesai 2026-12-25 dengan Firefox 155 dan WebKit 26.6 (desktop dan ukuran iPhone 15); iPhone sungguhan belum dicoba
+  - Kriteria: beranda, menu, panel, transisi halaman, Projects, dan formulir pesan dicoba; temuan diperbaiki atau dicatat. Hasil di log sesi.
+- [x] **T20.5** Draf studi kasus AI ikut membuat `visuals.yaml` dan gambarnya (sisa T17.3, ADR 0028): selesai 2026-12-25; run dengan model AI sungguhan belum terjadi
   - Kriteria: draf baru dari `scripts/draft-case-studies.ts` punya data gambar yang lolos skema dan hanya memakai fakta dari README, sehingga tes gambar lulus tanpa pekerjaan manual; tetap berupa pull request yang ditinjau pemilik.
-- [ ] **T20.Z** Penutupan Fase 20 (AGENTS.md §2a)
+- [x] **T20.Z** Penutupan Fase 20 (AGENTS.md §2a): selesai 2026-12-25
 
 ## Fase 21: v2.2, gerak dan visual (`docs/14-v2.2-motion-visuals.md`)
 
@@ -276,6 +276,7 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 | D84 | Bersih-bersih (2026-12-25, wakil) | `docs/design/`, folder hasil build, tiga branch remote lama; `Photos/`, `CV/`, dan PDF perencanaan tidak disentuh |
 | D85 | Rilis 2.3.0 (2026-12-25) | Merge, tag, push, dan deploy setelah semua syarat `docs/15` §5 terpenuhi; deploy tidak ditunggu (permintaan pemilik) |
 | D86 | Tambahan (2026-12-25, wakil) | Hanya kontak dan footer selayar; ide lain ditulis di `docs/15` §7 |
+| D87 | Logo Google dan GDGoC (2026-12-25, pemilik) | Tetap satu warna seperti logo lain (jawaban atas D81) |
 | D37 | Pindah server | **`decklify-server`** (berbagi host dengan Decklify), laptop rumah dimatikan; project compose `harry-portfolio` terpisah, port 8082, tunnel Cloudflare sendiri; baris `image prune` di `update.sh` dibiarkan (2026-12-14) |
 
 **Dijawab pemilik 2026-10-10 sebelum pergi** (Fase 13 dikerjakan tanpa pemilik):
@@ -303,6 +304,16 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 
 Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / belum / langkah berikutnya / catatan. Entri terbaru di atas. Simpan sekitar 5 entri terakhir di sini; entri yang lebih lama dipindah ke [`docs/progress-archive.md`](docs/progress-archive.md) agar file ini tetap ringkas.
 
+### 2026-12-25 · Claude Code (Opus; 1 reviewer) · T20.4, T20.5, T20.Z · ringkasan Fase 20
+
+- **Permintaan pemilik:** logo tetap satu warna (D87), agent yang menguji Firefox/Safari, dan semua tugas tersisa dikerjakan.
+- **T20.4:** seluruh tes e2e dijalankan di Firefox dan WebKit (desktop, iPhone 15), ditambah kunjungan manual: loader, hero, bilah jam, menu, pindah halaman, tombol kembali, Projects, formulir pesan. Satu cacat ditemukan dan diperbaiki: Safari membuang ketukan pada tautan yang teksnya sedang diacak (17 dari 60 ketukan sebelum, 0 dari 60 sesudah). Firefox berpindah halaman tanpa animasi (D47, disengaja).
+- **Tes yang dilewati di browser itu** karena batas alat uji: isi *beacon* dan jawaban *redirect* di WebKit, roda mouse di WebKit HP, animasi pindah halaman di Firefox. Cara menjalankan: `docs/05` §8.
+- **Hasil akhir:** Firefox 371 lulus; WebKit 712 lulus, 2 gagal tanpa dampak bagi pengunjung: tes jejak kursor membaca terlambat karena render WebKit lambat (jejaknya sendiri bekerja), dan tautan jangkar berhenti 1 piksel lebih bawah.
+- **T20.5:** draf AI membawa `visuals.yaml`, tiga gambar, dan `alt` EN/ID; bila gambar gagal, PR tetap dibuka dengan catatan. Diuji dengan jawaban contoh sampai menjadi gambar.
+- **Tinjauan:** dua temuan berat diperbaiki: teks Indonesia dan nama alat biasa (mis. "Redis") lolos tanpa dicek terhadap README.
+- **Belum diuji:** iPhone sungguhan; run draf dengan model AI sungguhan (key hanya ada di GitHub) menunggu repo baru bertopic `portfolio`.
+
 ### 2026-12-25 · Claude Code (Opus; 2 pekerja, 1 reviewer) · T22.1–T22.Z · ringkasan Fase 22
 
 - **Dibangun:** satu bilah jam yang diam di dasar layar; hero selayar yang diam dan larut; loader mulus (100% pada ±2 detik sejak halaman dibuka, total ±3,3 detik); enam logo dari pemilik; tombol "Pause scrolling" dihapus; kontak dan footer selayar; `docs/design/` dan tiga branch remote lama dihapus. ADR 0027.
@@ -328,17 +339,3 @@ Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / be
 - **Dikerjakan:** lamalama.com dan situs live direkam dan diukur dengan cara yang sama (desktop dan HP). Temuan utama: angka loader lamalama terlihat 4,2–4,4 detik, kita ±0,3 detik; kecepatan smooth scroll sudah identik, yang kurang adalah efek halftone selayar dan antarseksi. Rencana lengkap di `docs/14-v2.2-motion-visuals.md`.
 - Gelombang 0 (T21.0a–c) digabung ke `phase/21`: `bun run verify` lulus (1013 unit, 629 e2e).
 - **Berikutnya:** WS-A sampai WS-D (branch `ws/21-a` … `ws/21-d`).
-
-### 2026-12-24 · Claude Code (Opus) · T20.1 koreksi isi dan rencana Fase 20
-
-- **Selesai di branch `feat/T20.1-content-fixes`:** penyebutan hosting dihapus dari studi kasus situs ini dan label status; aplikasi leukemia ditulis memakai MobileNetV2 + CBAM; dua diagram dibuat ulang. `bun run verify` lulus (999 unit, 627 e2e).
-- **Izin pemilik 2026-12-24:** merge, deploy, dan hapus semua yang ada di T20.3; panel tetap melipat (D66).
-- **Langkah berikutnya:** cek Deploy di GitHub Actions sukses dan situs live memuat koreksi T20.1 (server menarik image sendiri tiap 10 menit). T20.3 selesai (997 unit, 627 e2e lulus). Berikutnya T20.5; T20.4 butuh perangkat pemilik.
-
-### 2026-12-24 · Claude Code (Opus; manajer Sonnet, pekerja, dan 4 reviewer paralel) · T17.3–T17.4, T19.0b–T19.11, penutupan · ringkasan Fase 17 dan 19
-- **Dibangun:** logo HM berpiksel dan ikon situs; warna, grid, dan skala huruf v2.1; modul gerak sendiri (reveal, acak teks, garis, Lenis); loader sekali per sesi; transisi halaman dither; pil, menu, panel kartu, label kursor, bilah info; hero halftone; beranda dengan baris proyek yang membuka di tempat dan "What I do"; Projects dengan bilah filter mengambang; studi kasus, About, Statistik, pesan, CV, 404 bergaya sama; 3 gambar untuk ke-36 studi kasus; Portfolio PDF bergambar.
-- **Tinjauan (4 `team-reviewer` paralel):** tidak ada blocker. Diperbaiki: panel kanan yang menutupi teks dan tombol `/cv/`; bilah lengket yang menutupi baris terfokus; Statistik dan tinjau pesan yang melebar di HP; menu di browser tanpa Popover API; label "Where I've worked" kembali menjadi "Organizations" karena daftarnya memuat program dan komunitas; chip AI & ML kini membuka semua proyek; bagian `visuals.yaml` di `docs/04` yang terselip di dalam contoh.
-- **Keputusan pemilik:** D59–D63; rilis disetujui 2026-12-24 ("kalau lulus langsung saja commit dan release").
-- **Keamanan:** pemeriksaan perubahan tanpa temuan tinggi atau menengah.
-- **Menunggu pemilik:** (1) panel melipat (berbeda dari D55); (2) teks studi kasus situs ini masih menyebut laptop rumah 1,8 GB, padahal server pindah 2026-12-14 (D37); (3) studi kasus leukemia: aplikasi Streamlit memakai MobileNetV2 + CBAM, sedangkan diagram menyiratkan salah satu dari tiga model yang dibandingkan; (4) izin menghapus branch dan worktree `wt/*` serta file tak terpakai: `ProjectRow.astro`, `Icon.astro`, `MediaFrame.astro`, `DownloadIcon.astro`, dan fungsi `sortingLine()`.
-- **Catatan:** `/stats/` best practices 96 di Lighthouse. Teks di dalam gambar proyek hanya bahasa Inggris. Subagent kadang mendapat "[POLICY BLOCKED]" dari lean-ctx saat membaca file; minta ulang lewat `ctx_read`.
