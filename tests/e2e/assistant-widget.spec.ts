@@ -151,7 +151,8 @@ test('closes with Escape or the close button and returns focus to the chat butto
   await expect(openButton(page)).toBeFocused();
 });
 
-test('reports how a question ended to the stats beacon, never its text', async ({ page }) => {
+test('reports how a question ended to the stats beacon, never its text', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Playwright cannot read the body of a beacon in WebKit.');
   const events: EventPayload[] = [];
   await page.addInitScript(() => localStorage.setItem('stats:debug', '1'));
   await page.route('**/api/stats/event', async (route) => {

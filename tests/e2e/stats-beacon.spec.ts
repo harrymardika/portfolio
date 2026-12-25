@@ -19,14 +19,17 @@ async function captureEvents(page: Page, { debug = true } = {}): Promise<EventPa
 
 test('sends one page view with the path, language, and tracking ref, without the query string', async ({
   page,
+  browserName,
 }) => {
+  test.skip(browserName === 'webkit', 'Playwright cannot read the body of a beacon in WebKit.');
   const events = await captureEvents(page);
   await page.goto('/id/?ref=acme-ml-engineer&utm_source=mail');
   await expect.poll(() => events.length).toBe(1);
   expect(events[0]).toEqual({ type: 'pageview', path: '/id/', lang: 'id', ref: 'acme-ml-engineer' });
 });
 
-test('records CV downloads and clicks on social profiles', async ({ page }) => {
+test('records CV downloads and clicks on social profiles', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Playwright cannot read the body of a beacon in WebKit.');
   const events = await captureEvents(page);
   await page.goto('/');
   await expect.poll(() => events.length).toBe(1);

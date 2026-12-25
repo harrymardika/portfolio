@@ -19,6 +19,14 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    // Not part of `bun run verify`: they need more browsers (docs/05-coding-standards.md).
+    ...(process.env['E2E_ALL_BROWSERS']
+      ? [
+          { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+          { name: 'safari', use: { ...devices['Desktop Safari'] } },
+          { name: 'iphone', use: { ...devices['iPhone 15'] } },
+        ]
+      : []),
   ],
   // No local server when testing an external deployment.
   ...(EXTERNAL_URL

@@ -78,6 +78,15 @@ Tujuan: kode yang **mudah dibaca, mudah dites, dan aman diubah** oleh siapa pun,
 | A11y | `@axe-core/playwright` | Tidak ada pelanggaran `serious`/`critical` | Setiap halaman baru |
 | Visual (manual) | Screenshot Playwright | Desktop 1280 dan HP 390 | Setiap perubahan tampilan |
 
+**Firefox dan Safari (tidak termasuk `bun run verify`):** sekali saja `bunx playwright install firefox webkit`, lalu `E2E_ALL_BROWSERS=1 bunx playwright test --project=firefox` (juga `safari` dan `iphone`). Di Fedora, WebKit kekurangan library; jalankan browsernya di kontainer dengan versi yang sama dengan `@playwright/test`:
+
+```bash
+docker run -d --rm --name pw-webkit --network host --ipc host mcr.microsoft.com/playwright:v1.63.0-noble \
+  npx -y playwright@1.63.0 run-server --port 4555 --host 127.0.0.1
+E2E_ALL_BROWSERS=1 PW_TEST_CONNECT_WS_ENDPOINT=ws://127.0.0.1:4555/ bunx playwright test --project=safari --project=iphone
+docker stop pw-webkit
+```
+
 Aturan: tes mengikuti pola **Arrange–Act–Assert**, satu perilaku per `it`, nama tes berupa kalimat (`it('hides certifications whose expiry date has passed')`).
 Target cakupan `src/lib/` ≥ 90%.
 
