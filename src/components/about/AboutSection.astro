@@ -1,20 +1,23 @@
 ---
 /** Titled section of the About page; the id doubles as an in-page anchor. The heading uses the v2 label look. */
+import PixelIcon from '@/components/ui/PixelIcon.astro';
+import type { CategoryIcon } from '@/lib/category-icon-names';
+
 interface Props {
   id: string;
   title: string;
+  icon?: CategoryIcon;
 }
 
-const { id, title } = Astro.props;
+const { id, title, icon } = Astro.props;
 ---
 
 <section id={id} aria-labelledby={`${id}-title`} class="grid scroll-mt-28 gap-6">
-  <h2
-    id={`${id}-title`}
-    data-reveal="fade"
-    class="font-mono text-label text-muted uppercase before:content-['[_'] after:content-['_]']"
-  >
-    {title}
-  </h2>
+  <div data-reveal="fade" class="flex items-center gap-2 text-muted">
+    {icon && <PixelIcon icon={icon} class="size-4" />}
+    <h2 id={`${id}-title`} class="font-mono text-label uppercase before:content-['[_'] after:content-['_]']">
+      {title}
+    </h2>
+  </div>
   <slot />
 </section>

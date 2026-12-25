@@ -10,17 +10,21 @@ import {
   localize,
   type EndDate,
   type LocalizedText,
+  type Organization,
   type YearMonth,
 } from '@/lib/content';
 import CoreRow from './CoreRow.astro';
 import Chip from '@/components/ui/Chip.astro';
+import OrgLogo from '@/components/ui/OrgLogo.astro';
 import RichText from '@/components/ui/RichText.astro';
 import { type Locale, UI } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
   title: string;
+  /** Organisation name as written in content/. */
   subtitle: string;
+  organizations: Organization[];
   location: string;
   start: YearMonth;
   end: EndDate;
@@ -29,14 +33,29 @@ interface Props {
   tags?: string[];
 }
 
-const { locale, title, subtitle, location, start, end, detail, highlights, tags = [] } = Astro.props;
+const {
+  locale,
+  title,
+  subtitle,
+  organizations,
+  location,
+  start,
+  end,
+  detail,
+  highlights,
+  tags = [],
+} = Astro.props;
 const dates = formatDateRange({ start, end }, locale, UI[locale]['date.present']);
 ---
 
 <CoreRow label={dates} title={title}>
-  <p class="text-lead text-muted">
-    {subtitle} · {location}
-    {detail && ` · ${detail}`}
+  <!-- The logo is decorative and may be absent; the name is always written out. -->
+  <p class="flex items-start gap-3 text-lead text-muted [&>[aria-hidden]]:shrink-0">
+    <OrgLogo name={subtitle} organizations={organizations} size="row" />
+    <span class="min-w-0">
+      {subtitle} · {location}
+      {detail && ` · ${detail}`}
+    </span>
   </p>
   {highlights.length > 0 && (
     <ul class="grid list-disc gap-1.5 pl-5 text-body text-fg">

@@ -6,7 +6,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { splitExperience } from '../../src/lib/content/experience';
 import { compareRangesDesc } from '../../src/lib/content/ordering';
 import type { Experience } from '../../src/lib/content/schemas';
-import { parseYamlList } from '../../src/lib/content/yaml';
+import { parseYamlList, parseYamlSingleton } from '../../src/lib/content/yaml';
 import { expect, test, setTheme } from './helpers';
 
 /** The newest professional role in content/, so adding a job does not break the test. */
@@ -84,28 +84,64 @@ test('the header links to About', async ({ page }) => {
   await expect(page).toHaveURL(/\/about\/$/);
 });
 
-test('the first screen shows the portrait, and the fixed panel covers none of its text', async ({
-  page,
-  isMobile,
-}) => {
+/** The portrait's name for screen readers is the owner's name, read from content/. */
+const ownerName = String(
+  parseYamlSingleton(
+    readFileSync(join(import.meta.dirname, '..', '..', 'content', 'profile.yaml'), 'utf8'),
+    'profile',
+  ).profile?.name,
+);
+
+test('the first screen has one portrait, named after the owner, and it loads', async ({ page }) => {
+  await page.goto('/about/');
+  const portrait = page.locator('main header').getByRole('img');
+  await expect(portrait).toHaveCount(1);
+  await expect(portrait).toHaveAccessibleName(ownerName);
+  await expect.poll(() => portrait.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+});
+
+test('the fixed panel covers neither the header text nor the portrait', async ({ page, isMobile }) => {
   test.skip(isMobile, 'The panel is desktop only.');
-  for (const width of [1024, 1440]) {
-    await page.setViewportSize({ width, height: 768 });
+  for (const [width, height] of [
+    [1024, 700],
+    [1024, 768],
+    [1440, 768],
+    [1440, 900],
+  ] as const) {
+    await page.setViewportSize({ width, height });
     await page.goto('/about/');
-    await expect(page.locator('main header img:visible')).toHaveCount(1);
     const panel = await page.locator('[data-site-panel]').boundingBox();
     if (!panel) throw new Error('the panel is not shown');
-    for (const text of await page.locator('main header :is(h1, p)').all()) {
-      const box = await text.boundingBox();
-      if (!box) throw new Error('header text is not shown');
+    // The photo is clipped by its wrapper, so the wrapper is what the visitor sees.
+    for (const part of await page.locator('main header :is(h1, p, [data-media])').all()) {
+      const box = await part.boundingBox();
+      if (!box) throw new Error('header content is not shown');
       const overlaps =
         box.x < panel.x + panel.width &&
         box.x + box.width > panel.x &&
         box.y < panel.y + panel.height &&
         box.y + box.height > panel.y;
-      expect(overlaps).toBe(false);
+      expect(overlaps, `${width}x${height}`).toBe(false);
     }
   }
+});
+
+test('the portrait is shown at once without JavaScript and with reduced motion', async ({
+  browser,
+  page,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const noScript = await context.newPage();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const view of [noScript, page]) {
+    await view.goto('/about/');
+    const portrait = view.locator('main header').getByRole('img');
+    // No fade at all: a transition would leave the photo invisible for a moment.
+    // 0s without scripts; the site's reduced-motion rule leaves 0.01ms (1e-05s).
+    await expect(portrait).toHaveCSS('transition-duration', /^(0s|1e-05s)$/);
+    await expect(portrait).toHaveCSS('opacity', '1');
+  }
+  await context.close();
 });
 
 for (const path of ['/about/', '/id/about/']) {
