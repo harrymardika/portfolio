@@ -104,7 +104,8 @@ test('logo boxes take their size from CSS, so the marquee does not shift when lo
       const style = getComputedStyle(element);
       return { height: style.height, aspectRatio: style.aspectRatio };
     });
-    expect(size.height).toBe('32px');
+    // 40px for a logo with lettering, 32px for a bare mark (OrgLogo).
+    expect(['32px', '40px']).toContain(size.height);
     expect(size.aspectRatio).not.toBe('auto');
   }
 });

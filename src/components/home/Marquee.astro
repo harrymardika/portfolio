@@ -29,7 +29,7 @@ const t = UI[locale];
     {[false, true].map((copy) => (
       <ul class="flex shrink-0 items-center" aria-hidden={copy ? 'true' : undefined}>
         {names.map((name) => (
-          <li class="flex h-8 shrink-0 items-center px-10 text-statement-sm whitespace-nowrap lg:px-20">
+          <li class="flex h-10 shrink-0 items-center gap-3 px-10 text-statement-sm whitespace-nowrap lg:px-20">
             <OrgLogo name={name} organizations={organizations} />
           </li>
         ))}
