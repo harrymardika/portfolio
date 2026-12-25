@@ -46,6 +46,28 @@ test('the leave-a-message button opens the form', async ({ page }) => {
   await expect(button).toHaveAttribute('href', '/messages/');
 });
 
+for (const [path, locale] of [
+  ['/', 'en'],
+  ['/id/', 'id'],
+] as const) {
+  for (const width of [390, 768, 1440]) {
+    test(`the Kind words quote has no first-line indent and the page does not scroll sideways at ${width}px (${locale}) @fixture`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      const section = page.getByRole('region', { name: UI[locale]['nav.section.words'] });
+      const quote = section.locator('blockquote').first();
+      await expect(quote).toBeVisible();
+      expect(await quote.evaluate((element) => getComputedStyle(element).textIndent)).toBe('0px');
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
+}
+
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`the messages section has no serious accessibility violations (${colorScheme}) @fixture`, async ({
     page,

@@ -27,11 +27,8 @@ export function placement(mapAspect: number, box: Box, tone: Tone): Rect {
     const width = Math.min(1.15 * box.width, 0.72 * box.height * mapAspect);
     return { x: (box.width - width) / 2, y: 64, width, height: width / mapAspect };
   }
-  if (wide) {
-    // Right of the middle, but clear of the panel in the top right corner.
-    const width = Math.min(0.5 * box.width, 0.68 * box.height * mapAspect);
-    return { x: box.width * 0.56 - width / 2, y: 104, width, height: width / mapAspect };
-  }
-  const width = 1.1 * box.width;
-  return { x: (box.width - width) / 2, y: 112, width, height: width / mapAspect };
+  // Ink pictures cover the whole box, centred.
+  const height = Math.max(box.height, box.width / mapAspect);
+  const width = height * mapAspect;
+  return { x: (box.width - width) / 2, y: (box.height - height) / 2, width, height };
 }

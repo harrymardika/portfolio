@@ -21,6 +21,8 @@ export interface PlayerOptions {
   place?: typeof placement;
   interval?: number;
   dissolve?: boolean;
+  /** The picture does not change to another one before this settles. Separate from `paused`. */
+  holdUntil?: Promise<unknown>;
   cursorTarget?: HTMLElement;
   onReady?: () => void;
   onError?: () => void;
@@ -47,6 +49,7 @@ export function createPlayer(container: HTMLElement, options: PlayerOptions): Pl
   let paused = false;
   let destroyed = false;
   let ready = false;
+  let held = options.holdUntil !== undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let raf = 0;
   let last = 0;
@@ -101,7 +104,7 @@ export function createPlayer(container: HTMLElement, options: PlayerOptions): Pl
   };
 
   const schedule = (): void => {
-    if (timer !== undefined || loading || change || !map) return;
+    if (held || timer !== undefined || loading || change || !map) return;
     if (!active || paused || destroyed || frames.length < 2) return;
     timer = setTimeout(() => void advance(), interval);
   };
@@ -169,6 +172,12 @@ export function createPlayer(container: HTMLElement, options: PlayerOptions): Pl
     destroy();
     onError?.();
   };
+
+  const release = (): void => {
+    held = false;
+    schedule();
+  };
+  void options.holdUntil?.then(release, release);
 
   scene?.measure();
   void load(0).then((first) => {

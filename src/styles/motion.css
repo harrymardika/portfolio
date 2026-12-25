@@ -2,6 +2,14 @@
  * Motion states (docs/13-v2-fidelity.md §5.5, ADR 0025). Imported after global.css. Nothing is hidden
  * unless the pre-paint script set `.motion-ready`, on screen, and without a reduced-motion preference.
  */
+
+/* How far the picture dots have grown; registered so that it can be transitioned (T21.4). */
+@property --dots {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
 @media screen and (prefers-reduced-motion: no-preference) {
   .motion-ready [data-reveal='lines']:not([data-revealed]) {
     opacity: 0;
@@ -24,12 +32,18 @@
     transform-origin: left;
   }
 
-  .motion-ready [data-media] :is(img, video) {
-    transition: opacity 400ms ease;
+  .motion-ready [data-media]:not([data-shown]) :is(img, video) {
+    --dots: 1;
+    --dot-mask: radial-gradient(circle, black calc(var(--dots) * 100%), transparent calc(var(--dots) * 112%))
+      0 0 / 8px 8px;
+    -webkit-mask: var(--dot-mask);
+    mask: var(--dot-mask);
+    transition: --dots 700ms linear var(--media-delay, 0ms);
   }
 
+  /* Waiting: fully masked, not transparent, so the picture still counts as painted (LCP). */
   .motion-ready [data-media]:not([data-loaded]) :is(img, video) {
-    opacity: 0;
+    --dots: 0;
   }
 }
 
@@ -50,10 +64,6 @@
 
 [data-reveal-line] {
   white-space: nowrap;
-}
-
-[data-reveal-line] ~ [data-reveal-line] {
-  text-indent: 0;
 }
 
 /* Only present while a scramble runs: the real text keeps the width and the accessible name. */

@@ -1,6 +1,6 @@
 ---
 /**
- * "Kind words" / "Kesan & pesan" on the home page (docs/12-v2.md §E2, T9.4, D15): one large, indented quote
+ * "Kind words" / "Kesan & pesan" on the home page (docs/12-v2.md §E2, T9.4, D15): one large quote
  * per message from content/messages.yaml, with the writer, role and relationship in mono, and a
  * button to leave a message (T12.2). While the list is empty only the invitation shows. A message without
  * an Indonesian version is shown in English and marked lang="en".
@@ -39,7 +39,7 @@ const details = (item: Message): LocalizedText[] =>
         <li class="border-t border-line py-10 first:border-t-0 first:pt-0">
           <figure class="grid gap-6">
             <blockquote
-              class="indent-[calc((100%+0.625rem)/6)] text-statement-xl lg:max-w-[30ch]"
+              class="text-statement-xl lg:max-w-[30ch]"
               lang={isFallback(item.message, locale) ? 'en' : undefined}
             >
               <p>“{localize(item.message, locale)}”</p>

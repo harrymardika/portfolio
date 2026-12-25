@@ -1,9 +1,12 @@
 /** Dots behind text are faded so the text keeps its contrast (tests/unit/halftone). */
 import { smooth } from './hash';
+import type { Theme } from './level';
 import type { Rect } from './placement';
 
 /** Alpha inside a quiet rect: low enough for both --fg and --muted text to stay at 4.5:1. */
 export const QUIET_ALPHA = 0.12;
+/** Alpha of the fixed backdrop. Only --fg text sits on it, so it may be stronger; the dark theme needs more. */
+export const BACKDROP_ALPHA: Readonly<Record<Theme, number>> = { dark: 0.26, light: 0.16 };
 const FALLOFF = 120;
 /** Alpha values of the batched fills; index 0 is the quiet one. */
 export const ALPHAS: readonly number[] = [0, 1, 2, 3, 4].map(

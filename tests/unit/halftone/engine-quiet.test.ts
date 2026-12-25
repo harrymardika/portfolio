@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ALPHAS, bucketFor, QUIET_ALPHA, quietAlpha } from '../../../src/lib/halftone/quiet';
+import { backdropScale } from '../../../src/lib/halftone/backdrop';
+import { ALPHAS, BACKDROP_ALPHA, bucketFor, QUIET_ALPHA, quietAlpha } from '../../../src/lib/halftone/quiet';
 
 const CSS = readFileSync(join(import.meta.dir, '../../../src/styles/tokens.css'), 'utf8');
 
@@ -40,6 +41,11 @@ describe('quiet areas', () => {
         expect(contrast(token(selector, text), dot)).toBeGreaterThanOrEqual(4.5);
       });
     }
+    it(`${theme}: fg text over a backdrop dot keeps 4.5:1`, () => {
+      const fg = token(selector, 'fg');
+      const dot = token(selector, 'bg').map((c, i) => c + ((fg[i] ?? 0) - c) * BACKDROP_ALPHA[theme]);
+      expect(contrast(fg, dot)).toBeGreaterThanOrEqual(4.5);
+    });
   }
 
   const rects = [{ x: 100, y: 100, width: 200, height: 50 }];
@@ -57,5 +63,27 @@ describe('quiet areas', () => {
     expect(ALPHAS[bucketFor(QUIET_ALPHA)]).toBe(QUIET_ALPHA);
     expect(ALPHAS[bucketFor(1)]).toBe(1);
     expect(ALPHAS[bucketFor(0.5)]).toBeLessThanOrEqual(0.5);
+  });
+});
+
+describe('backdrop behind "What I do"', () => {
+  const top = 100;
+  const bottom = 1000;
+  const COLS = Array.from({ length: 320 }, (_, col) => col);
+  const scales = (y: number) => COLS.map((col) => backdropScale(col, col % 7, y, top, bottom));
+
+  it('has no dot at or beyond either edge of the zone', () => {
+    for (const y of [-500, top - 1, top, bottom, bottom + 1, 2000])
+      expect(scales(y).every((scale) => scale === 0)).toBe(true);
+  });
+
+  it('has full dots in the middle', () => {
+    expect(scales((top + bottom) / 2).every((scale) => scale === 1)).toBe(true);
+  });
+
+  // The canvas draws a dot of radius up to 3 px around its centre.
+  it('never lets a dot reach across an edge', () => {
+    for (let d = 0; d <= 240; d += 0.5)
+      for (const y of [top + d, bottom - d]) expect(Math.max(...scales(y)) * 3).toBeLessThanOrEqual(d);
   });
 });
