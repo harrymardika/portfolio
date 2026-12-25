@@ -32,3 +32,16 @@ export function shuffledCells(cols: number, rows: number, seed: number): Cell[] 
   }
   return cells;
 }
+
+/** Filled cells of the logo, centred on the cols × rows screen grid, in the seeded order they appear. */
+export function logoOrder(_logo: readonly string[], _cols: number, _rows: number, _seed: number): Cell[] {
+  throw new Error('Not implemented (T21.1a)');
+}
+
+/**
+ * How many of `count` cells (the first ones of shuffledCells) are painted at progress 0..1.
+ * Whole number, never falls, 0 → 0, 1 → count, and few at first: ceil(count * progress ** 2).
+ */
+export function coverAt(_count: number, _progress: number): number {
+  throw new Error('Not implemented (T21.1a)');
+}

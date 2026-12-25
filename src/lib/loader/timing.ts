@@ -31,3 +31,25 @@ export function planExit(now: number): ExitPlan | null {
   const gridMs = (total * GRID_MS) / (GRID_MS + DISSOLVE_MS);
   return { gridMs, dissolveMs: total - gridMs };
 }
+
+export type Phase = 'count' | 'hold' | 'logo' | 'grid' | 'dissolve' | 'done';
+
+export interface LoaderPlan {
+  /** 0..1, applied to all six durations. */
+  readonly scale: number;
+  /** LOADER_TOTAL_MS * scale. */
+  readonly total: number;
+}
+
+/** mountDelay = ms from T0 to the mount of the module. Null when scale < LOADER_MIN_SCALE. */
+export function planLoader(_mountDelay: number): LoaderPlan | null {
+  throw new Error('Not implemented (T21.1a)');
+}
+
+/** elapsed = ms since the mount. progress = 0..1 inside that phase; 'logo' spans build and hold. */
+export function phaseAt(_elapsed: number, _plan: LoaderPlan): { phase: Phase; progress: number } {
+  throw new Error('Not implemented (T21.1a)');
+}
+
+/** Steps [at, percent]: at = share 0..1 of the count phase, percent = whole number 0..100. */
+export const COUNT_STEPS: readonly (readonly [at: number, percent: number])[] = [];
