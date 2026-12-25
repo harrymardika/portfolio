@@ -6,15 +6,28 @@
  * Env: DRAFT_GEMINI_API_KEY (first choice), DRAFT_GROQ_API_KEY (fallback; ADR 0015), GITHUB_TOKEN (API rate limit; in CI
  *      also used by git and `gh` to push the branch and open the pull request).
  */
-import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { existsSync } from 'node:fs';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 
 import { load } from 'js-yaml';
 
 import { parseFrontmatter } from '../src/lib/content/frontmatter';
 import { pruneEmpty } from '../src/lib/content/yaml';
-import { draftBranch, gemini, groq, runDrafts, type Provider, type PublishedDraft } from '../src/lib/drafts';
+import {
+  draftBranch,
+  gemini,
+  groq,
+  picturesGemini,
+  picturesGroq,
+  runDrafts,
+  type Provider,
+  type PublishedDraft,
+  type RunIO,
+} from '../src/lib/drafts';
 import { fetchPublicRepos, fetchReadme, githubConfigSchema } from '../src/lib/github';
+import { VISUAL_KINDS } from '../src/lib/visuals/canvas';
+import { visualsPath } from '../src/lib/visuals/load';
 
 const ROOT = join(import.meta.dir, '..');
 const PROJECTS = join(ROOT, 'content/projects');
@@ -47,12 +60,20 @@ const config = githubConfigSchema.parse(
 );
 const token = env('GITHUB_TOKEN');
 const providers: Provider[] = [];
+/** The same models with the answer format of the pictures (T20.5). */
+const pictureProviders: Provider[] = [];
 const geminiKey = env('DRAFT_GEMINI_API_KEY');
 const groqKey = env('DRAFT_GROQ_API_KEY');
-if (geminiKey) providers.push(gemini(geminiKey));
-if (groqKey) providers.push(groq(groqKey));
+if (geminiKey) {
+  providers.push(gemini(geminiKey));
+  pictureProviders.push(picturesGemini(geminiKey));
+}
+if (groqKey) {
+  providers.push(groq(groqKey));
+  pictureProviders.push(picturesGroq(groqKey));
+}
 
-function prBody(draft: PublishedDraft): string {
+function prBody(draft: PublishedDraft, withPictures: boolean): string {
   const dropped = draft.droppedMetrics
     ? `\n> ${draft.droppedMetrics} angka dari jawaban AI dibuang karena tidak tertulis di README.\n`
     : '';
@@ -61,16 +82,41 @@ function prBody(draft: PublishedDraft): string {
     draft.repos.length > 1
       ? `proyek **${draft.name}**, ditulis oleh ${draft.provider} (\`${draft.model}\`) pada ${draft.date} dari README ${draft.repos.length} repo: ${links}`
       : `**${links}**, ditulis oleh ${draft.provider} (\`${draft.model}\`) pada ${draft.date} dari README repo`;
+  const folder = `content/media/projects/${draft.slug}`;
+  const pictures = withPictures
+    ? `- [ ] Tiga gambar di \`${folder}/\` (tab *Files changed*): langkah di diagram dan daftar hasil sesuai kenyataan. Kata-katanya dari AI; angka dan nama alat sudah dicocokkan dengan README. Untuk mengubah: sunting \`visuals.yaml\`, lalu \`bun run visuals ${draft.slug}\`.`
+    : `- [ ] **Gambar belum ada.** Buat \`${folder}/visuals.yaml\` lalu \`bun run visuals\` (docs/04); tes menolak studi kasus terbit tanpa gambar.`;
   return `Draf studi kasus otomatis untuk ${source}. File: \`content/projects/${draft.slug}.md\` dan terjemahannya \`content/projects/id/${draft.slug}.md\`.
 ${dropped}
 **Merge PR ini = studi kasus langsung tayang** di situs (±20 menit setelah merge). Sebelum merge:
 
 - [ ] Fakta, angka, dan peran sesuai kenyataan (AI hanya membaca README).
 - [ ] Ringkasan dan isi bahasa Indonesia terdengar wajar.
-- [ ] Tiga gambar proyek dibuat (\`visuals.yaml\` lalu \`bun run visuals\`, docs/04); tes CI menolak studi kasus terbit tanpa gambar.
+${pictures}
 - [ ] Tambahkan metrik atau tautan demo jika ada (✏️ Edit file di tab *Files changed*).
 
 Belum siap tayang? Biarkan PR ini terbuka dulu. Tutup PR ini tanpa merge jika repo tidak perlu studi kasus; jalankan workflow lagi untuk membuat draf baru setelah branch-nya dihapus. Lihat ADR 0013.`;
+}
+
+/** Writes the case study with its pictures; false (and nothing left behind) when they cannot be made. */
+async function writePictures(draft: PublishedDraft, file: string): Promise<boolean> {
+  if (!draft.pictures) return false;
+  const visuals = visualsPath(ROOT, draft.slug);
+  try {
+    // Only now, so the many runs without a new project do not download a browser.
+    if (process.env['CI']) sh(['bunx', 'playwright', 'install', '--with-deps', 'chromium']);
+    await mkdir(dirname(visuals), { recursive: true });
+    await writeFile(visuals, draft.pictures.visuals);
+    await writeFile(file, draft.pictures.markdown);
+    sh(['bun', 'run', 'visuals', draft.slug]);
+    sh(['bun', 'test', 'tests/unit/content', 'tests/unit/visuals']);
+    return true;
+  } catch (error) {
+    console.log(`::warning::drafts: ${draft.name}: no pictures (${(error as Error).message})`);
+    await rm(dirname(visuals), { recursive: true, force: true });
+    await writeFile(file, draft.markdown);
+    return false;
+  }
 }
 
 async function publish(draft: PublishedDraft): Promise<void> {
@@ -79,8 +125,11 @@ async function publish(draft: PublishedDraft): Promise<void> {
   if (DRY_RUN) {
     console.log(`\n===== ${draft.slug}.md (${draft.provider}) =====\n${draft.markdown}`);
     console.log(`\n===== id/${draft.slug}.md =====\n${draft.markdownId}`);
+    console.log(`\n===== visuals.yaml =====\n${draft.pictures?.visuals ?? '(none)'}`);
     return;
   }
+  const media = dirname(visualsPath(ROOT, draft.slug));
+  if (existsSync(media)) throw new Error(`${media} exists without a case study`);
   const branch = draftBranch(draft.slug);
   sh(['git', 'switch', '--quiet', '-c', branch, 'origin/main']);
   try {
@@ -88,7 +137,9 @@ async function publish(draft: PublishedDraft): Promise<void> {
     await writeFile(fileId, draft.markdownId);
     // The content checks the build runs: schema, unique ids, no phone numbers.
     sh(['bun', 'test', 'tests/unit/content']);
-    sh(['git', 'add', file, fileId]);
+    const withPictures = await writePictures(draft, file);
+    const pictures = ['visuals.yaml', ...VISUAL_KINDS.map((kind) => `${kind}.webp`)];
+    sh(['git', 'add', file, fileId, ...(withPictures ? pictures.map((name) => join(media, name)) : [])]);
     sh([
       'git',
       '-c',
@@ -119,7 +170,7 @@ async function publish(draft: PublishedDraft): Promise<void> {
           '--body-file',
           '-',
         ],
-        prBody(draft),
+        prBody(draft, withPictures),
       ).trim();
     } catch (error) {
       // A pushed branch without a pull request would make every later run skip this repo.
@@ -131,6 +182,7 @@ async function publish(draft: PublishedDraft): Promise<void> {
     // A committed draft lives on its branch; an unfinished one must not linger in main's working tree.
     await rm(file, { force: true });
     await rm(fileId, { force: true });
+    await rm(media, { recursive: true, force: true });
     sh(['git', 'checkout', '--quiet', '--force', 'main']);
   }
 }
@@ -150,7 +202,7 @@ if (!DRY_RUN && providers.length > 0) {
   ]);
 }
 
-const summary = await runDrafts(config, providers, {
+const io: RunIO = {
   listRepos: () => fetchPublicRepos(config.username, { token }),
   readme: (repo) => fetchReadme(config.username, repo.name, { token }),
   existing: async () =>
@@ -178,7 +230,8 @@ const summary = await runDrafts(config, providers, {
   log: (message) => console.log(message),
   warn: (message) => console.log(`::warning::${message}`),
   today: () => new Date().toISOString().slice(0, 10),
-});
+};
+const summary = await runDrafts(config, providers, io, pictureProviders);
 if (providers.length === 0) {
   console.log(
     '::warning::drafts: set DRAFT_GEMINI_API_KEY and/or DRAFT_GROQ_API_KEY as repository secrets (ADR 0015)',

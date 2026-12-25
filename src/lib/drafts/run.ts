@@ -9,6 +9,7 @@ import { renderCaseStudy, renderCaseStudyId } from './markdown';
 import { buildPrompt, type Readme } from './prompt';
 import { generateDraft, type Provider } from './providers';
 import { groundMetrics } from './schema';
+import { buildVisuals, generatePictures, visualsYaml } from './visuals';
 
 export interface RunIO {
   readonly listRepos: () => Promise<ApiRepo[]>;
@@ -28,7 +29,15 @@ export interface PublishedDraft {
   readonly name: string;
   /** Every repository of the project; the first is the one the case study links. */
   readonly repos: readonly ApiRepo[];
+  /** The case study without pictures. */
   readonly markdown: string;
+  /** Null when no model gave usable words for them. */
+  readonly pictures: {
+    /** content/media/projects/<slug>/visuals.yaml */
+    readonly visuals: string;
+    /** The case study that lists the three pictures. */
+    readonly markdown: string;
+  } | null;
   /** The Indonesian body for content/projects/id/<slug>.md. */
   readonly markdownId: string;
   readonly provider: string;
@@ -46,6 +55,7 @@ export async function runDrafts(
   config: GithubConfig,
   providers: readonly Provider[],
   io: RunIO,
+  pictureProviders: readonly Provider[] = [],
 ): Promise<RunSummary> {
   const summary: RunSummary = { drafted: [], skipped: [] };
   if (providers.length === 0) {
@@ -60,7 +70,7 @@ export async function runDrafts(
 
   for (const candidate of candidates) {
     try {
-      const outcome = await draftOne(candidate, providers, io);
+      const outcome = await draftOne(candidate, providers, io, pictureProviders);
       if (outcome === true) summary.drafted.push(candidate.slug);
       else summary.skipped.push({ repo: candidate.name, reason: outcome });
     } catch (error) {
@@ -90,6 +100,7 @@ async function draftOne(
   candidate: DraftCandidate,
   providers: readonly Provider[],
   io: RunIO,
+  pictureProviders: readonly Provider[],
 ): Promise<true | string> {
   const readmes = await fetchReadmes(candidate, io);
   if (readmes.map((readme) => readme.text.trim()).join('').length < 200)
@@ -100,11 +111,18 @@ async function draftOne(
   if (!result.ok) return 'every provider failed';
   // Ground numbers in the part of the READMEs the model actually read.
   const draft = groundMetrics(result.draft, read);
+  const markdown = renderCaseStudy(draft, candidate);
+  const { pictures, failures } = await generatePictures(pictureProviders, markdown, read);
+  for (const failure of failures) io.warn(`drafts: ${candidate.name}: ${failure}`);
   await io.publish({
     slug: candidate.slug,
     name: candidate.name,
     repos: candidate.repos,
-    markdown: renderCaseStudy(draft, candidate),
+    markdown,
+    pictures: pictures && {
+      visuals: visualsYaml(candidate.slug, buildVisuals(candidate.slug, draft, pictures)),
+      markdown: renderCaseStudy(draft, candidate, pictures),
+    },
     markdownId: renderCaseStudyId(draft, candidate),
     provider: result.provider,
     model: result.model,

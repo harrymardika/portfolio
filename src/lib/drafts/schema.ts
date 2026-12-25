@@ -90,9 +90,11 @@ const UNSAFE: [RegExp, string][] = [
   [/[\w.+-]+@[\w-]+\.[\w.-]+/, 'contains an e-mail address'],
 ];
 
-export function unsafeContent(draft: Draft): string[] {
+export const unsafeContent = (draft: Draft): string[] => unsafeText(strings(draft));
+
+export function unsafeText(values: Iterable<string>): string[] {
   const problems = new Set<string>();
-  for (const value of strings(draft)) {
+  for (const value of values) {
     const text = value.replace(GITHUB_URL, '');
     for (const [pattern, reason] of UNSAFE) if (pattern.test(text)) problems.add(reason);
   }

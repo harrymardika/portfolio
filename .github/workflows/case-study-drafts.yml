@@ -1,5 +1,5 @@
 # Draft case studies for new repositories tagged `portfolio` with AI (T8.2, ADR 0013).
-# Opens one pull request per repository with `draft: false`: merging it publishes the case study, so the
+# Opens one pull request per project, with its pictures (ADR 0028) and `draft: false`: merging it publishes the case study, so the
 # pull request is the review step. Needs repository secrets DRAFT_GEMINI_API_KEY and/or DRAFT_GROQ_API_KEY
 # (ADR 0015; never the chatbot's ASSISTANT_* keys), and
 # Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests".
@@ -23,7 +23,8 @@ concurrency:
 jobs:
   draft:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # Two drafts, each with a throwaway site build for its pictures.
+    timeout-minutes: 25
     permissions:
       contents: write
       pull-requests: write

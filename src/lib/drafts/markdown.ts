@@ -10,6 +10,7 @@ import type { ApiRepo } from '@/lib/github/schemas';
 
 import type { DraftCandidate } from './candidates';
 import type { Draft } from './schema';
+import { type Pictures, pictureImages } from './visuals';
 
 /** The year the work happened: last push, else creation. */
 export function projectYear(repo: ApiRepo): number {
@@ -20,7 +21,11 @@ export function projectYear(repo: ApiRepo): number {
  * A group's title replaces the model's, its year is the latest of its repos, and it links its first repo
  * (the one its card on the site links, ADR 0016).
  */
-export function frontmatter(draft: Draft, candidate: DraftCandidate): Record<string, unknown> {
+export function frontmatter(
+  draft: Draft,
+  candidate: DraftCandidate,
+  pictures: Pictures | null = null,
+): Record<string, unknown> {
   const [main] = candidate.repos;
   if (!main) throw new Error(`${candidate.name} has no repository`);
   const data = {
@@ -31,6 +36,7 @@ export function frontmatter(draft: Draft, candidate: DraftCandidate): Record<str
     tags: draft.tags,
     metrics: draft.metrics,
     links: { repo: main.html_url },
+    ...(pictures ? { images: pictureImages(candidate.slug, draft, pictures) } : {}),
     featured: false,
     // Owner decision (ADR 0013): merging the pull request publishes the case study.
     draft: false,
@@ -43,8 +49,12 @@ export function frontmatter(draft: Draft, candidate: DraftCandidate): Record<str
  * The case study file. Provenance (provider, model, date) lives in the pull request and commit, not in
  * the body: Markdown keeps HTML comments, so a note here would end up in the public page.
  */
-export function renderCaseStudy(draft: Draft, candidate: DraftCandidate): string {
-  const yaml = dump(frontmatter(draft, candidate), { lineWidth: -1, noRefs: true });
+export function renderCaseStudy(
+  draft: Draft,
+  candidate: DraftCandidate,
+  pictures: Pictures | null = null,
+): string {
+  const yaml = dump(frontmatter(draft, candidate, pictures), { lineWidth: -1, noRefs: true });
   return withSections(yaml, draft, 'en', ['Problem', 'Approach', 'Result']);
 }
 
