@@ -3,7 +3,7 @@
 > Satu-satunya sumber kebenaran tentang status proyek. **Perbarui setiap kali menyelesaikan atau menghentikan tugas.**
 > Legenda: `[ ]` belum · `[~]` sedang dikerjakan (tulis siapa) · `[x]` selesai · `[!]` terblokir (tulis alasannya)
 
-**Terakhir diperbarui:** 2026-12-25 · **Fase aktif:** Fase 21 (v2.2: loader, scroll, visual) di branch `phase/21` · **Tugas berikutnya:** T21.0a–T21.0c (`docs/14-v2.2-motion-visuals.md`)
+**Terakhir diperbarui:** 2026-12-25 · **Fase aktif:** Fase 21 (v2.2: loader, scroll, visual) di branch `phase/21` · **Tugas berikutnya:** T21.1–T21.10 (WS-A sampai WS-D) (`docs/14-v2.2-motion-visuals.md`)
 
 ## Ringkasan
 
@@ -153,19 +153,19 @@ Tindak lanjut dari penutupan Fase 19 (permintaan pemilik 2026-12-24: tambahan ma
 
 Permintaan pemilik 2026-12-25: makin mirip lamalama.com (loader ke 100% lebih lama, transisi scroll, indentasi "I take…", logo dan gambar). Kriteria lengkap tiap tugas ada di `docs/14`. Dibangun di branch `phase/21`; merge, push, dan rilis 2.2.0 menunggu pemilik (D69). T20.4 dan T20.5 *independen*.
 
-- [ ] **T21.0a** Kontrak konten: `content/organizations.yaml`, gambar milestone
-- [ ] **T21.0b** E2E tanpa menonton loader di setiap tes; kunjungan pertama tetap diuji
-- [ ] **T21.0c** Ikon piksel per kategori
-- [ ] **T21.1** Loader ±5 detik: angka tersendat, tahan 100%, logo tersusun, grid larut
-- [ ] **T21.2** Hero selayar yang larut menjadi titik saat scroll
-- [ ] **T21.3** Latar halftone diam di antara seksi
-- [ ] **T21.4** Gambar muncul abu → titik → penuh
-- [ ] **T21.5** Hapus indentasi "I take…" dan kutipan Kind words
-- [ ] **T21.6** Logo organisasi dari sumber resmi
-- [ ] **T21.7** Marquee berlogo
-- [ ] **T21.8** About lebih visual: foto besar, logo, ikon
-- [ ] **T21.9** Pratinjau PDF di kartu panel
-- [ ] **T21.10** Gambar di Journey, tangkapan layar Decklify
+- [x] **T21.0a** Kontrak konten: `content/organizations.yaml`, gambar milestone
+- [x] **T21.0b** E2E tanpa menonton loader di setiap tes; kunjungan pertama tetap diuji
+- [x] **T21.0c** Ikon piksel per kategori
+- [~] **T21.1** Loader ±5 detik: angka tersendat, tahan 100%, logo tersusun, grid larut
+- [~] **T21.2** Hero selayar yang larut menjadi titik saat scroll
+- [~] **T21.3** Latar halftone diam di antara seksi
+- [~] **T21.4** Gambar muncul abu → titik → penuh
+- [~] **T21.5** Hapus indentasi "I take…" dan kutipan Kind words
+- [~] **T21.6** Logo organisasi dari sumber resmi
+- [~] **T21.7** Marquee berlogo
+- [~] **T21.8** About lebih visual: foto besar, logo, ikon
+- [~] **T21.9** Pratinjau PDF di kartu panel
+- [~] **T21.10** Gambar di Journey, tangkapan layar Decklify
 - [ ] **T21.Z** Penutupan Fase 21 (AGENTS.md §2a), tanpa merge ke `main`
 
 ## Keputusan pemilik
@@ -277,7 +277,8 @@ Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / be
 
 - **Permintaan pemilik:** lihat Fase 21. Pemilik pergi dan mewakilkan keputusan kepada agent (D67–D73).
 - **Dikerjakan:** lamalama.com dan situs live direkam dan diukur dengan cara yang sama (desktop dan HP). Temuan utama: angka loader lamalama terlihat 4,2–4,4 detik, kita ±0,3 detik; kecepatan smooth scroll sudah identik, yang kurang adalah efek halftone selayar dan antarseksi. Rencana lengkap di `docs/14-v2.2-motion-visuals.md`.
-- **Berikutnya:** gelombang 0 (T21.0a–c), lalu WS-A sampai WS-D.
+- Gelombang 0 (T21.0a–c) digabung ke `phase/21`: `bun run verify` lulus (1013 unit, 629 e2e).
+- **Berikutnya:** WS-A sampai WS-D (branch `ws/21-a` … `ws/21-d`).
 
 ### 2026-12-24 · Claude Code (Opus) · T20.1 koreksi isi dan rencana Fase 20
 
