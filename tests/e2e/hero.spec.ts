@@ -328,3 +328,27 @@ test('the info bar never covers the hero text on short screens', async ({ page }
     }
   }
 });
+
+// The panel's cards stand open on the first screen. Ask Harry (48px with its gap) joins them only when the
+// assistant service is up, which it is not here, so leave room for it.
+test('the panel leaves the hero tagline free on short desktop screens', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The panel is hidden on phones');
+  for (const path of ['/', '/id/']) {
+    for (const [width, height] of [
+      [1024, 700],
+      [1280, 720],
+      [1366, 625],
+      [1366, 768],
+      [1440, 900],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto(path);
+      const panel = await page.locator('[data-site-panel]').boundingBox();
+      const tagline = await page.locator('[data-hero] p[data-hero-quiet]').boundingBox();
+      expect(
+        (panel?.y ?? 0) + (panel?.height ?? 0) + 48,
+        `${path} at ${width}x${height}`,
+      ).toBeLessThanOrEqual(tagline?.y ?? 0);
+    }
+  }
+});

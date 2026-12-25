@@ -230,4 +230,11 @@ const previewCard = `${cardBase} group relative hover:bg-pill hover:opacity-100`
       height: 150px;
     }
   }
+
+  /* Shorter still: no portrait card, or the stack would cover the tagline. The hero shows the portrait anyway. */
+  @media (max-height: 710px) {
+    [data-panel-portrait-card] {
+      display: none;
+    }
+  }
 </style>
