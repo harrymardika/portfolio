@@ -14,7 +14,12 @@ import StatsBeacon from '@/components/layout/StatsBeacon.astro';
 // so it is there before the first paint instead of swapping in later and rewrapping the big titles.
 import hostGrotesk from '@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2?url';
 import { alternates, DEFAULT_LOCALE, LOCALE_TAGS, LOCALES, type Locale } from '@/lib/i18n';
-import { LOADER_MAX_MS, LOADER_PROGRESS_END_MS, LOADER_STORAGE_KEY } from '@/lib/loader/config';
+import {
+  LOADER_LATEST_START_MS,
+  LOADER_MOUNT_MS,
+  LOADER_STORAGE_KEY,
+  MOTION_GRACE_MS,
+} from '@/lib/loader/config';
 import { LOADER_DONE_EVENT, READY_CLASS, REDUCED_MOTION } from '@/lib/motion/env';
 import { DEFAULT_OG_IMAGE, type JsonLd, OG_HEIGHT, OG_WIDTH, ogImagePath, serializeJsonLd } from '@/lib/seo';
 import { THEME_STORAGE_KEY, type Theme } from '@/lib/theme';
@@ -55,8 +60,9 @@ const loaderConfig = {
   storageKey: LOADER_STORAGE_KEY,
   doneEvent: LOADER_DONE_EVENT,
   reducedMotion: REDUCED_MOTION,
-  latestStart: LOADER_PROGRESS_END_MS,
-  maxMs: LOADER_MAX_MS,
+  latestStart: LOADER_LATEST_START_MS,
+  mountMs: LOADER_MOUNT_MS,
+  motionGraceMs: MOTION_GRACE_MS,
 };
 const paths = alternates(Astro.url.pathname);
 const absolute = (path: string): string => new URL(path, Astro.site).href;
@@ -80,13 +86,13 @@ const ogImage = absolute(linkAlternates && !noindex ? ogImagePath(Astro.url.path
           define:vars={{ storageKey: THEME_STORAGE_KEY, readyClass: READY_CLASS, loaderConfig }}
         >
           document.documentElement.classList.add('js');
-          if ('IntersectionObserver' in window) {
-            document.documentElement.classList.add(readyClass);
+          if ('IntersectionObserver' in window) document.documentElement.classList.add(readyClass);
+          // Content is not left hidden when the motion module never runs.
+          const revealAfter = (ms) =>
             setTimeout(() => {
               if (!document.documentElement.dataset.motion)
                 document.documentElement.classList.remove(readyClass);
-            }, 3000);
-          }
+            }, ms);
           try {
             const stored = localStorage.getItem(storageKey);
             if (stored === 'light' || stored === 'dark') document.documentElement.dataset.theme = stored;
@@ -104,6 +110,7 @@ const ogImage = absolute(linkAlternates && !noindex ? ogImagePath(Astro.url.path
             root.dataset.vt = '';
             event.viewTransition.finished.then(clear, clear);
           });
+          let covered = false;
           if (loaderConfig.enabled && !matchMedia(loaderConfig.reducedMotion).matches) {
             let firstVisit = false;
             try {
@@ -122,17 +129,31 @@ const ogImage = absolute(linkAlternates && !noindex ? ogImagePath(Astro.url.path
                 delete root.dataset.loader;
                 document.dispatchEvent(new Event(loaderConfig.doneEvent));
               };
+              covered = true;
+              // The content stays hidden under the cover: its safety timer starts when the loader ends.
+              document.addEventListener(
+                loaderConfig.doneEvent,
+                () => revealAfter(loaderConfig.motionGraceMs),
+                { once: true },
+              );
+              // T0 of the loader's limits (src/lib/loader).
+              root.dataset.loaderStart = String(performance.now());
               root.dataset.loader = 'on';
+              // No scrolling before the module has mounted the overlay, which then does this itself.
+              const hold = (event) => event.preventDefault();
+              addEventListener('wheel', hold, { passive: false });
+              document.addEventListener(loaderConfig.doneEvent, () => removeEventListener('wheel', hold), {
+                once: true,
+              });
               addEventListener('pagereveal', (event) => event.viewTransition && end(), { once: true });
               // Skipping works before the module runs, too.
               addEventListener('keydown', end, { once: true, capture: true });
               addEventListener('click', end, { once: true, capture: true });
-              setTimeout(
-                () => root.dataset.loader === 'on' && end(),
-                Math.max(0, loaderConfig.maxMs - performance.now()),
-              );
+              // No module by then: end it. A mounted loader has its own hard limit.
+              setTimeout(() => root.dataset.loader === 'on' && end(), loaderConfig.mountMs);
             }
           }
+          if (!covered) revealAfter(3000);
         </script>
       </>
     )}

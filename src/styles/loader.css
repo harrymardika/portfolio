@@ -9,16 +9,31 @@ html[data-loader='on']::before,
   z-index: 2147483647;
 }
 
-/* Covers the page until the module has mounted the loader. */
+/*
+ * Covers the page until the module has mounted the loader, and already shows the number, styled like
+ * `.loader-percent` (font-mono text-label), so the screen is never empty.
+ */
 html[data-loader='on']::before {
-  content: '';
+  content: '0%';
+  display: grid;
+  place-items: center;
   background: var(--loader);
+  color: var(--chip-fg);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--text-label--letter-spacing);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  touch-action: none;
 }
 
 .loader {
   display: grid;
   place-items: center;
   overflow: hidden;
+  touch-action: none;
   background: var(--loader);
   color: var(--chip-fg);
 }
