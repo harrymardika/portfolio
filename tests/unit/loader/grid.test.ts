@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import { LOGO_GRID, LOGO_SIZE } from '@/lib/brand/logo';
-import { logoCells, shuffledCells } from '@/lib/loader/grid';
+import { coverAt, logoCells, logoOrder, shuffledCells } from '@/lib/loader/grid';
 
 const key = (cell: { x: number; y: number }): string => `${cell.x},${cell.y}`;
 
@@ -36,5 +36,63 @@ describe('shuffledCells', () => {
   it('gives the same order for the same seed and another one for another seed', () => {
     expect(shuffledCells(7, 5, 1)).toEqual(shuffledCells(7, 5, 1));
     expect(shuffledCells(7, 5, 1).map(key)).not.toEqual(shuffledCells(7, 5, 2).map(key));
+  });
+});
+
+describe('logoOrder', () => {
+  const cols = 12;
+  const rows = 26;
+  const filledKeys = logoCells(LOGO_GRID, cols, rows)
+    .filter((cell) => cell.filled)
+    .map(key)
+    .sort();
+
+  it('contains every filled cell of the logo exactly once and nothing else', () => {
+    const order = logoOrder(LOGO_GRID, cols, rows, 1);
+    expect(order).toHaveLength(filledKeys.length);
+    expect(order.map(key).sort()).toEqual(filledKeys);
+    expect(new Set(order.map(key)).size).toBe(order.length);
+  });
+
+  it('has as many cells as the logo has filled ones', () => {
+    const filledInLogo = LOGO_GRID.join('').split('1').length - 1;
+    expect(logoOrder(LOGO_GRID, cols, rows, 1)).toHaveLength(filledInLogo);
+  });
+
+  it('gives the same order for the same seed', () => {
+    expect(logoOrder(LOGO_GRID, cols, rows, 3)).toEqual(logoOrder(LOGO_GRID, cols, rows, 3));
+  });
+
+  it('only returns cells as x and y, without the filled flag', () => {
+    const [first] = logoOrder(LOGO_GRID, cols, rows, 1);
+    expect(Object.keys(first ?? {}).sort()).toEqual(['x', 'y']);
+  });
+});
+
+describe('coverAt', () => {
+  const count = 35;
+
+  it('is 0 at the start and the whole count at the end', () => {
+    expect(coverAt(count, 0)).toBe(0);
+    expect(coverAt(count, 1)).toBe(count);
+  });
+
+  it('never falls', () => {
+    let previous = 0;
+    for (let index = 0; index <= 100; index += 1) {
+      const covered = coverAt(count, index / 100);
+      expect(covered).toBeGreaterThanOrEqual(previous);
+      expect(Number.isInteger(covered)).toBe(true);
+      previous = covered;
+    }
+  });
+
+  it('paints few cells at first', () => {
+    expect(coverAt(count, 0.5)).toBe(Math.ceil(count / 4));
+  });
+
+  it('clamps the progress to 0..1', () => {
+    expect(coverAt(count, -1)).toBe(0);
+    expect(coverAt(count, 2)).toBe(count);
   });
 });
