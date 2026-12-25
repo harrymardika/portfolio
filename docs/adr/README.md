@@ -27,6 +27,7 @@
 | 0024 | [Pengetahuan ringkas chatbot: baris pendek untuk studi kasus yang tidak unggulan](0024-compact-knowledge-brief.md) | Accepted (mengubah sebagian 0022) |
 | 0022 | [Pengetahuan chatbot: isi studi kasus hanya EN, anggaran 30 ribu token, versi ringkas lebih ramping](0022-knowledge-english-case-studies.md) | Accepted (mengubah sebagian 0014) |
 | 0025 | [v2.1: gerak ala lamalama tanpa framework animasi](0025-v2-motion-stack.md) | Accepted (melengkapi 0021; butir loader diubah 0026) |
-| 0026 | [v2.2: loader ±6 detik dan efek halftone saat scroll](0026-v2.2-loader-and-scroll.md) | Accepted (mengubah sebagian 0025) |
+| 0026 | [v2.2: loader ±6 detik dan efek halftone saat scroll](0026-v2.2-loader-and-scroll.md) | Accepted (mengubah sebagian 0025; loader dan cara hero larut diubah 0027) |
+| 0027 | [v2.3: bilah dan hero yang diam di layar, loader ±3,3 detik](0027-v2.3-pinned-screen-and-short-loader.md) | Accepted (mengubah sebagian 0026) |
 
 Template: [0000-template.md](0000-template.md)

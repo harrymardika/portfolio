@@ -1,11 +1,13 @@
 ---
 /**
- * Info bar at the foot of every page (docs/12-v2.md §E2): location, a live Jakarta clock (JS only),
- * social links as text, the language switch, and the footer links (statistics, resumes, messages).
- * Every link the old footer had is kept.
+ * The footer of every page and its info bar (docs/12-v2.md §E2, docs/15-v2.3-scroll-loader-logos.md): the name
+ * and the footer links (statistics, resumes, messages), the social links as text, the language switch, and
+ * the bar with the location and a live Jakarta clock (JS only).
  *
- * The compact variant is the strip under the hero: it sticks to the bottom of the first screen and fades
- * out as the hero scrolls away. It must stay a direct child of <main> for `position: sticky` to work.
+ * The bar lies over the last row of the footer. With JavaScript it is fixed to the foot of the screen instead
+ * and comes and goes with the scroll position (src/lib/motion/info-bar.ts). From xl up the social links and
+ * the language switch are part of it; below that they are a row of the footer. Reduced motion keeps the
+ * plain footer. initMotion starts the clock and the bar.
  */
 import LangSwitch from './LangSwitch.astro';
 import Logo from '@/components/ui/Logo.astro';
@@ -17,174 +19,160 @@ import type { Profile } from '@/lib/content';
 interface Props {
   locale: Locale;
   profile: Pick<Profile, 'name' | 'socials' | 'location'>;
-  /** The short strip under the hero: location, clock and social links only. */
-  compact?: boolean;
 }
 
-const { locale, profile, compact = false } = Astro.props;
+const { locale, profile } = Astro.props;
 const t = UI[locale];
 const year = new Date().getUTCFullYear();
 const linkClass =
   'inline-flex min-h-11 items-center text-muted underline decoration-line underline-offset-4 hover:text-fg hover:decoration-current';
 ---
 
-{compact ? (
-  <div
-    class="sticky bottom-0 z-30 border-t border-fg bg-[color-mix(in_srgb,var(--bg)_85%,transparent)] backdrop-blur-[4px]"
-    data-info-bar="compact"
-  >
-    <div class="ll-container flex items-center gap-x-6 py-3 font-mono text-label text-muted uppercase">
-      <span class="inline-flex min-h-11 items-center">
-        <span data-scramble>{profile.location}</span>
+<footer
+  data-info-bar
+  class="relative mt-12 pb-(--bar) md:mt-24 font-mono text-label text-muted uppercase print:hidden"
+>
+  <div class="ll-container flex flex-wrap items-center gap-x-6 gap-y-1 pb-3 lg:ll-grid xl:pb-12">
+    <p class="inline-flex min-h-11 items-center gap-3 lg:col-span-4">
+      <span
+        class="inline-flex items-center gap-2 font-sans text-body font-bold tracking-[-0.02em] text-fg"
+        data-logotype
+      >
+        <Logo class="size-4" />
+        {profile.name}
       </span>
+      <span>© {year}</span>
+    </p>
+    <a href={localizePath('/stats/', locale)} class={`${linkClass} lg:col-span-2`}>
+      <span data-scramble>{t['stats.title']}</span>
+    </a>
+    <a href={localizePath('/cv/', locale)} class={`${linkClass} lg:col-span-2`}>
+      <span data-scramble>{t['footer.cvVariants']}</span>
+    </a>
+    <a href={localizePath('/messages/', locale)} class={`${linkClass} lg:col-span-2`}>
+      <span data-scramble>{t['messages.leave']}</span>
+    </a>
+  </div>
+
+  <div data-bar-part="line" aria-hidden="true" class="absolute inset-x-0 bottom-0 z-30 h-(--bar)">
+    <div class="ll-container">
+      <div class="line h-px bg-fg"></div>
+    </div>
+  </div>
+  <div data-bar-part="links" class="max-xl:pb-12 xl:absolute xl:inset-x-0 xl:bottom-0 xl:z-30 xl:h-(--bar)">
+    <div class="ll-container flex flex-wrap items-center gap-x-10 gap-y-2 xl:h-full xl:flex-nowrap xl:justify-end">
+      <nav aria-label={t['footer.socials']}>
+        <ul class="flex flex-wrap gap-x-5">
+          {profile.socials.map((social) => (
+            <li>
+              <a
+                href={social.url}
+                rel={social.platform === 'email' ? undefined : 'me noopener'}
+                data-outbound={social.platform}
+                aria-label={`${SOCIAL_LABELS[social.platform]}${social.handle ? `: ${social.handle}` : ''}`}
+                class="inline-flex min-h-11 items-center text-fg hover:underline"
+              >
+                <span data-scramble>{SOCIAL_LABELS[social.platform]} +</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div class="plain">
+        <LangSwitch locale={locale} />
+      </div>
+    </div>
+  </div>
+  <div data-bar-part="place" class="absolute inset-x-0 bottom-0 z-30 h-(--bar)">
+    <div class="ll-container flex h-full items-center gap-x-6">
+      <span data-scramble>{profile.location}</span>
       <span
         aria-hidden="true"
-        class="hidden min-h-11 items-center gap-2 text-fg tabular-nums [.js_&]:inline-flex"
+        class="plain hidden text-fg tabular-nums [.js_&]:inline"
         data-clock
         data-timezone="Asia/Jakarta"
       >
-        <span>
-          [ <span class="dot inline-block size-1.5 rounded-full bg-accent align-middle"></span>{' '}
-          <span data-clock-time>-- : -- : --</span> {t['info.timezone']} ]
-        </span>
+        [ <span class="dot inline-block size-1.5 rounded-full bg-accent align-middle"></span>{' '}
+        <span data-clock-time>-- : -- : --</span> {t['info.timezone']} ]
       </span>
-      {/* One row only: the hero counts on a 69px bar. Narrower screens find these links in the footer. */}
-      <ul class="hidden gap-x-5 xl:flex">
-        {profile.socials.map((social) => (
-          <li>
-            <a
-              href={social.url}
-              rel={social.platform === 'email' ? undefined : 'me noopener'}
-              data-outbound={social.platform}
-              aria-label={`${SOCIAL_LABELS[social.platform]}${social.handle ? `: ${social.handle}` : ''}`}
-              class="inline-flex min-h-11 items-center text-fg hover:underline"
-            >
-              <span data-scramble>{SOCIAL_LABELS[social.platform]} +</span>
-            </a>
-          </li>
-        ))}
-      </ul>
     </div>
   </div>
-) : (
-  <footer class="mt-24 border-t border-fg">
-    <div class="ll-container py-3 font-mono text-label text-muted uppercase">
-      <div class="flex flex-wrap items-center gap-y-2 max-lg:gap-x-6 lg:ll-grid">
-        <span class="inline-flex min-h-11 items-center lg:col-span-2">
-          <span data-scramble>{profile.location}</span>
-        </span>
-        <span
-          aria-hidden="true"
-          class="hidden min-h-11 items-center gap-2 text-fg tabular-nums lg:col-start-3 lg:col-span-2 [.js_&]:inline-flex"
-          data-clock
-          data-timezone="Asia/Jakarta"
-        >
-          <span>
-            [ <span class="dot inline-block size-1.5 rounded-full bg-accent align-middle"></span>{' '}
-            <span data-clock-time>-- : -- : --</span> {t['info.timezone']} ]
-          </span>
-        </span>
-        <nav aria-label={t['footer.socials']} class="lg:col-start-5 lg:col-span-6">
-          <ul class="flex flex-wrap gap-x-5">
-            {profile.socials.map((social) => (
-              <li>
-                <a
-                  href={social.url}
-                  rel={social.platform === 'email' ? undefined : 'me noopener'}
-                  data-outbound={social.platform}
-                  aria-label={`${SOCIAL_LABELS[social.platform]}${social.handle ? `: ${social.handle}` : ''}`}
-                  class="inline-flex min-h-11 items-center text-fg hover:underline"
-                >
-                  <span data-scramble>{SOCIAL_LABELS[social.platform]} +</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div class="ml-auto flex lg:col-start-11 lg:col-span-2 lg:ml-0 lg:justify-end">
-          <LangSwitch locale={locale} />
-        </div>
-      </div>
-      <div class="mt-3 flex flex-wrap items-center gap-y-1 max-lg:gap-x-6 lg:ll-grid lg:mt-0">
-        <p class="inline-flex min-h-11 items-center gap-3 lg:col-span-4">
-          <span
-            class="inline-flex items-center gap-2 font-sans text-body font-bold tracking-[-0.02em] text-fg"
-            data-logotype
-          >
-            <Logo class="size-4" />
-            {profile.name}
-          </span>
-          <span>© {year}</span>
-        </p>
-        <a href={localizePath('/stats/', locale)} class={`${linkClass} lg:col-span-2`}>
-          <span data-scramble>{t['stats.title']}</span>
-        </a>
-        <a href={localizePath('/cv/', locale)} class={`${linkClass} lg:col-span-2`}>
-          <span data-scramble>{t['footer.cvVariants']}</span>
-        </a>
-        <a href={localizePath('/messages/', locale)} class={`${linkClass} lg:col-span-2`}>
-          <span data-scramble>{t['messages.leave']}</span>
-        </a>
-      </div>
-    </div>
-  </footer>
-)}
-
-<script>
-  // Live clock in Jakarta time. Without JS the clock span stays hidden (see the class on it).
-  for (const clock of document.querySelectorAll<HTMLElement>('[data-clock]')) {
-    const output = clock.querySelector<HTMLElement>('[data-clock-time]');
-    const formatter = new Intl.DateTimeFormat('en-GB', {
-      timeZone: clock.dataset['timezone'] ?? 'UTC',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hourCycle: 'h23',
-    });
-    const tick = (): void => {
-      if (output) output.textContent = formatter.format(new Date()).replace(/:/g, ' : ');
-    };
-    tick();
-    setInterval(tick, 1000);
-  }
-
-  // Compact bar under the hero: fades out as the hero scrolls away. Without JS it stays fully visible.
-  const bar = document.querySelector<HTMLElement>('[data-info-bar="compact"]');
-  if (bar) {
-    let queued = false;
-
-    const update = (): void => {
-      queued = false;
-      // Gone after 60% of a screen, when the hero has clearly passed.
-      const progress = Math.min(1, window.scrollY / (window.innerHeight * 0.6));
-      // Focus inside the bar keeps it fully visible, so keyboard users never lose it.
-      const opacity = bar.contains(document.activeElement) ? 1 : 1 - progress;
-      bar.style.opacity = String(opacity);
-      bar.style.visibility = opacity === 0 ? 'hidden' : '';
-    };
-
-    const schedule = (): void => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(update);
-    };
-
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    bar.addEventListener('focusin', schedule);
-    bar.addEventListener('focusout', schedule);
-    update();
-  }
-</script>
+</footer>
 
 <style>
+  /* The layers of the bar cover each other; only what is in them takes the pointer. */
+  [data-bar-part='line'],
+  [data-bar-part='place'] {
+    pointer-events: none;
+  }
+
+  @media (width >= 80rem) {
+    [data-bar-part='links'] {
+      pointer-events: none;
+    }
+
+    [data-bar-part='links'] :global(:is(a, nav)) {
+      pointer-events: auto;
+    }
+  }
+
+  /* A focused footer link scrolls far enough up to stay clear of the bar, which then shows. */
+  footer :global(a) {
+    scroll-margin-bottom: calc(var(--bar) + 3rem);
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    [data-bar] :is([data-bar-part='line'], [data-bar-part='place']) {
+      position: fixed;
+    }
+
+    [data-bar='hidden'] :is([data-bar-part='line'], [data-bar-part='place']) {
+      visibility: hidden;
+    }
+
+    .line {
+      transform-origin: left;
+      transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-bar-part='place'] .plain {
+      transition: opacity 200ms ease;
+    }
+
+    :is([data-bar='hidden'], [data-bar='leaving']) .line {
+      transform: scaleX(0);
+    }
+
+    :is([data-bar='hidden'], [data-bar='leaving']) [data-bar-part='place'] .plain {
+      opacity: 0;
+    }
+
+    @media (width >= 80rem) {
+      [data-bar] [data-bar-part='links'] {
+        position: fixed;
+      }
+
+      [data-bar='hidden'] [data-bar-part='links'] {
+        visibility: hidden;
+      }
+
+      [data-bar-part='links'] .plain {
+        transition: opacity 200ms ease;
+      }
+
+      :is([data-bar='hidden'], [data-bar='leaving']) [data-bar-part='links'] .plain {
+        opacity: 0;
+      }
+    }
+  }
+
   /* Room for the chat button in the bottom-right corner, only while the assistant is on. */
-  :global(body:has([data-ask]:not([hidden]))) [data-info-bar] .ll-container {
+  :global(body:has([data-ask]:not([hidden]))) [data-bar-part] .ll-container {
     padding-right: 4.5rem;
   }
 
   @media (min-width: 40rem) {
-    :global(body:has([data-ask]:not([hidden]))) [data-info-bar] .ll-container {
+    :global(body:has([data-ask]:not([hidden]))) [data-bar-part] .ll-container {
       padding-right: 15rem;
     }
   }

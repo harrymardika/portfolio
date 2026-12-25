@@ -100,14 +100,12 @@ const dots = (page: Page): Promise<{ quarters: number[]; lowest: number }> =>
     return { quarters, lowest };
   });
 
-/** The pixels of the top fifth of the canvas. */
-const topStrip = (page: Page): Promise<string> =>
+/** Alpha of the left part of the top fifth: on phones the faded patch around the pause button moves in the rest. */
+const topStrip = (page: Page): Promise<number[]> =>
   page.locator(canvas).evaluate((element: HTMLCanvasElement) => {
-    const strip = document.createElement('canvas');
-    strip.width = element.width;
-    strip.height = Math.floor(element.height / 5);
-    strip.getContext('2d')?.drawImage(element, 0, 0);
-    return strip.toDataURL();
+    const [width, height] = [Math.floor(element.width * 0.4), Math.floor(element.height / 5)];
+    const data = element.getContext('2d')?.getImageData(0, 0, width, height).data ?? [];
+    return Array.from(data).filter((_, index) => index % 4 === 3);
   });
 
 const scrollByHero = (page: Page, share: number): Promise<void> =>
@@ -128,10 +126,60 @@ test('the dots fill the first screen and dissolve from below while scrolling', a
   // The top of the picture is not redrawn differently by a small scroll step.
   await scrollByHero(page, 0.1);
   await expect.poll(async () => (await dots(page)).quarters[2]).toBeLessThan(rest.quarters[2] ?? 0);
-  expect(await topStrip(page)).toBe(top);
+  // The browser smooths dot edges a little differently (up to 7 of 255) when the lower dots change.
+  const after = await topStrip(page);
+  expect(top.length).toBeGreaterThan(0);
+  expect(top.filter((alpha, i) => Math.abs(alpha - (after[i] ?? 0)) > 12)).toEqual([]);
 
   await scrollByHero(page, 0.5);
   await expect.poll(async () => (await dots(page)).lowest).toBeLessThan(0.9);
+});
+
+test('the dots below the hero are dim, so the text that follows stays readable', async ({ page }) => {
+  for (const path of ['/', '/about/']) {
+    await page.goto(path);
+    await expect(page.locator('[data-hero]')).toHaveAttribute('data-hero-state', 'canvas', {
+      timeout: 10_000,
+    });
+    for (const top of [60, 120, 150, 200, 250]) {
+      await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
+      await page.waitForTimeout(150);
+      const strongest = await page
+        .locator('[data-hero-field] canvas')
+        .evaluate((element: HTMLCanvasElement) => {
+          const edge = document.querySelector('[data-hero]')?.getBoundingClientRect().bottom ?? 0;
+          const y = Math.ceil((edge * element.height) / element.getBoundingClientRect().height);
+          const data =
+            element.getContext('2d')?.getImageData(0, y, element.width, element.height - y).data ?? [];
+          let max = 0;
+          for (let i = 3; i < data.length; i += 4) max = Math.max(max, data[i] ?? 0);
+          return max / 255;
+        });
+      // QUIET_ALPHA is 0.12.
+      expect(strongest, `${path} at ${top}`).toBeLessThanOrEqual(0.14);
+    }
+  }
+});
+
+test('when the picture cannot load, the still shows and nothing moves without a pause button', async ({
+  page,
+}) => {
+  await page.route('**/*.map*.png', (route) => route.abort());
+  await page.goto('/');
+  await expect(page.locator(hero)).toHaveAttribute('data-hero-state', 'static', { timeout: 10_000 });
+  await expect(page.locator('[data-hero-toggle]')).toBeHidden();
+  await expect(page.locator('.marquee-track')).toHaveCSS('animation-play-state', 'paused');
+});
+
+test('the picture stays put on the screen and is gone after a jump down the page', async ({ page }) => {
+  await gotoWithCanvas(page);
+  await scrollByHero(page, 0.3);
+  expect((await page.locator(canvas).boundingBox())?.y).toBe(0);
+
+  await scrollByHero(page, 0);
+  await expect.poll(async () => (await dots(page)).quarters[0]).toBeGreaterThan(500);
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  await expect.poll(async () => (await dots(page)).quarters).toEqual([0, 0, 0, 0]);
 });
 
 test('the picture moves by itself, and the pause button stops it', async ({ page }) => {
@@ -143,8 +191,12 @@ test('the picture moves by itself, and the pause button stops it', async ({ page
 
   const toggle = page.locator(`${hero} [data-hero-toggle]`);
   await expect(toggle).toHaveAccessibleName('Pause animation');
+  const marquee = page.locator('.marquee-track');
+  await expect(marquee).toHaveCSS('animation-play-state', 'running');
   await toggle.press('Enter');
   await expect(toggle).toHaveAccessibleName('Play animation');
+  // The marquee has no button of its own.
+  await expect(marquee).toHaveCSS('animation-play-state', 'paused');
   // Let a running transition finish, then nothing may change for longer than one cycle.
   await page.waitForTimeout(1500);
   const paused = await snapshot(page);
@@ -324,7 +376,8 @@ test('the info bar never covers the hero text on short screens', async ({ page }
     ] as const) {
       await page.setViewportSize({ width, height });
       await page.goto(path);
-      const bar = await page.locator('[data-info-bar="compact"]').boundingBox();
+      await expect(page.locator('[data-bar-part="place"]')).toBeVisible();
+      const bar = await page.locator('[data-bar-part="place"]').boundingBox();
       for (const text of [page.locator('#hero-title'), page.locator('[data-hero] p[data-hero-quiet]')]) {
         const box = await text.boundingBox();
         expect((box?.y ?? 0) + (box?.height ?? 0), `${path} at ${width}x${height}`).toBeLessThanOrEqual(

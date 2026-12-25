@@ -47,6 +47,8 @@ function mount(hero: HTMLElement): void {
     player = undefined;
     toggle.hidden = true;
     hero.dataset['heroState'] = 'static';
+    // Without the pause button nothing else may keep moving (the marquee).
+    document.documentElement.toggleAttribute('data-motion-paused', true);
     const images = [...hero.querySelectorAll<HTMLImageElement>('.hero-still img')];
     const visible = images.find((image) => image.getClientRects().length > 0);
     if (!visible || visible.complete) ready();
@@ -57,12 +59,14 @@ function mount(hero: HTMLElement): void {
   };
 
   const quiet = (): Rect[] => {
-    const origin = field.getBoundingClientRect();
-    return [...hero.querySelectorAll('[data-hero-quiet]')].flatMap((element) => {
+    const origin = hero.getBoundingClientRect();
+    return [...hero.querySelectorAll('[data-hero-quiet], [data-hero-bar]')].flatMap((element) => {
       const box = element.getBoundingClientRect();
       // A hidden element has no box; it must not fade the corner of the picture.
       if (box.width === 0) return [];
-      return { x: box.x - origin.x, y: box.y - origin.y, width: box.width, height: box.height };
+      // The fade goes on below the hero, where the text of the next section moves up over the last dots.
+      const below = element.hasAttribute('data-hero-bar') ? window.innerHeight : 0;
+      return { x: box.x - origin.x, y: box.y - origin.y, width: box.width, height: box.height + below };
     });
   };
 
@@ -70,6 +74,8 @@ function mount(hero: HTMLElement): void {
     toggle.setAttribute('aria-label', toggle.dataset[paused ? 'play' : 'pause'] ?? '');
     const icon = toggle.querySelector('[data-hero-toggle-icon]');
     if (icon) icon.textContent = paused ? '▶' : 'II';
+    // The marquee of the home page has no button of its own; it stops with the picture.
+    document.documentElement.toggleAttribute('data-motion-paused', paused);
   };
 
   toggle.addEventListener('click', () => {
@@ -96,9 +102,8 @@ function mount(hero: HTMLElement): void {
     player = createPlayer(field, {
       frames,
       quiet,
-      dissolve: true,
       holdUntil: whenLoaderDone(),
-      cursorTarget: hero,
+      stage: hero,
       onReady: () => {
         hero.dataset['heroState'] = 'canvas';
         ready();

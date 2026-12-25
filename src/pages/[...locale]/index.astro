@@ -7,13 +7,12 @@ import About from '@/components/home/About.astro';
 import Marquee from '@/components/home/Marquee.astro';
 import Services from '@/components/home/Services.astro';
 import Contact from '@/components/contact/Contact.astro';
-import InfoBar from '@/components/layout/InfoBar.astro';
 import Hero from '@/components/hero/Hero.astro';
 import Journey from '@/components/journey/Journey.astro';
 import SelectedProjects from '@/components/projects/SelectedProjects.astro';
 import Messages from '@/components/messages/Messages.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
-import { localize } from '@/lib/content';
+import { localize, organizationNames } from '@/lib/content';
 import {
   getExperience,
   getJourney,
@@ -46,8 +45,8 @@ const [profile, journey, items, messages, experience, skillGroups, organizations
 ]);
 // Home shows four featured case studies only; GitHub-only repos appear on the Projects page.
 const featured = items.filter((item) => item.kind === 'local' && item.project.featured).slice(0, 4);
-// Organisations in order of first appearance in experience.yaml, each once.
-const organisationNames = [...new Set(experience.map((item) => item.organization))];
+// Organisations in order of first appearance in experience.yaml, each followed by its programmes.
+const organisationNames = organizationNames(experience);
 const site = requireSite(Astro.site);
 const jsonLd = [
   await getPersonJsonLd(locale, site),
@@ -63,16 +62,10 @@ const jsonLd = [
   jsonLd={jsonLd}
 >
   <Hero locale={locale} profile={profile} />
-  <InfoBar locale={locale} profile={profile} compact />
   <About locale={locale} profile={profile} />
   <SelectedProjects locale={locale} items={featured} total={items.length} />
   <Services locale={locale} services={profile.services} groups={skillGroups} />
-  <Marquee
-    locale={locale}
-    label={t['home.organizations']}
-    names={organisationNames}
-    organizations={organizations}
-  />
+  <Marquee label={t['home.organizations']} names={organisationNames} organizations={organizations} />
   <Journey locale={locale} copy={profile.journey} entries={journey} />
   <Messages locale={locale} items={messages} ownerName={profile.name} />
   <Contact locale={locale} profile={profile} />

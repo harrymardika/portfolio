@@ -1,4 +1,7 @@
-/** DOM scramble effect for mono labels: the text decodes left to right on first view, hover or focus. */
+/**
+ * DOM scramble effect for mono labels: the text decodes left to right on first view, hover or focus. The
+ * info bar also plays it backwards: the text turns to noise and shrinks away.
+ */
 import { prefersReducedMotion } from './env';
 import { DURATION_MS, FRAME_MS, createRandom, lockedCount, scrambleFrame } from './scramble-text';
 
@@ -18,8 +21,8 @@ interface TextGroup {
   readonly nodes: readonly ChildNode[];
 }
 
-/** Cancel functions of the effects that are running, keyed by element. */
-const running = new Map<HTMLElement, () => void>();
+/** The effects that are running, keyed by element. */
+const running = new Map<HTMLElement, { readonly leaving: boolean; readonly cancel: () => void }>();
 const wired = new WeakSet<HTMLElement>();
 let observer: IntersectionObserver | undefined;
 
@@ -35,9 +38,16 @@ function collectTextNodes(element: Element): Text[] {
   return found;
 }
 
-/** Runs the effect once on the element. No-op under reduced motion or while it is already running. */
-export function scramble(element: HTMLElement): void {
-  if (prefersReducedMotion() || running.has(element)) return;
+/**
+ * Runs the effect once on the element. No-op under reduced motion or while it is already running. With
+ * `leaving` the text goes away instead; the caller hides the element before DURATION_MS is over, because the
+ * effect ends by putting the text back. An effect in the other direction is replaced.
+ */
+export function scramble(element: HTMLElement, leaving = false): void {
+  if (prefersReducedMotion()) return;
+  const current = running.get(element);
+  if (current?.leaving === leaving) return;
+  current?.cancel();
 
   const doc = element.ownerDocument;
   const groups: TextGroup[] = [];
@@ -85,7 +95,13 @@ export function scramble(element: HTMLElement): void {
   const render = (frame: number): void => {
     const locked = lockedCount(frame, frames, total);
     for (const slot of slots) {
-      const own = Math.min(Array.from(slot.text).length, Math.max(0, locked - slot.offset));
+      const length = Array.from(slot.text).length;
+      if (leaving) {
+        const left = Math.min(length, Math.max(0, total - locked - slot.offset));
+        slot.fx.textContent = scrambleFrame(slot.text.slice(0, left), 0, random);
+        continue;
+      }
+      const own = Math.min(length, Math.max(0, locked - slot.offset));
       slot.fx.textContent = scrambleFrame(slot.text, own, random);
     }
   };
@@ -119,7 +135,7 @@ export function scramble(element: HTMLElement): void {
     render(frame);
   }, FRAME_MS);
 
-  running.set(element, cancel);
+  running.set(element, { leaving, cancel });
 }
 
 function getObserver(): IntersectionObserver | undefined {
@@ -159,5 +175,5 @@ export function scanScramble(root: ParentNode): void {
 
 /** Restores every running effect at once, for example before the page is torn down. */
 export function finishScrambles(): void {
-  for (const cancel of [...running.values()]) cancel();
+  for (const { cancel } of [...running.values()]) cancel();
 }

@@ -4,7 +4,7 @@ import { CELL, sample } from '../../../src/lib/halftone/grid';
 import { dotLevel, type HalftoneMap } from '../../../src/lib/halftone/level';
 import { placement } from '../../../src/lib/halftone/placement';
 import { ease, light, moved } from '../../../src/lib/halftone/pose';
-import { bandRow, frontY } from '../../../src/lib/halftone/render';
+import { frontY } from '../../../src/lib/halftone/render';
 import { transition } from '../../../src/lib/halftone/transition';
 
 describe('grid', () => {
@@ -127,24 +127,25 @@ describe('scroll front', () => {
     return sum / 500;
   };
 
-  it('keeps every dot whole before scrolling and above the front', () => {
+  it('keeps every dot whole before scrolling and far above the front', () => {
     expect(total(800, 0)).toBe(1);
-    expect(total(10, 400)).toBe(1);
+    expect(total(10, 200)).toBe(1);
   });
 
   it('shrinks dots more lower down, and reaches higher with more scroll', () => {
-    expect(total(600, 400)).toBeGreaterThan(total(700, 400));
-    expect(total(400, 300)).toBeGreaterThan(total(400, 500));
+    expect(total(400, 300)).toBeGreaterThan(total(500, 300));
+    expect(total(400, 200)).toBeGreaterThan(total(400, 400));
   });
 
-  it('leaves the lower part empty after half a screen of scroll', () => {
-    expect(total(660, 400)).toBe(0);
+  it('starts at the foot of the screen with the first scroll', () => {
+    expect(total(800, 120)).toBeLessThan(1);
   });
 
-  it('only redraws rows from the first one a dot can shrink in', () => {
-    expect(bandRow(800, 0, 6)).toBe(133);
-    const row = bandRow(800, 400, 6);
-    expect(total((row - 0.5) * 6, 400)).toBe(1);
-    expect(bandRow(800, 800, 6)).toBe(0);
+  it('stays within 100px below the section once it has caught up, and is gone soon after it', () => {
+    for (let scrolled = 400; scrolled <= 900; scrolled += 50) {
+      expect(total(800 - scrolled + 100, scrolled)).toBe(0);
+      if (scrolled <= 700) expect(total(800 - scrolled - 150, scrolled)).toBeGreaterThan(0);
+    }
+    expect(total(0, 900)).toBe(0);
   });
 });

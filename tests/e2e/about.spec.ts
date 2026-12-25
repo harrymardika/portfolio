@@ -92,7 +92,8 @@ test('the first screen is a living halftone, as decoration', async ({ page }) =>
   await expect(stage.locator('canvas')).toHaveAttribute('aria-hidden', 'true');
   await expect(stage.getByRole('img')).toHaveCount(0);
   await expect(stage.getByRole('button', { name: 'Pause animation' })).toBeVisible();
-  const bar = await page.locator('[data-info-bar="compact"]').boundingBox();
+  await expect(page.locator('[data-bar-part="place"]')).toBeVisible();
+  const bar = await page.locator('[data-bar-part="place"]').boundingBox();
   expect((bar?.y ?? 0) + (bar?.height ?? 0)).toBeLessThanOrEqual((page.viewportSize()?.height ?? 0) + 1);
 });
 

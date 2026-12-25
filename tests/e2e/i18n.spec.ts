@@ -25,6 +25,8 @@ test('switching language keeps the visitor on the same page', async ({ page }) =
   ] as const) {
     await page.goto(from);
     const target = to.startsWith('/id/') ? 'id' : 'en';
+    // From xl up the switch is in the info bar, which shows at the end of the page.
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
     await page.locator(`footer a[hreflang="${target}"]`).click();
     await expect(page).toHaveURL(new RegExp(`${to}$`));
     await expect(page.locator('html')).toHaveAttribute('lang', target === 'id' ? 'id-ID' : 'en-US');

@@ -5,7 +5,6 @@ import AboutSection from '@/components/about/AboutSection.astro';
 import CoreRow from '@/components/about/CoreRow.astro';
 import TimelineItem from '@/components/about/TimelineItem.astro';
 import WorkStrip from '@/components/about/WorkStrip.astro';
-import InfoBar from '@/components/layout/InfoBar.astro';
 import Button from '@/components/ui/Button.astro';
 import Chip from '@/components/ui/Chip.astro';
 import Label from '@/components/ui/Label.astro';
@@ -90,7 +89,7 @@ const linkClass =
     ]}
     still="wide"
   >
-    <HeroToggle locale={locale} class="lg:top-auto lg:right-7 lg:bottom-5" />
+    <HeroToggle locale={locale} class="lg:top-auto lg:right-7 lg:bottom-[calc(var(--bar)+0.5rem)]" />
     <div
       class="grid w-fit justify-items-start gap-5 lg:m-auto lg:justify-items-center lg:text-center"
       data-hero-quiet
@@ -105,7 +104,6 @@ const linkClass =
       <p class="font-mono text-label uppercase text-fg">{localize(profile.role, locale)}</p>
     </div>
   </HeroStage>
-  <InfoBar locale={locale} profile={profile} compact />
 
   <div class="ll-container grid gap-20 py-24">
     <div class="ll-grid gap-y-10">
@@ -146,6 +144,7 @@ const linkClass =
                   organizations={organizations}
                   title={localize(item.role, locale)}
                   subtitle={item.organization}
+                  {...(item.program ? { program: item.program } : {})}
                   location={item.location}
                   start={item.start}
                   end={item.end}

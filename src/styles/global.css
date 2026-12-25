@@ -73,6 +73,11 @@
   --text-label--font-weight: 500;
 }
 
+/* Height of the info bar at the foot of the screen (InfoBar.astro). */
+:root {
+  --bar: 4.3125rem;
+}
+
 /* The print pages keep their original typefaces, so the PDFs do not change. */
 :root {
   --font-print-display: 'Young Serif', Georgia, serif;

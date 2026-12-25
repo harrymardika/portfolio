@@ -20,7 +20,9 @@ const MIN_RUN_SHARE = 0.9;
 /** Share of LOADER_HOLD_MS that "100%" must stay on screen. */
 const MIN_HOLD_SHARE = 0.6;
 /** Distinct numbers the count-up must show. */
-const MIN_DISTINCT_VALUES = 8;
+const MIN_DISTINCT_VALUES = 25;
+/** Largest rise between two numbers on screen, far below that of a count in coarse steps. */
+const MAX_RISE = 10;
 /** loader:done may come this long after LOADER_MAX_MS from T0 (the hard limit, plus slack). */
 const DONE_SLACK_MS = 250;
 /** Opacity at which the content counts as shown (rounding tolerance). */
@@ -205,14 +207,17 @@ test.describe('loader', () => {
     expect((gone100 ?? 0) - (first100 ?? 0)).toBeGreaterThanOrEqual(MIN_HOLD_SHARE * LOADER_HOLD_MS);
   });
 
-  test('counts up through several numbers that never fall', async ({ page }) => {
+  test('counts up to 100 in small rises that never fall', async ({ page }) => {
     await recordLoader(page);
     await page.goto('/', { waitUntil: 'commit' });
     await finished(page);
 
     const { values } = await readRecord(page);
     expect(new Set(values).size).toBeGreaterThanOrEqual(MIN_DISTINCT_VALUES);
-    expect(values.slice(1).every((value, index) => value >= (values[index] ?? 0))).toBe(true);
+    const rises = values.slice(1).map((value, index) => value - (values[index] ?? 0));
+    expect(Math.min(...rises)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...rises)).toBeLessThanOrEqual(MAX_RISE);
+    expect(values.at(-1)).toBe(100);
   });
 
   test('does not scroll while the loader covers the page', async ({ page }) => {

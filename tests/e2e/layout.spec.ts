@@ -1,5 +1,7 @@
 import { expect, test } from './helpers';
 
+import type { Page } from '@playwright/test';
+
 import { PHONE_PATTERN } from '../../src/lib/security/contact';
 
 test('the first Tab focuses the skip link, which moves focus to the main content', async ({
@@ -39,6 +41,8 @@ test.describe('info bar clock without JavaScript', () => {
     await page.goto('/');
     await expect(page.locator('[data-clock]').first()).toBeHidden();
     await expect(page.locator('[data-clock]').last()).toBeHidden();
+    // The bar itself is then a plain row of the footer.
+    await expect(page.locator('[data-bar-part="place"]')).toHaveCSS('position', 'absolute');
   });
 });
 
@@ -183,20 +187,91 @@ test('the page behind the open menu does not scroll', async ({ page, isMobile })
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
+/** The part of the info bar with the location and the clock. */
+const BAR = '[data-bar-part="place"]';
+const jumpTo = (page: Page, top: number): Promise<void> =>
+  page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
+
 test('the bar under the hero never covers the name or tagline', async ({ page, isMobile }) => {
   if (!isMobile) await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const heading = await page.getByRole('heading', { level: 1 }).boundingBox();
-  const bar = await page.locator('[data-info-bar="compact"]').boundingBox();
+  await expect(page.locator(BAR)).toBeVisible();
+  const bar = await page.locator(BAR).boundingBox();
   expect(heading && bar && heading.y + heading.height <= bar.y).toBe(true);
 });
 
-test('the bar under the hero fades away once the hero has scrolled past', async ({ page }) => {
+test('the info bar leaves while the page is read and is back in the same place at its end', async ({
+  page,
+}) => {
+  for (const path of ['/', '/id/about/']) {
+    await page.goto(path);
+    const bar = page.locator(BAR);
+    await expect(bar).toBeVisible();
+    const first = await bar.boundingBox();
+    await jumpTo(page, 600);
+    await expect(bar).toBeHidden();
+    // It never moved with the page.
+    expect((await bar.boundingBox())?.y).toBe(first?.y);
+    await jumpTo(page, 1e6);
+    await expect(bar).toBeVisible();
+    expect((await bar.boundingBox())?.y).toBe(first?.y);
+    await jumpTo(page, 0);
+    await expect(bar).toBeVisible();
+  }
+});
+
+test('the info bar shows only at the end of a page without a full first screen', async ({ page }) => {
+  await page.goto('/projects/');
+  await expect(page.locator('[data-info-bar]')).toHaveAttribute('data-bar', 'hidden');
+  await jumpTo(page, 1e6);
+  await expect(page.locator(BAR)).toBeVisible();
+});
+
+test('the info bar stays away from a first screen that is taller than the window', async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 360 });
   await page.goto('/');
-  const bar = page.locator('[data-info-bar="compact"]');
-  await expect(bar).toBeVisible();
-  await page.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }));
-  await expect(bar).toBeHidden();
+  await expect(page.locator('[data-clock-time]')).toHaveText(/\d{2} : \d{2}/);
+  await expect(page.locator(BAR)).toBeHidden();
+});
+
+test('the footer links are reached with Tab, and the bar shows with focus in it', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'On phones the links are a plain row of the footer');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await jumpTo(page, 600);
+  const links = page.locator('[data-bar-part="links"]');
+  await expect(links).toBeHidden();
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Leave a message' }).focus();
+  await expect(links).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(links.getByRole('link').first()).toBeFocused();
+});
+
+test('a link clicked with the mouse does not keep the info bar on the screen', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'On phones the links are a plain row of the footer');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const email = page.locator('[data-bar-part="links"] [data-outbound="email"]');
+  await email.evaluate((link) => link.addEventListener('click', (event) => event.preventDefault()));
+  await email.click();
+  await expect(email).toBeFocused();
+  await jumpTo(page, 1500);
+  await expect(page.locator(BAR)).toBeHidden();
+});
+
+test('with reduced motion the info bar is a plain row of the footer', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const bar = page.locator(BAR);
+  await expect(bar).toHaveCSS('position', 'absolute');
+  await expect(bar).not.toBeInViewport();
+  await jumpTo(page, 1e6);
+  // Less than 1: the page height is a fraction of a pixel more than the last scroll position.
+  await expect(bar).toBeInViewport({ ratio: 0.98 });
 });
 
 test('the side panel is a stack of cards with leaving a message last', async ({ page, isMobile }) => {
@@ -379,7 +454,8 @@ test('the bar under the hero stays one row, so it never covers the tagline', asy
   for (const width of [768, 1024, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
-    const bar = await page.locator('[data-info-bar="compact"]').boundingBox();
+    await expect(page.locator(BAR)).toBeVisible();
+    const bar = await page.locator(BAR).boundingBox();
     const tagline = await page.locator('[data-hero] p').last().boundingBox();
     expect(bar?.height).toBeLessThanOrEqual(70);
     expect((tagline?.y ?? 0) + (tagline?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);

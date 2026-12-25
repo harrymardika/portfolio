@@ -4,6 +4,30 @@
 
 ## Log sesi lama
 
+### 2026-12-20 · Claude Code (Opus) · T19.0 keputusan pemilik
+- **Dijawab pemilik:** "semua usul diterima" → D45–D56 = semua pilihan ★ (lihat tabel keputusan); ADR 0025 *Accepted*. Rencana di-merge ke `main`.
+- **Belum:** semua kode Fase 19 dan T17.2–T17.5. Pemilik melanjutkan di lain hari.
+- **Berikutnya (urut):** (1) T19.0b pratinjau logo HM berpiksel (artifact, 3–4 varian, ukuran 16/32/48/200 px, gelap/terang, di pil, animasi loader), pemilik memilih; (2) buat branch `phase/19` dari `main`, manajer Sonnet mengerjakan gelombang A (T19.1, T19.1b, T19.2) sesuai `AGENTS.md` §2c dan `docs/13-v2-fidelity.md` §6; (3) gelombang B dengan pekerja Haiku, termasuk T17.2.
+
+### 2026-12-20 · Claude Code (Opus) · T19.0 rencana Fase 19 (v2.1)
+- **Permintaan pemilik:** situs belum sesuai lamalama.com (ukuran huruf, loader, efek kursor, efek scroll); minta rencana lanjutan yang detail, belum dikerjakan.
+- **Dikerjakan:** pengamatan langsung lamalama.com dengan Playwright (beranda, Work, studi kasus, About, menu, hover, scroll, transisi; 1440 dan 412) dan pengukuran situs kita dengan cara yang sama. Rencana di `docs/13-v2-fidelity.md` (pengamatan §1, selisih §2, keputusan D45–D56 §4, spesifikasi §5, 15 tugas dalam 4 gelombang §6), ADR 0025 (usulan). Screenshot pengamatan hanya lokal (`.playwright-mcp/lama/`, di-gitignore).
+- **Temuan utama:** H1 kita 176 px vs 72 px; judul baris proyek 56 px kapital vs 20 px huruf biasa; tidak ada loader, smooth scroll, reveal, acak teks, label kursor, transisi halaman, atau media halftone.
+- **Tambahan pemilik (hari yang sama):** buat logo sederhana seperti lamalama → T19.0b (desain, pratinjau varian) dan T19.1b (logo, favicon, OG), D56, §1.16 dan §5.6. Favicon sekarang ternyata masih hijau-emas sisa v1.
+- **Dijawab pemilik:** Fase 17 dikerjakan bersamaan dengan Fase 19 (D57); penutupannya digabung, rilis 2.1.0. Aturan penggunaan AI (rencana Opus, manajer Sonnet, pekerja Haiku paralel) dijadikan aturan tetap di `AGENTS.md` §2c (D58).
+- **Berikutnya:** pemilik menjawab D45–D56 dan memilih logo; lalu T19.1.
+
+### 2026-12-20 · Claude Code (Opus) · T18.8 rilis 2.0.0 tayang
+- **Dikerjakan:** review subagent seluruh fase (1 blocker: kontras aksen di tema terang, karena tes axe "terang" ternyata menguji tema gelap; plus 11 perbaikan) dan `/security-review` (tanpa temuan); semua diperbaiki di `a9b9706`/`1796ba6`. PR #40 di-merge (`1539371`), tag `v2.0.0`, deploy sukses, situs live dicek (halaman EN/ID, Projects, studi kasus, About, Statistik, CV, pesan, PDF, `/api/health`, OG, CSP baru `worker-src 'none'`). Setelah cek live: kotak aksara ꦲ di HP dirapikan (huruf keluar kotak) dan digeser agar tidak tertutup panel Downloads di 1440 px.
+- **Cara kerja:** rencana dan review Opus; manajer Sonnet; pekerja Haiku per gelombang di worktree terpisah (file tidak tumpang tindih). Pekerja Haiku sering tidak mengirim laporan akhir, jadi manajer membaca diff-nya.
+- **Berikutnya:** T17.2 (skrip gambar proyek), lalu T17.3–T17.5.
+
+### 2026-12-20 · Claude Code (Sonnet, manajer) · T18.8 penutupan Fase 18 · ringkasan fase
+- **Dibangun:** versi 2 situs: token arang/krem dengan satu aksen merah sinyal, Host Grotesk + IBM Plex Mono, tema gelap bawaan (T18.1); navigasi pil, panel kanan atas, bilah info (T18.2); beranda baru dengan hero pola titik, About, Selected work bergambar, marquee, Journey berbaris, Kind words, Contact (T18.3); Projects berbaris dan studi kasus baru (T18.4); About, Statistik, CV, pesan, 404, dan kartu OG (T18.5); fokus, hover, token lama dihapus (T18.6); ruangan 3D, `three`, dan kodenya dihapus (T18.7). Lighthouse HP 100 di semua halaman (stats: best practices 96); JS beranda ±2 KB gzip, dari ±158 KB.
+- **Keputusan pemilik:** D38–D44 (arah v2, Host Grotesk, aksen merah sinyal, navigasi pil dan marquee, avatar kecil di panel, Journey berbaris, tanpa 3D).
+- **Sisa untuk pemilik:** Fase 17: gambar untuk semua studi kasus (T17.2–T17.3) dan Portfolio PDF bergambar (T17.4), lalu rilis 1.8.0 (T17.5). Kartu OG v2 selesai. Setelah review, merge `phase/18` ke `main` dan deploy 2.0.0; cek situs live (EN/ID, PDF, statistik).
+- **Catatan:** `docs/02-architecture.md` §6 sudah menggambarkan beranda tanpa 3D; ADR lama tidak diubah.
+
 ### 2026-12-20 · Claude Code (Sonnet, manajer; 3 pekerja Haiku) · T18.3, T18.5 (OG), T18.6, T18.7 (gelombang 4)
 - **Dikerjakan:** T18.3 beranda v2 (hero titik + kanvas 2D + kotak deteksi `HA · AKSARA`, About dari `profile.summary` dan `stats`, Selected work maks. 4 baris dengan strip gambar, marquee organisasi, Journey berbaris, Kind words, Contact), tanpa field `content/` baru. T18.7 menghapus `src/scenes/`, `src/components/room/`, `three`, hash CSP skrip ruangan awal, dan tes khusus 3D. Kartu OG bergaya v2. T18.6: cincin fokus `--fg`, hover/transisi CSS (mati untuk reduced motion), token lama dihapus kecuali palet cetak, widget Ask Harry dipindah ke token v2, judul `text-fg`, ringkasan About di HP 22 px.
 - **Angka:** Lighthouse HP (median 3 run, tanpa GPU) 100/100/100/100 di semua halaman kecuali `/stats/` best practices 96. JS inline gzip per halaman: beranda ≈ 2,0 KB, `/projects/` ≈ 1,5 KB, `/about/` ≈ 1,3 KB, studi kasus ≈ 1,1 KB; sebelumnya ±158 KB gzip JS 3D di beranda (v1.6.0).

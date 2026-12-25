@@ -5,6 +5,7 @@
  * pronounce them correctly.
  */
 import {
+  findOrganization,
   formatDateRange,
   isFallback,
   localize,
@@ -24,6 +25,8 @@ interface Props {
   title: string;
   /** Organisation name as written in content/. */
   subtitle: string;
+  /** A programme of that organisation (name in organizations.yaml); its logo, when it has one, is shown. */
+  program?: string;
   organizations: Organization[];
   location: string;
   start: YearMonth;
@@ -37,6 +40,7 @@ const {
   locale,
   title,
   subtitle,
+  program,
   organizations,
   location,
   start,
@@ -45,6 +49,7 @@ const {
   highlights,
   tags = [],
 } = Astro.props;
+const logoName = program && findOrganization(program, organizations)?.logo ? program : subtitle;
 const dates = formatDateRange({ start, end }, locale, UI[locale]['date.present']);
 ---
 
@@ -52,7 +57,7 @@ const dates = formatDateRange({ start, end }, locale, UI[locale]['date.present']
   <!-- The logo is decorative and may be absent; the name is always written out. -->
   <!-- A wide logo moves the name below it when the column is too narrow for both. -->
   <p class="flex flex-wrap items-center gap-x-3 gap-y-2 text-lead text-muted">
-    <OrgLogo name={subtitle} organizations={organizations} size="row" />
+    <OrgLogo name={logoName} organizations={organizations} size="row" />
     <span class="min-w-0 flex-[1_1_16rem]">
       {subtitle} · {location}
       {detail && ` · ${detail}`}

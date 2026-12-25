@@ -35,6 +35,19 @@ test('unknown URLs get a bilingual 404 with links to both home pages', async ({ 
 for (const path of ['/stats/', '/id/stats/', '/missing/']) {
   test(`${path} has no serious accessibility violations`, async ({ page }) => {
     await page.goto(path);
+    // Text that is still fading in has too little contrast for a moment.
+    const fades = page.locator('[data-reveal="fade"]');
+    await expect(page.locator('html')).toHaveAttribute('data-motion', 'on');
+    await expect
+      .poll(() =>
+        fades.evaluateAll((all) =>
+          all.every((element) => {
+            const inView = element.getBoundingClientRect().top < window.innerHeight * 0.8;
+            return !inView || getComputedStyle(element).opacity === '1';
+          }),
+        ),
+      )
+      .toBe(true);
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
     const serious = results.violations
       .filter((v) => v.impact === 'serious' || v.impact === 'critical')

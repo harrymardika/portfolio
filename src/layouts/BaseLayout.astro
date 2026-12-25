@@ -203,10 +203,17 @@ const ogImage = absolute(linkAlternates && !noindex ? ogImagePath(Astro.url.path
     <slot />
     {track && <StatsBeacon />}
     {!print && <script>
+      import { initCursorLabel } from '@/lib/cursor/label';
+      import { initCursorTrail } from '@/lib/cursor/trail';
       import { initLoader } from '@/lib/loader';
       import { initMotion } from '@/lib/motion';
       initLoader();
       initMotion();
+      // One script for what every page needs: it compresses better than one per component.
+      const label = document.querySelector<HTMLElement>('[data-cursor-label]');
+      if (label) initCursorLabel(label);
+      const trail = document.querySelector<HTMLCanvasElement>('[data-cursor-trail]');
+      if (trail) initCursorTrail(trail);
     </script>}
   </body>
 </html>
