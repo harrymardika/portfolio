@@ -3,7 +3,7 @@
 > Satu-satunya sumber kebenaran tentang status proyek. **Perbarui setiap kali menyelesaikan atau menghentikan tugas.**
 > Legenda: `[ ]` belum · `[~]` sedang dikerjakan (tulis siapa) · `[x]` selesai · `[!]` terblokir (tulis alasannya)
 
-**Terakhir diperbarui:** 2026-12-25 · **Fase aktif:** Fase 20 (perapian) · **Tugas berikutnya:** T20.5; T20.4 butuh perangkat pemilik
+**Terakhir diperbarui:** 2026-12-25 · **Fase aktif:** Fase 22 (v2.3) · **Tugas berikutnya:** T22.1; T20.4 butuh perangkat pemilik
 
 ## Ringkasan
 
@@ -31,6 +31,7 @@
 | 19 | **v2.1**: kesetiaan penuh pada lamalama.com: skala huruf, loader, kursor, gerak saat scroll, transisi halaman, halftone, logo (`docs/13-v2-fidelity.md`, ADR 0025) | ✅ Selesai 2026-12-24 (rilis 2.1.0) |
 | 20 | Perapian setelah 2.1.0: koreksi isi, panel kanan, bersih-bersih, uji Firefox/Safari, gambar untuk draf AI | Berjalan |
 | 21 | **v2.2**: loader lebih lama, efek scroll halftone, tanpa indentasi, logo organisasi dan gambar (`docs/14-v2.2-motion-visuals.md`) | ✅ Selesai 2026-12-25 (rilis 2.2.0) |
+| 22 | **v2.3**: bilah jam dan hero yang diam di layar, loader mulus, enam logo (`docs/15-v2.3-scroll-loader-logos.md`) | Berjalan |
 
 Progres keseluruhan: **Fase 0–14 dan 16 selesai (Fase 15 dibatalkan); situs online sejak 2026-10-06, chatbot dan formulir kesan & pesan sejak 2026-10-09, tampilan Giok → Nila sejak 2026-10-10, beranda "full 3D" sejak 2026-10-13, Decklify lengkap, CV per posisi dengan proyek pilihan, tracker permintaan, dan AI editor Kind words sejak 2026-10-30 (rilis 1.7.0). Berikutnya Fase 17–18 (versi 2): `docs/12-v2.md`**
 
@@ -171,6 +172,19 @@ Permintaan pemilik 2026-12-25: makin mirip lamalama.com (loader ke 100% lebih la
 - [x] **T21.13** About: layar pertama selayar yang bergerak, judul besar di tengah, strip gambar proyek (D77)
 - [x] **T21.Z** Penutupan Fase 21 (AGENTS.md §2a) dan rilis 2.2.0
 
+## Fase 22: v2.3, transisi scroll, loader, dan logo (`docs/15-v2.3-scroll-loader-logos.md`)
+
+Permintaan pemilik 2026-12-25; kriteria lengkap di `docs/15` §3. Dibangun di branch `phase/22`.
+
+- [~] **T22.1** Bilah jam yang diam di layar (Claude Code)
+- [~] **T22.2** Hero selayar yang diam dan larut (Claude Code)
+- [~] **T22.3** Loader mulus dan singkat (Claude Code)
+- [~] **T22.4** Enam logo dari pemilik (Claude Code)
+- [ ] **T22.5** Hapus "Pause scrolling"
+- [ ] **T22.6** Kontak dan footer selayar
+- [ ] **T22.7** Bersih-bersih
+- [ ] **T22.Z** Penutupan Fase 22 (AGENTS.md §2a) dan rilis 2.3.0
+
 ## Keputusan pemilik
 
 Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
@@ -253,6 +267,15 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 | D75 | Durasi loader (2026-12-25, wakil) | Tetap D70. Pilihan +1 detik: `LOADER_COUNT_MS` 4000 dan `LOADER_MAX_MS` 6500, lalu ulangi Lighthouse |
 | D76 | Jawaban pemilik untuk v2.2 (2026-12-25) | About tetap **potret titik-titik**, bukan foto besar (membatalkan D74; D42 berlaku juga di About). Indentasi **dihapus** (D67). Loader "sesuaikan saja" → +1 detik (mengubah D70/D75). Logo **XLSMART dan IDCamp dipakai** (mengubah D68): pemilik menilai pemakaian di portofolio tidak komersial. Merge dan rilis 2.2.0 **disetujui** |
 | D77 | Gaya dan interaksi v2.2 (2026-12-25) | Pemilik: gaya harus sesuai lamalama.com, termasuk **interaktif dan bergerak**. Gambar halftone bergerak terus, jejak titik mengikuti kursor di semua halaman, dan About dibuka satu layar penuh (T21.11–T21.13) |
+| D78 | Loader (2026-12-25, wakil) | 100% pada **±1,8 detik**, naik tiap 1%, total ±3,3 detik, maks. 3,8 (menggantikan bagian loader di D70, D75, D76) |
+| D79 | Bilah jam (2026-12-25, wakil) | Satu bilah diam di dasar layar seperti lamalama; statis di footer tanpa JS atau dengan *reduced motion* |
+| D80 | Hero (2026-12-25, wakil) | Gambar memenuhi layar sampai di balik bilah dan diam saat digulir |
+| D81 | Logo dari pemilik (2026-12-25, wakil) | Enam logo **satu warna**, termasuk Google dan GDG (mengubah D68); sumber ditulis "berkas dari pemilik" |
+| D82 | Google dan Google Student Ambassador (2026-12-25, wakil) | Keduanya di marquee; baris About memakai logo Google Student Ambassador |
+| D83 | "Pause scrolling" (2026-12-25) | **Dihapus** (permintaan pemilik); tombol `( II )` di hero ikut menjeda marquee (wakil) |
+| D84 | Bersih-bersih (2026-12-25, wakil) | `docs/design/`, folder hasil build, tiga branch remote lama; `Photos/`, `CV/`, dan PDF perencanaan tidak disentuh |
+| D85 | Rilis 2.3.0 (2026-12-25) | Merge, tag, push, dan deploy setelah semua syarat `docs/15` §5 terpenuhi; deploy tidak ditunggu (permintaan pemilik) |
+| D86 | Tambahan (2026-12-25, wakil) | Hanya kontak dan footer selayar; ide lain ditulis di `docs/15` §7 |
 | D37 | Pindah server | **`decklify-server`** (berbagi host dengan Decklify), laptop rumah dimatikan; project compose `harry-portfolio` terpisah, port 8082, tunnel Cloudflare sendiri; baris `image prune` di `update.sh` dibiarkan (2026-12-14) |
 
 **Dijawab pemilik 2026-10-10 sebelum pergi** (Fase 13 dikerjakan tanpa pemilik):

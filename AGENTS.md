@@ -25,6 +25,7 @@ Baca secukupnya sesuai tugas, jangan seluruh `docs/` di setiap sesi: konteks yan
 | Fase 16–18 / versi 2 (perbaikan, PIMNAS, tracker issue, gambar proyek, redesain ala lamalama.com) | `docs/12-v2.md` dan ADR 0021; daftar fitur wajib tetap `docs/11-roadmap.md` §I |
 | Fase 19 / v2.1 (skala huruf, loader, kursor, gerak scroll, transisi halaman, halftone) | `docs/13-v2-fidelity.md` dan ADR 0025 |
 | Fase 21 / v2.2 (loader ±5 detik, efek scroll halftone, logo organisasi, gambar) | `docs/14-v2.2-motion-visuals.md` |
+| Fase 22 / v2.3 (bilah jam dan hero yang diam, loader mulus, logo dari pemilik) | `docs/15-v2.3-scroll-loader-logos.md` |
 
 ## 2. Alur kerja satu tugas
 
