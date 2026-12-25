@@ -74,6 +74,7 @@ items:
 
   - id: google-student-ambassador
     organization: Google
+    program: Google Student Ambassador
     role: { en: Student Ambassador, id: Student Ambassador }
     category: leadership
     location: Jakarta, Indonesia

@@ -17,12 +17,19 @@ const content = (file: string) =>
 
 /**
  * Organisations as the home page lists them: first appearance in experience.yaml (newest first, web only),
- * each once. Read from content/, so adding a role or a logo does not break the test.
+ * each once and directly followed by the `program` names of its roles. Written out here rather than imported,
+ * so the page is checked against the rule. Read from content/, so adding a role or a logo does not break it.
  */
 function marqueeNames(): string[] {
   const items = parseYamlList(content('experience.yaml'), 'items') as unknown as Experience[];
   const shown = items.filter((item) => item.show_on_web !== false).sort(compareRangesDesc);
-  return [...new Set(shown.map((item) => item.organization))];
+  const organisations = [...new Set(shown.map((item) => item.organization))];
+  return organisations.flatMap((organisation) => [
+    organisation,
+    ...new Set(
+      shown.flatMap((item) => (item.organization === organisation && item.program ? [item.program] : [])),
+    ),
+  ]);
 }
 
 const organizations: Organization[] = parseYamlList(content('organizations.yaml'), 'items').map((item) =>
@@ -43,6 +50,22 @@ test('the organisations marquee lists every organisation from experience.yaml, i
     expect(texts).toHaveLength(names.length);
     names.forEach((name, index) => expect(texts[index], `position ${index}`).toContain(name));
   }
+});
+
+test('the Student Ambassador programme follows Google, and its About row shows its logo', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const texts = (await firstCopy(page).allTextContents()).map((text) => text.replace(/\s+/g, ' ').trim());
+  const google = texts.findIndex((text) => /^Google ?Google$/.test(text));
+  expect(google).toBeGreaterThanOrEqual(0);
+  expect(texts[google + 1]).toContain('Google Student Ambassador');
+
+  await page.goto('/about/');
+  // The logo file in the row's mask is the programme's, and the row still names the organisation.
+  const row = page.locator('#leadership li').filter({ hasText: 'Student Ambassador' });
+  await expect(row).toContainText('Google · ');
+  await expect(row.locator('[data-org-logo]')).toHaveAttribute('style', /google-student-ambassador\./);
 });
 
 test('the second copy of the marquee is hidden from screen readers', async ({ page }) => {

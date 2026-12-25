@@ -144,6 +144,7 @@ const linkClass =
                   organizations={organizations}
                   title={localize(item.role, locale)}
                   subtitle={item.organization}
+                  {...(item.program ? { program: item.program } : {})}
                   location={item.location}
                   start={item.start}
                   end={item.end}

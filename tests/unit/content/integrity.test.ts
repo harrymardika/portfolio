@@ -128,6 +128,10 @@ describe('content files', () => {
   });
 
   /** Organisation names as written in the files that show a logo next to them. */
+  const programNames = (): string[] =>
+    parseYamlList(read('experience.yaml'), 'items').flatMap((item) =>
+      item['program'] === undefined ? [] : [String(item['program']).trim()],
+    );
   const usedOrganizationNames = (): string[] =>
     (
       [
@@ -135,7 +139,9 @@ describe('content files', () => {
         ['education.yaml', 'institution'],
         ['trainings.yaml', 'institution'],
       ] as const
-    ).flatMap(([file, field]) => parseYamlList(read(file), 'items').map((item) => String(item[field]).trim()));
+    )
+      .flatMap(([file, field]) => parseYamlList(read(file), 'items').map((item) => String(item[field]).trim()))
+      .concat(programNames());
 
   const organizations = () =>
     parseYamlList(read('organizations.yaml'), 'items').map((item) => organizationSchema.parse(item));
@@ -150,6 +156,12 @@ describe('content files', () => {
   it('has an organisation entry for every name in experience, education, and trainings', () => {
     const names = new Set(organizations().flatMap((organization) => organization.names));
     expect(usedOrganizationNames().filter((name) => !names.has(name))).toEqual([]);
+  });
+
+  it('has an organisation entry for every `program` in experience', () => {
+    const names = new Set(organizations().flatMap((organization) => organization.names));
+    expect(programNames().length).toBeGreaterThan(0);
+    expect(programNames().filter((name) => !names.has(name))).toEqual([]);
   });
 
   it('every organisation logo and journey milestone image points to an existing file', () => {

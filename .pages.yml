@@ -201,6 +201,12 @@ content:
         fields:
           - { name: id, component: slug }
           - { name: organization, label: Organisasi, type: string, required: true }
+          - {
+              name: program,
+              label: Program (logo),
+              description: 'Opsional. Nama persis di Organisasi & logo; logonya mewakili peran ini.',
+              type: string,
+            }
           - { name: role, label: Peran, component: localized, required: true }
           - name: category
             label: Kategori
@@ -273,7 +279,7 @@ content:
 
   - name: organizations
     label: Organisasi & logo
-    description: 'Nama harus persis sama dengan yang ditulis di Pengalaman, Pendidikan, dan Pelatihan.'
+    description: 'Nama harus persis sama dengan yang ditulis di Pengalaman (termasuk Program), Pendidikan, dan Pelatihan.'
     type: file
     path: content/organizations.yaml
     format: yaml
@@ -287,7 +293,18 @@ content:
           - { name: names, label: Nama (persis seperti di konten), type: string, list: { min: 1 } }
           - { name: short, label: Nama pendek (bila tanpa logo), type: string }
           - { name: logo, label: Logo, type: image }
-          - { name: source, label: URL sumber logo, description: Wajib bila ada logo., type: string }
+          - {
+              name: source,
+              label: Sumber logo,
+              description: 'Wajib bila ada logo: URL halaman asalnya, atau owner bila berkasnya dari Anda.',
+              type: string,
+            }
+          - {
+              name: tall,
+              label: Tampilkan lebih besar,
+              description: Untuk logo bulat atau persegi yang rinci.,
+              type: boolean,
+            }
 
   - name: awards
     label: Penghargaan

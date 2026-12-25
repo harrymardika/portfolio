@@ -12,7 +12,7 @@ import Journey from '@/components/journey/Journey.astro';
 import SelectedProjects from '@/components/projects/SelectedProjects.astro';
 import Messages from '@/components/messages/Messages.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
-import { localize } from '@/lib/content';
+import { localize, organizationNames } from '@/lib/content';
 import {
   getExperience,
   getJourney,
@@ -45,8 +45,8 @@ const [profile, journey, items, messages, experience, skillGroups, organizations
 ]);
 // Home shows four featured case studies only; GitHub-only repos appear on the Projects page.
 const featured = items.filter((item) => item.kind === 'local' && item.project.featured).slice(0, 4);
-// Organisations in order of first appearance in experience.yaml, each once.
-const organisationNames = [...new Set(experience.map((item) => item.organization))];
+// Organisations in order of first appearance in experience.yaml, each followed by its programmes.
+const organisationNames = organizationNames(experience);
 const site = requireSite(Astro.site);
 const jsonLd = [
   await getPersonJsonLd(locale, site),
