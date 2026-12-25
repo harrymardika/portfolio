@@ -11,36 +11,44 @@ import {
   LOGO_HOLD_MS,
 } from './config';
 
-/** Steps [at, percent]: at = share 0..1 of the count phase, percent = whole number 0..100. */
-export const COUNT_STEPS: readonly (readonly [at: number, percent: number])[] = [
-  [0, 0],
-  [0.18, 3],
-  [0.26, 7],
-  [0.31, 18],
-  [0.4, 21],
-  [0.47, 38],
-  [0.58, 44],
-  [0.63, 61],
-  [0.72, 67],
-  [0.78, 83],
-  [0.88, 91],
-  [0.95, 97],
-  [1, 100],
-];
+/** Share of smoothstep in the count curve, the rest is linear: the peak speed is 1.3 times the average. */
+const COUNT_EASE = 0.6;
+/** The count waits here while a loading task is unfinished. */
+export const COUNT_WAIT_PERCENT = 90;
+/** Fastest rise, in percent per ms: 2 per frame at 60 fps. */
+const COUNT_MAX_RATE = 0.12;
+/** A longer frame counts as this much, so a stalled page does not make the number leap. */
+const COUNT_MAX_FRAME_MS = 50;
+/** Share of the hold phase after which 100 shows, however slow the frames were. */
+const COUNT_HOLD_DEADLINE = 0.5;
 
-/** The percent of the last step whose `at` is at or before `progress`. */
-function stepAt(progress: number): number {
-  return COUNT_STEPS.reduce((percent, [at, value]) => (at <= progress ? value : percent), 0);
+/** The percent (0..100, fractional) the count aims for at `progress` (0..1) of the count phase. */
+export function countCurve(progress: number): number {
+  const p = Math.min(1, Math.max(0, progress));
+  return 100 * ((1 - COUNT_EASE) * p + COUNT_EASE * p * p * (3 - 2 * p));
+}
+
+export interface CountFrame {
+  readonly phase: 'count' | 'hold';
+  /** 0..1 inside that phase. */
+  readonly progress: number;
+  /** ms since the previous frame. */
+  readonly dt: number;
+  /** All loading tasks are finished. */
+  readonly ready: boolean;
 }
 
 /**
- * The percentage to show: monotonic, never ahead of the real progress (`done` of `total` tasks), paced by
- * the count steps over the count phase (`progress` 0..1), and forced to 100 when the phase is over.
+ * The next value of the count (fractional, show it rounded down): it follows the curve, waits at
+ * COUNT_WAIT_PERCENT for unfinished tasks, catches up at a limited rate and never falls. The hold phase
+ * aims for 100 even when a task hangs.
  */
-export function shownPercent(previous: number, done: number, total: number, progress: number): number {
-  if (progress >= 1) return 100;
-  const real = total > 0 ? Math.floor((100 * done) / total) : 100;
-  return Math.max(previous, Math.min(real, stepAt(progress)));
+export function nextCount(previous: number, { phase, progress, dt, ready }: CountFrame): number {
+  if (phase === 'hold' && progress >= COUNT_HOLD_DEADLINE) return 100;
+  let target = 100;
+  if (phase === 'count') target = Math.min(countCurve(progress), ready ? 100 : COUNT_WAIT_PERCENT);
+  const reachable = previous + COUNT_MAX_RATE * Math.min(Math.max(0, dt), COUNT_MAX_FRAME_MS);
+  return Math.max(previous, Math.min(target, reachable));
 }
 
 export type Phase = 'count' | 'hold' | 'logo' | 'grid' | 'dissolve' | 'done';
