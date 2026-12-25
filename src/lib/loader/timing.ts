@@ -9,7 +9,6 @@ import {
   LOADER_TOTAL_MS,
   LOGO_BUILD_MS,
   LOGO_HOLD_MS,
-  MIN_EXIT_MS,
 } from './config';
 
 /** Steps [at, percent]: at = share 0..1 of the count phase, percent = whole number 0..100. */
@@ -42,19 +41,6 @@ export function shownPercent(previous: number, done: number, total: number, prog
   if (progress >= 1) return 100;
   const real = total > 0 ? Math.floor((100 * done) / total) : 100;
   return Math.max(previous, Math.min(real, stepAt(progress)));
-}
-
-export interface ExitPlan {
-  readonly gridMs: number;
-  readonly dissolveMs: number;
-}
-
-/** Durations of the grid and dissolve phases when they start at `now`, or null if there is no time. */
-export function planExit(now: number): ExitPlan | null {
-  const total = Math.min(GRID_MS + DISSOLVE_MS, LOADER_MAX_MS - now);
-  if (total < MIN_EXIT_MS) return null;
-  const gridMs = (total * GRID_MS) / (GRID_MS + DISSOLVE_MS);
-  return { gridMs, dissolveMs: total - gridMs };
 }
 
 export type Phase = 'count' | 'hold' | 'logo' | 'grid' | 'dissolve' | 'done';
