@@ -125,10 +125,12 @@ Grup saat ini (urutan tampil): `ai-ml`, `llm-genai`, `data`, `cloud-mlops`, `web
 Isi **salah satu** dari `image` (`{ src, alt: LocalizedText }`, `src` relatif terhadap `content/`) atau `icon` (nama ikon piksel, mis. `cap`, `flag`, `people`). Pakai gambar hanya bila benar-benar berasal dari peristiwa itu; bila tidak ada, pakai ikon.
 
 ### `organizations.yaml` (logo organisasi, T21.6, D68)
-`items[]`: `{ id, names[], short?, logo?, source? }`. Dipakai marquee beranda dan baris About.
+`items[]`: `{ id, names[], short?, logo?, source?, tall? }`. Dipakai marquee beranda dan baris About.
 - `names`: **persis** seperti nama yang ditulis di `experience`, `education`, atau `trainings`. `short`: nama pendek bila tanpa logo.
-- `logo` (`media/logos/<id>.webp`, putih dengan alpha) wajib disertai `source`, alamat halaman resmi asalnya. **Baca dulu aturan pemakaian logo dari pemiliknya**; bila melarang atau meminta izin tertulis, tanyakan dulu ke pemilik situs. Menghapus baris `logo` mengembalikan nama ke teks.
-- File logo dibuat `bun run logos` dari gambar mentah yang diunduh manual (cara di awal `scripts/generate-logos.ts`).
+- `logo` (`media/logos/<id>.webp`, putih dengan alpha) wajib disertai `source`: alamat halaman resmi asalnya, atau `owner` bila berkasnya dari pemilik situs. **Baca dulu aturan pemakaian logo dari pemiliknya**; bila melarang atau meminta izin tertulis, tanyakan dulu ke pemilik situs. Menghapus baris `logo` mengembalikan nama ke teks.
+- `tall: true`: untuk lambang rinci yang hampir persegi (mis. stempel), supaya tampil lebih besar.
+- **Program di dalam organisasi:** `program` di `experience.yaml` (mis. `Google Student Ambassador` di Google) memakai nama persis dari file ini. Logonya tampil di baris About peran itu, dan namanya menyusul organisasinya di marquee. Nama organisasi dan PDF tidak berubah.
+- File logo dibuat `bun run logos` dari gambar mentah (cara dan argumen di awal `scripts/generate-logos.ts`); logo yang berkas mentahnya tidak ada dilewati.
 - Tangkapan layar Decklify (`media/screens/`) diperbarui manual dengan `bun run screens`.
 
 ### `cv-variants.yaml` (Varian CV, Fase 10, D10)

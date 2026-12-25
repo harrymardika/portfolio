@@ -180,8 +180,8 @@ Permintaan pemilik 2026-12-25; kriteria lengkap di `docs/15` §3. Dibangun di br
 - [~] **T22.2** Hero selayar yang diam dan larut (Claude Code)
 - [~] **T22.3** Loader mulus dan singkat (Claude Code)
 - [~] **T22.4** Enam logo dari pemilik (Claude Code)
-- [ ] **T22.5** Hapus "Pause scrolling"
-- [ ] **T22.6** Kontak dan footer selayar
+- [~] **T22.5** Hapus "Pause scrolling"
+- [~] **T22.6** Kontak dan footer selayar
 - [ ] **T22.7** Bersih-bersih
 - [ ] **T22.Z** Penutupan Fase 22 (AGENTS.md §2a) dan rilis 2.3.0
 
@@ -302,6 +302,13 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 ## Log sesi
 
 Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / belum / langkah berikutnya / catatan. Entri terbaru di atas. Simpan sekitar 5 entri terakhir di sini; entri yang lebih lama dipindah ke [`docs/progress-archive.md`](docs/progress-archive.md) agar file ini tetap ringkas.
+
+### 2026-12-25 · Claude Code (Opus) · T22.1–T22.6 · berhenti karena batas pemakaian, **belum dirilis**
+
+- **Kode sudah ada di `phase/22` (lokal, belum di-push):** bilah jam yang diam (T22.1), hero yang diam dan larut (T22.2), loader (T22.3), enam logo (T22.4), tombol jeda marquee dihapus (T22.5), kontak dan footer selayar (T22.6), dokumentasi, dan ADR 0027.
+- **Terukur:** loader 100% pada ±2,0 detik sejak halaman dibuka, 92–95 angka berbeda, lompatan terbesar 5. JS: beranda 22,7 KB, `/stats/` 17,8 KB.
+- **E2E pertama dijalankan sebelum perbaikan terakhir dan gagal.** Penyebab yang sudah diketahui: tes masih mencari `[data-info-bar="compact"]` (`layout`, `hero`, `about`; ganti ke `[data-bar-part="place"]` tanpa melonggarkan); saklar bahasa di bilah tidak bisa diklik (`i18n`) dan JS `/stats/` di atas 20 KB. Dua yang terakhir sudah diperbaiki di kode, tetapi e2e belum diulang. Gagal di HP dan belum diselidiki: "the dots fill the first screen and dissolve from below while scrolling" (`hero.spec.ts`).
+- **Berikutnya:** (1) sesuaikan tes di atas; tambah tes bilah (diam saat digulir, muncul di ujung halaman, tidak bisa difokus saat tersembunyi, statis tanpa JS dan dengan *reduced motion*) dan tes hero kosong setelah lompat ke akhir halaman; (2) `bun run verify`; (3) T22.7; (4) Lighthouse, tangkapan layar, review independen; (5) T22.Z: CHANGELOG 2.3.0, versi `package.json`, status `docs/15`, lalu merge, tag, push (D85). Worktree `../portfolio-wt-loader` dan `../portfolio-wt-logos` sudah digabung dan boleh dihapus.
 
 ### 2026-12-25 · Claude Code (Opus; 4 manajer Sonnet, pekerja, 3 reviewer paralel) · T21.1–T21.10 · ringkasan Fase 21
 

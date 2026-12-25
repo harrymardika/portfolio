@@ -5,6 +5,7 @@
  */
 import { scanDraw } from './draw';
 import { FINE_POINTER, READY_CLASS, REDUCED_MOTION, whenLoaderDone } from './env';
+import { initInfoBar } from './info-bar';
 import { scanMedia } from './media';
 import { finishLines, finishReveals, scanReveal } from './reveal';
 import { finishScrambles, scanScramble } from './scramble';
@@ -29,6 +30,7 @@ function finishAll(): void {
 
 export function initMotion(): void {
   const root = document.documentElement;
+  initInfoBar();
   try {
     const fonts = Promise.race([
       document.fonts.ready,

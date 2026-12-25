@@ -11,10 +11,3 @@
   hidden
   class="pointer-events-none fixed top-0 left-0 z-[60] bg-chip px-2 font-mono text-label text-chip-fg uppercase"
 ></div>
-
-<script>
-  import { initCursorLabel } from '@/lib/cursor/label';
-
-  const label = document.querySelector<HTMLElement>('[data-cursor-label]');
-  if (label) initCursorLabel(label);
-</script>

@@ -7,7 +7,7 @@
  * The bar lies over the last row of the footer. With JavaScript it is fixed to the foot of the screen instead
  * and comes and goes with the scroll position (src/lib/motion/info-bar.ts). From xl up the social links and
  * the language switch are part of it; below that they are a row of the footer. Reduced motion keeps the
- * plain footer.
+ * plain footer. initMotion starts the clock and the bar.
  */
 import LangSwitch from './LangSwitch.astro';
 import Logo from '@/components/ui/Logo.astro';
@@ -99,30 +99,6 @@ const linkClass =
   </div>
 </footer>
 
-<script>
-  import { initInfoBar } from '@/lib/motion/info-bar';
-
-  // Live clock in Jakarta time. Without JS the clock span stays hidden (see the class on it).
-  for (const clock of document.querySelectorAll<HTMLElement>('[data-clock]')) {
-    const output = clock.querySelector<HTMLElement>('[data-clock-time]');
-    const formatter = new Intl.DateTimeFormat('en-GB', {
-      timeZone: clock.dataset['timezone'] ?? 'UTC',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hourCycle: 'h23',
-    });
-    const tick = (): void => {
-      if (output) output.textContent = formatter.format(new Date()).replace(/:/g, ' : ');
-    };
-    tick();
-    setInterval(tick, 1000);
-  }
-
-  const footer = document.querySelector<HTMLElement>('[data-info-bar]');
-  if (footer) initInfoBar(footer);
-</script>
-
 <style>
   /* The layers of the bar cover each other; only what is in them takes the pointer. */
   [data-bar-part='line'],
@@ -135,13 +111,13 @@ const linkClass =
       pointer-events: none;
     }
 
-    [data-bar-part='links'] :is(a, nav) {
+    [data-bar-part='links'] :global(:is(a, nav)) {
       pointer-events: auto;
     }
   }
 
   /* A focused footer link scrolls far enough up to stay clear of the bar, which then shows. */
-  footer a {
+  footer :global(a) {
     scroll-margin-bottom: calc(var(--bar) + 3rem);
   }
 

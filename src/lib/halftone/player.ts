@@ -156,6 +156,8 @@ export function createPlayer(container: HTMLElement, options: PlayerOptions): Pl
             cancelAnimationFrame(raf);
             raf = 0;
             stopTimer();
+            // The canvas stays on the screen: after a jump down the page the picture has to go with its stage.
+            if (options.stage) paint();
           }
         },
         scroll: options.stage ? request : null,
