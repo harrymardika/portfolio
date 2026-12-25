@@ -10,7 +10,7 @@ export interface Edge {
   /** How far the edge wanders to both sides, in px. */
   readonly ragged: number;
 }
-export const HERO_EDGE: Edge = { feather: 220, ragged: 110 };
+export const HERO_EDGE: Edge = { feather: 160, ragged: 170 };
 export const BACKDROP_EDGE: Edge = { feather: 120, ragged: 60 };
 
 /** Columns between two knots of the noise, so a full swing takes about 14 columns. */

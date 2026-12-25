@@ -7,7 +7,7 @@ import { BACKDROP_EDGE, frontScale } from './front';
 import { CELL, sample } from './grid';
 import { type HalftoneMap, MAX_DOT, type Theme } from './level';
 import type { Rect } from './placement';
-import { QUIET_ALPHA } from './quiet';
+import { BACKDROP_ALPHA } from './quiet';
 
 const MIN_LEVEL = 0.06;
 /** Px inside an edge from which every dot has its full size. */
@@ -44,6 +44,7 @@ export function initBackdrop(canvas: HTMLCanvasElement, zone: HTMLElement): () =
   let rows = 0;
   let ratio = 1;
   let colour = '';
+  let alpha = 0;
   let near = false;
   let painted = false;
   let frame = 0;
@@ -66,7 +67,7 @@ export function initBackdrop(canvas: HTMLCanvasElement, zone: HTMLElement): () =
 
   const fill = (target: CanvasRenderingContext2D, path: Path2D): void => {
     target.setTransform(ratio, 0, 0, ratio, 0, 0);
-    target.globalAlpha = QUIET_ALPHA;
+    target.globalAlpha = alpha;
     target.fillStyle = colour;
     target.fill(path);
     target.globalAlpha = 1;
@@ -85,6 +86,7 @@ export function initBackdrop(canvas: HTMLCanvasElement, zone: HTMLElement): () =
     const theme: Theme = document.documentElement.dataset['theme'] === 'light' ? 'light' : 'dark';
     levels = sample(map, cover(width, height), cols, rows, CELL, theme);
     colour = getComputedStyle(canvas).color;
+    alpha = BACKDROP_ALPHA[theme];
     const path = new Path2D();
     for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) addDot(path, col, row, 1);
     fill(baseCtx, path);

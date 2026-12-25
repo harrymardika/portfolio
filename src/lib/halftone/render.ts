@@ -9,8 +9,9 @@ const MIN_LEVEL = 0.06;
 /** Below this radius in px a square of the same area looks the same and is much cheaper than an arc. */
 const ARC_RADIUS = 1.2;
 /** Px the front climbs for every px scrolled. */
-const SCROLL_FACTOR = 1.5;
-const SEED = 1;
+const SCROLL_FACTOR = 1.6;
+/** This wander line swings almost fully to both sides, also within the few columns of a phone. */
+const SEED = 2;
 
 /** Where the front is, in px from the top. Before any scroll it is far enough below to touch no dot. */
 export const frontY = (height: number, scrolled: number): number =>

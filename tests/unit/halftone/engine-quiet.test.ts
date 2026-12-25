@@ -3,7 +3,7 @@ import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { backdropScale } from '../../../src/lib/halftone/backdrop';
-import { ALPHAS, bucketFor, QUIET_ALPHA, quietAlpha } from '../../../src/lib/halftone/quiet';
+import { ALPHAS, BACKDROP_ALPHA, bucketFor, QUIET_ALPHA, quietAlpha } from '../../../src/lib/halftone/quiet';
 
 const CSS = readFileSync(join(import.meta.dir, '../../../src/styles/tokens.css'), 'utf8');
 
@@ -41,6 +41,11 @@ describe('quiet areas', () => {
         expect(contrast(token(selector, text), dot)).toBeGreaterThanOrEqual(4.5);
       });
     }
+    it(`${theme}: fg text over a backdrop dot keeps 4.5:1`, () => {
+      const fg = token(selector, 'fg');
+      const dot = token(selector, 'bg').map((c, i) => c + ((fg[i] ?? 0) - c) * BACKDROP_ALPHA[theme]);
+      expect(contrast(fg, dot)).toBeGreaterThanOrEqual(4.5);
+    });
   }
 
   const rects = [{ x: 100, y: 100, width: 200, height: 50 }];
