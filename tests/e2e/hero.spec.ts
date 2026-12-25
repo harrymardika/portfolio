@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, test } from './helpers';
 
 const hero = 'section[aria-labelledby="hero-title"]';
 const canvas = `${hero} [data-hero-field] canvas`;
@@ -101,7 +102,7 @@ test('the pictures change by themselves, and the pause button stops them', async
 test('the hero never blocks clicks, also with the pointer over it', async ({ page, isMobile }) => {
   await gotoWithCanvas(page);
   if (!isMobile) await page.mouse.move(600, 300);
-  // The intro loader covers the page on a first visit, on purpose; it goes away by itself.
+  // This test does not set introLoader, so helpers.ts marks the loader as seen and nothing covers the page.
   await expect(page.locator('.loader')).toHaveCount(0);
   const hit = await page.locator(`${hero} [data-hero-toggle]`).evaluate((button) => {
     const box = button.getBoundingClientRect();
@@ -153,26 +154,31 @@ test.describe('without JavaScript', () => {
   });
 });
 
-test('largest contentful paint stays under 2.5 s and nothing shifts', async ({ page }) => {
-  await gotoWithCanvas(page);
-  const { lcp, cls } = await page.evaluate(
-    () =>
-      new Promise<{ lcp: number; cls: number }>((resolve) => {
-        let lcp = 0;
-        let cls = 0;
-        new PerformanceObserver((list) => {
-          for (const entry of list.getEntries()) lcp = entry.startTime;
-        }).observe({ type: 'largest-contentful-paint', buffered: true });
-        new PerformanceObserver((list) => {
-          for (const entry of list.getEntries() as (PerformanceEntry & { value: number })[])
-            cls += entry.value;
-        }).observe({ type: 'layout-shift', buffered: true });
-        setTimeout(() => resolve({ lcp, cls }), 200);
-      }),
-  );
-  expect(lcp).toBeGreaterThan(0);
-  expect(lcp).toBeLessThan(2500);
-  expect(cls).toBeLessThan(0.05);
+test.describe('first visit', () => {
+  // The loader covers the page on a first visit; its share of LCP and CLS is part of what is measured.
+  test.use({ introLoader: true });
+
+  test('largest contentful paint stays under 2.5 s and nothing shifts', async ({ page }) => {
+    await gotoWithCanvas(page);
+    const { lcp, cls } = await page.evaluate(
+      () =>
+        new Promise<{ lcp: number; cls: number }>((resolve) => {
+          let lcp = 0;
+          let cls = 0;
+          new PerformanceObserver((list) => {
+            for (const entry of list.getEntries()) lcp = entry.startTime;
+          }).observe({ type: 'largest-contentful-paint', buffered: true });
+          new PerformanceObserver((list) => {
+            for (const entry of list.getEntries() as (PerformanceEntry & { value: number })[])
+              cls += entry.value;
+          }).observe({ type: 'layout-shift', buffered: true });
+          setTimeout(() => resolve({ lcp, cls }), 200);
+        }),
+    );
+    expect(lcp).toBeGreaterThan(0);
+    expect(lcp).toBeLessThan(2500);
+    expect(cls).toBeLessThan(0.05);
+  });
 });
 
 test('every download button points at a PDF that exists and downloads with its file name', async ({

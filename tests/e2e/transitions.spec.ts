@@ -3,7 +3,8 @@
  * navigations (links, scripts, history) get a transition, so the tests never use `page.goto` for the
  * navigation under test.
  */
-import { expect, type Page, test } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, test } from './helpers';
 
 import { buildCsp, inlineScripts, scriptHash } from '../../src/lib/security/csp';
 

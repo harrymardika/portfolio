@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
-import { setTheme } from './helpers';
+import { type Page } from '@playwright/test';
+import { expect, test, setTheme } from './helpers';
 
 const rows = '#journey ol > li';
 

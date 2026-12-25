@@ -2,7 +2,8 @@
  * Motion system (docs/13-v2-fidelity.md §5.5, §7). No page uses the reveal attributes yet, so the
  * tests add probe elements to the home page's HTML before the browser parses it.
  */
-import { expect, type Page, test } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, test } from './helpers';
 
 const SENTENCE =
   'A long probe sentence with <a href="#main">a link</a> and <strong>strong words</strong> that wraps over several lines.';

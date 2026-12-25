@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './helpers';
 
 const SUMMARY = {
   generatedAt: '2026-10-05T12:00:00.000Z',

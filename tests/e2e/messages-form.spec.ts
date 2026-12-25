@@ -3,10 +3,10 @@
  * is mocked; nothing here stores a message.
  */
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page, type Request } from '@playwright/test';
+import { type Page, type Request } from '@playwright/test';
 
 import { UI } from '../../src/lib/i18n/ui';
-import { setTheme } from './helpers';
+import { expect, test, setTheme } from './helpers';
 
 const MESSAGE = 'Harry turned a messy dataset into a model our team actually used every week.';
 

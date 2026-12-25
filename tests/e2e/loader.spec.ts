@@ -1,5 +1,6 @@
 /** Intro loader (docs/13-v2-fidelity.md §3, T19.3): once per session, short, skippable, and optional. */
-import { expect, type Page, test } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, test } from './helpers';
 
 /** The loader ends within 2.5 s of navigation start; the rest is slack for a slow CI machine. */
 const GONE_WITHIN = { timeout: 6000 };
@@ -33,6 +34,9 @@ async function holdProgress(page: Page): Promise<void> {
     await route.fulfill({ response, body });
   });
 }
+
+// This file tests the loader itself, so it lets the loader show on every first visit.
+test.use({ introLoader: true });
 
 test.describe('loader', () => {
   test.beforeEach(async ({ page }) => watchLoader(page));

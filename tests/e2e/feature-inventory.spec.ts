@@ -7,11 +7,11 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
 import { load } from 'js-yaml';
 
 import { localizePath, type Locale, UI } from '../../src/lib/i18n';
-import { cvVariants, publishedCaseStudies } from './helpers';
+import { expect, test, cvVariants, publishedCaseStudies } from './helpers';
 
 const LOCALES: Locale[] = ['en', 'id'];
 const contentFile = (name: string) => join(import.meta.dirname, '..', '..', 'content', name);

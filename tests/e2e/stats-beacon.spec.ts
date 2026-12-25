@@ -2,7 +2,8 @@
  * The e2e build has PUBLIC_STATS_ENABLED=true. The beacon skips localhost unless the debug flag is
  * set, so most tests stay silent; these tests set the flag and capture the requests.
  */
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, test } from './helpers';
 
 import type { EventPayload } from '../../src/lib/stats/events';
 

@@ -3,10 +3,9 @@
  * (MESSAGES_FILE), so these fictional messages never reach the real site.
  */
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
 
 import { UI } from '../../src/lib/i18n/ui';
-import { setTheme } from './helpers';
+import { expect, test, setTheme } from './helpers';
 
 test('the home page shows the messages in file order, with the writer and context @fixture', async ({
   page,

@@ -2,7 +2,8 @@
  * The main journeys with a keyboard only (T7.4): navigation, language, theme, journey stories,
  * the mobile menu, and the CV download. The skip link is covered in layout.spec.ts.
  */
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { type Locator, type Page } from '@playwright/test';
+import { expect, test } from './helpers';
 
 /** Press Tab until `target` has focus; fails if it is not reachable in `max` steps. */
 async function tabTo(page: Page, target: Locator, max = 40): Promise<void> {

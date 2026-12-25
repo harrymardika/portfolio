@@ -2,7 +2,6 @@
  * Checks the generated PDFs themselves (scripts/generate-pdf.ts), not just the print pages:
  * page count, selectable text, no phone number, size budget, and document title.
  */
-import { expect, test } from '@playwright/test';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 import type { TextItem } from 'pdfjs-dist/types/src/display/api';
@@ -10,7 +9,7 @@ import type { TextItem } from 'pdfjs-dist/types/src/display/api';
 import { localize } from '../../src/lib/content/localize';
 import { PHONE_PATTERN } from '../../src/lib/security/contact';
 import { variantDownloads } from '../../src/lib/downloads';
-import { cvVariants } from './helpers';
+import { expect, test, cvVariants } from './helpers';
 
 async function readPdf(bytes: Buffer) {
   const doc = await getDocument({ data: new Uint8Array(bytes), useSystemFonts: false }).promise;

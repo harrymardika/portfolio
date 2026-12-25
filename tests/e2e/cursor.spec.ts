@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './helpers';
 
 const TARGET_STYLE =
   'position: fixed; top: 200px; left: 200px; width: 160px; height: 80px; z-index: 9999; background: transparent;';

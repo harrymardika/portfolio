@@ -3,7 +3,7 @@
  * image, and stylesheet resolves. Catches broken navigation, wrong locale paths, and
  * missing assets anywhere on the site.
  */
-import { expect, test } from '@playwright/test';
+import { expect, test } from './helpers';
 
 test('every internal link and asset on the site resolves', async ({ page, request, baseURL }) => {
   test.skip(test.info().project.name !== 'desktop', 'One crawl is enough');
