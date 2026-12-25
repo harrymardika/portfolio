@@ -1,6 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
-import { setTheme } from './helpers';
+import { expect, test, setTheme } from './helpers';
 
 const PAGES = ['/', '/id/'];
 

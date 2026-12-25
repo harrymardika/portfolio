@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './helpers';
 
 test('the footer links to the statistics page, which is not in the main menu', async ({ page }) => {
   await page.goto('/');

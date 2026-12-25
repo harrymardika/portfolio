@@ -1,8 +1,6 @@
 import { gzipSync } from 'node:zlib';
 
-import { expect, test } from '@playwright/test';
-
-import { publishedCaseStudies } from './helpers';
+import { expect, test, publishedCaseStudies } from './helpers';
 
 // Phase 19 budget (docs/13-v2-fidelity.md §3): JavaScript a visitor downloads per page, gzipped.
 const KB = 1024;

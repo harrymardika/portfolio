@@ -3,10 +3,10 @@
  * page, never a real queue.
  */
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
 
 import { UI } from '../../src/lib/i18n/ui';
-import { setTheme } from './helpers';
+import { expect, test, setTheme } from './helpers';
 
 const TOKEN = 'owner-token-for-tests';
 const t = UI.en;

@@ -3,7 +3,7 @@
  *   bun run test:e2e:docker   (with the stack running, see docs/07-deployment.md)
  * Skipped in the normal e2e run, which uses `astro preview` without production headers.
  */
-import { expect, test } from '@playwright/test';
+import { expect, test } from './helpers';
 
 test.skip(!process.env['E2E_BASE_URL'], 'Runs only against a deployed stack (E2E_BASE_URL)');
 

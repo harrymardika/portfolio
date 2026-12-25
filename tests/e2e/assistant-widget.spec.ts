@@ -3,12 +3,12 @@
  * /api/ask/health and /api/ask; nothing here calls a real model.
  */
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { type Page, type Route } from '@playwright/test';
 
 import { UI } from '../../src/lib/i18n/ui';
 
 import type { EventPayload } from '../../src/lib/stats/events';
-import { setTheme } from './helpers';
+import { expect, test, setTheme } from './helpers';
 
 type Reply = { status: number; body: unknown };
 

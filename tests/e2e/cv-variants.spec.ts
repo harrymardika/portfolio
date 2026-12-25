@@ -3,10 +3,9 @@
  * languages. The variants come from content/cv-variants.yaml, never a hard-coded list.
  */
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
 
 import { UI } from '../../src/lib/i18n/ui';
-import { cvVariants, setTheme } from './helpers';
+import { expect, test, cvVariants, setTheme } from './helpers';
 
 test('the footer links to the CVs by role ("Resumes"), in the page language', async ({ page }) => {
   for (const [path, locale, target] of [

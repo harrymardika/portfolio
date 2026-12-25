@@ -2,13 +2,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
 
 import { splitExperience } from '../../src/lib/content/experience';
 import { compareRangesDesc } from '../../src/lib/content/ordering';
 import type { Experience } from '../../src/lib/content/schemas';
 import { parseYamlList } from '../../src/lib/content/yaml';
-import { setTheme } from './helpers';
+import { expect, test, setTheme } from './helpers';
 
 /** The newest professional role in content/, so adding a job does not break the test. */
 function newestProfessionalRole(): string {

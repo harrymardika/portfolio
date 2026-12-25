@@ -1,9 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
 
 import { fill } from '../../src/lib/i18n/format';
 import { UI } from '../../src/lib/i18n/ui';
-import { publishedCaseStudies, setTheme } from './helpers';
+import { expect, test, publishedCaseStudies, setTheme } from './helpers';
 
 test('the header links to Projects and marks the current page', async ({ page }) => {
   // The pages are in the pill's menu popover at every width (T18.2).
