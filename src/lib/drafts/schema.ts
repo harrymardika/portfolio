@@ -90,9 +90,11 @@ const UNSAFE: [RegExp, string][] = [
   [/[\w.+-]+@[\w-]+\.[\w.-]+/, 'contains an e-mail address'],
 ];
 
-export function unsafeContent(draft: Draft): string[] {
+export const unsafeContent = (draft: Draft): string[] => unsafeText(strings(draft));
+
+export function unsafeText(values: Iterable<string>): string[] {
   const problems = new Set<string>();
-  for (const value of strings(draft)) {
+  for (const value of values) {
     const text = value.replace(GITHUB_URL, '');
     for (const [pattern, reason] of UNSAFE) if (pattern.test(text)) problems.add(reason);
   }
@@ -137,22 +139,24 @@ function plainCharacters(value: unknown): unknown {
   return value;
 }
 
+/** Plain characters, no line breaks, and no leading Markdown markers in every string of an answer. */
+export function flatText(value: unknown): unknown {
+  if (typeof value === 'string')
+    return String(plainCharacters(value))
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/^[#>*+\-=\s]+/, '');
+  if (Array.isArray(value)) return value.map(flatText);
+  if (value && typeof value === 'object')
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, flatText(item)]));
+  return value;
+}
+
 export function normalizeAnswer(value: unknown): unknown {
   if (!value || typeof value !== 'object') return value;
   const answer = { ...(plainCharacters(value) as Record<string, unknown>) };
-  const flat = (text: unknown): unknown => {
-    if (typeof text === 'string')
-      return text
-        .replace(/\s+/g, ' ')
-        .trim()
-        .replace(/^[#>*+\-=\s]+/, '');
-    // Bilingual text ({ en, id }): flatten each language.
-    if (text && typeof text === 'object' && !Array.isArray(text))
-      return Object.fromEntries(Object.entries(text).map(([key, item]) => [key, flat(item)]));
-    return text;
-  };
-  for (const key of ['problem', 'approach']) answer[key] = flat(answer[key]);
-  if (Array.isArray(answer['result'])) answer['result'] = answer['result'].slice(0, 5).map(flat);
+  for (const key of ['problem', 'approach']) answer[key] = flatText(answer[key]);
+  if (Array.isArray(answer['result'])) answer['result'] = answer['result'].slice(0, 5).map(flatText);
   if (Array.isArray(answer['tags'])) answer['tags'] = answer['tags'].slice(0, 6);
   if (Array.isArray(answer['metrics'])) answer['metrics'] = answer['metrics'].slice(0, 3);
   return answer;

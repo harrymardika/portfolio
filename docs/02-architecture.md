@@ -109,7 +109,7 @@ Aturan:
 │   │   ├── security/            # csp.ts: hash script inline → header CSP
 │   │   ├── seo/                 # og (nama gambar pratinjau), sitemap/robots, json-ld, html (baca HTML build) (murni); person.ts (khusus Astro)
 │   │   ├── ai/                  # penyedia model bersama (Gemini, Groq): dipakai draf AI dan chatbot (ADR 0013, 0014, 0015)
-│   │   ├── drafts/              # draf studi kasus AI: candidates, prompt, schema (pengaman), markdown, providers, run
+│   │   ├── drafts/              # draf studi kasus AI: candidates, prompt, schema (pengaman), visuals (gambar), markdown, providers, run
 │   │   ├── motion/              # gerak (ADR 0025): reveal, draw, scramble, media, smooth-scroll (Lenis); dipasang BaseLayout, lewat atribut data-*
 │   │   ├── loader/              # loader pembuka (sekali per sesi): waktu, grid piksel, larut
 │   │   ├── halftone/            # mesin kanvas halftone (createPlayer), gerak gambar (pose), tepi larut (front), latar diam (backdrop), sumber gambar
@@ -197,7 +197,7 @@ bun run build
 | `deploy.yml` (*Deploy*) | Push ke `main`, jadwal `17 */6 * * *` (UTC), manual | `ci.yml` → build image `web` + `stats` → push ke GHCR (`latest`, `sha-<commit>`) |
 | `kind-words.yml` (*Kind words*) | Tiap jam (`publish`) dan 08.07 WIB (`notify`), manual | Pesan yang disetujui → AI editor (bahasa tulisan, metadata dirapikan, terjemahan, saran, tanda; ADR 0023) → satu PR antrean berisi tabel laporan (`kind-words/queue`) → dihapus dari server; jumlah pesan menunggu → issue (email GitHub), tanpa isi pesan (T12.4, ADR 0017) |
 | `assistant-eval.yml` (*Assistant eval*) | Manual saja | Build + ±30 pertanyaan uji ke chatbot dengan model sungguhan → laporan di ringkasan run (T11.5, `docs/assistant-eval.md`) |
-| `case-study-drafts.yml` (*Case study drafts*) | Jadwal `41 2,14 * * *` (UTC, dua kali sehari), manual | `bun run drafts`: draf studi kasus AI → satu PR per proyek, grup repo = satu proyek (ADR 0013, 0016) |
+| `case-study-drafts.yml` (*Case study drafts*) | Jadwal `41 2,14 * * *` (UTC, dua kali sehari), manual | `bun run drafts`: draf studi kasus AI dan tiga gambarnya → satu PR per proyek, grup repo = satu proyek (ADR 0013, 0016, 0028) |
 
 **Sesudah image tayang di GHCR** (server, `docker/deploy/`): `portfolio-update.timer` (2 menit setelah boot, lalu tiap 10 menit) → `update.sh`: `docker compose pull` → `up -d --wait` → jika image `web` berubah, hapus cache Cloudflare untuk hostname situs (ADR 0010, 0012). Dari commit sampai tayang ±20 menit.
 

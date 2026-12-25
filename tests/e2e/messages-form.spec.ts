@@ -125,7 +125,8 @@ test('the honeypot is hidden from people and assistive technology', async ({ pag
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('a plain form post lands on the page the service names', async ({ page }) => {
+  test('a plain form post lands on the page the service names', async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', 'Playwright cannot answer with a redirect in WebKit.');
     const posts = await mockMessages(page, { status: 303, location: '/messages/not-sent/' });
     await page.goto('/messages/');
     await fillForm(page);

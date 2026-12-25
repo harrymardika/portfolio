@@ -220,7 +220,8 @@ test.describe('loader', () => {
     expect(values.at(-1)).toBe(100);
   });
 
-  test('does not scroll while the loader covers the page', async ({ page }) => {
+  test('does not scroll while the loader covers the page', async ({ page, browserName, isMobile }) => {
+    test.skip(browserName === 'webkit' && isMobile, 'Playwright has no wheel in mobile WebKit.');
     await page.goto('/', { waitUntil: 'commit' });
     await expect(loader(page)).toBeAttached();
     expect(await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight)).toBe(true);

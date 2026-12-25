@@ -101,6 +101,11 @@ const names = (page: Page): Promise<string[]> =>
   );
 
 test.describe('page transitions', () => {
+  test.skip(
+    ({ browserName }) => browserName === 'firefox',
+    'Firefox has no cross-document transitions (D47).',
+  );
+
   for (const [from, to] of [
     ['/', '/about/'],
     ['/id/', '/id/about/'],

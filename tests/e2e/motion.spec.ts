@@ -3,6 +3,7 @@
  * tests add probe elements to the home page's HTML before the browser parses it.
  */
 import { type Page } from '@playwright/test';
+import { UI } from '../../src/lib/i18n/ui';
 import { expect, test } from './helpers';
 
 const SENTENCE =
@@ -183,6 +184,24 @@ test.describe('motion', () => {
 
     if (isMobile) await expect(page.locator('html')).not.toHaveClass(/lenis/);
     else await expect(page.locator('html')).toHaveClass(/lenis/);
+  });
+
+  test('a press on a scrambling link hits the link, not text that is replaced', async ({ page }) => {
+    await page.goto('/stats/');
+    const link = page.getByRole('contentinfo').getByRole('link', { name: UI.en['footer.cvVariants'] });
+    await link.scrollIntoViewIfNeeded();
+    // Safari sends no click when the pressed node is gone at release (T20.4).
+    const hit = await link.evaluate(async (element) => {
+      while (element.querySelector('[data-scramble-word]')) await new Promise(requestAnimationFrame);
+      element.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      const word = element.querySelector('[data-scramble-word]');
+      if (!word) return 'no scramble';
+      const box = word.getBoundingClientRect();
+      const target = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      if (!target || !element.contains(target)) return 'another element';
+      return target.closest('[data-scramble-word]') ? 'the word' : 'the link';
+    });
+    expect(hit).toBe('the link');
   });
 
   test('anchor links still land below the navigation pill', async ({ page }) => {

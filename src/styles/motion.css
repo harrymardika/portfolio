@@ -69,6 +69,8 @@
 /* Only present while a scramble runs: the real text keeps the width and the accessible name. */
 [data-scramble-word] {
   position: relative;
+  /* Its text nodes come and go: Safari drops a click whose node is replaced between press and release. */
+  pointer-events: none;
 }
 
 [data-scramble-real] {
