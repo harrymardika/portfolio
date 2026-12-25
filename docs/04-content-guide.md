@@ -127,7 +127,7 @@ Isi **salah satu** dari `image` (`{ src, alt: LocalizedText }`, `src` relatif te
 ### `organizations.yaml` (logo organisasi, T21.6, D68)
 `items[]`: `{ id, names[], short?, logo?, source? }`. Dipakai marquee beranda dan baris About.
 - `names`: **persis** seperti nama yang ditulis di `experience`, `education`, atau `trainings`. `short`: nama pendek bila tanpa logo.
-- `logo` (`media/logos/<id>.webp`, putih dengan alpha) wajib disertai `source`, alamat halaman resmi asalnya. **Baca dulu aturan pemakaian logo dari pemiliknya**; bila melarang atau meminta izin tertulis, jangan isi `logo`. Menghapus baris `logo` mengembalikan nama ke teks.
+- `logo` (`media/logos/<id>.webp`, putih dengan alpha) wajib disertai `source`, alamat halaman resmi asalnya. **Baca dulu aturan pemakaian logo dari pemiliknya**; bila melarang atau meminta izin tertulis, tanyakan dulu ke pemilik situs. Menghapus baris `logo` mengembalikan nama ke teks.
 - File logo dibuat `bun run logos` dari gambar mentah yang diunduh manual (cara di awal `scripts/generate-logos.ts`).
 - Tangkapan layar Decklify (`media/screens/`) diperbarui manual dengan `bun run screens`.
 

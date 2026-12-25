@@ -112,8 +112,8 @@ Aturan:
 │   │   ├── drafts/              # draf studi kasus AI: candidates, prompt, schema (pengaman), markdown, providers, run
 │   │   ├── motion/              # gerak (ADR 0025): reveal, draw, scramble, media, smooth-scroll (Lenis); dipasang BaseLayout, lewat atribut data-*
 │   │   ├── loader/              # loader pembuka (sekali per sesi): waktu, grid piksel, larut
-│   │   ├── halftone/            # mesin kanvas halftone (createPlayer), tepi larut (front), latar diam (backdrop), sumber gambar
-│   │   ├── cursor/              # label yang mengikuti kursor (data-cursor)
+│   │   ├── halftone/            # mesin kanvas halftone (createPlayer), gerak gambar (pose), tepi larut (front), latar diam (backdrop), sumber gambar
+│   │   ├── cursor/              # label (data-cursor) dan jejak titik (trail) yang mengikuti kursor
 │   │   ├── visuals/             # gambar proyek (T17.2): schema visuals.yaml, load, layout diagram, scale grafik, random ber-seed
 │   │   └── assistant/           # chatbot (ADR 0014): knowledge (skema), sections + project-sections + text (konten → teks),
 │   │                            #   budget (token, versi ringkas, cek path, PHONE_PATTERN), ask (permintaan, prompt,
@@ -124,11 +124,11 @@ Aturan:
 │   │   ├── ui/                  # Button, Chip, Label, Logo, OrgLogo (logo organisasi), PixelIcon, RichText (generik, tanpa domain)
 │   │   ├── visuals/             # Frame, Cover (+ motifs/), Diagram, Result: SVG gambar proyek, hanya untuk visuals-template
 │   │   ├── home/                  # bagian beranda v2 (T18.3), termasuk Backdrop (latar halftone): urutan bagian di 12-v2.md §E2
-│   │   ├── hero/                  # Hero.astro + hero.ts (kanvas halftone), HalftoneImage.astro (gambar diam: hero, panel, wide)
+│   │   ├── hero/                  # HeroStage.astro + hero.ts (layar pertama halftone, dipakai beranda dan About), Hero.astro, HeroToggle, HalftoneImage.astro (gambar diam: hero, panel, wide)
 │   │   ├── journey/             # Journey.astro (timeline HTML), MilestoneVisual (gambar/ikon), MilestoneDetail (dialog)
 │   │   ├── projects/            # WorkRow (baris proyek yang membuka, dipakai bersama), ProjectIndex (/projects/), ProjectFigure (gambar),
 │   │   │                        #   ProjectFilter (cari + bidang), SelectedProjects (beranda)
-│   │   ├── about/               # AboutSection, TimelineItem, CoreRow
+│   │   ├── about/               # AboutSection, TimelineItem, CoreRow, WorkStrip
 │   │   ├── messages/            # Messages (kesan & pesan di beranda + ajakan, T9.4), MessageForm (formulir, T12.2),
 │   │   │                        #   MessageReview (antrean privat pemilik, T12.3)
 │   │   ├── assistant/           # AskWidget (chatbot di sudut, T11.4) + ask-panel.ts (dimuat saat diklik)
@@ -207,7 +207,8 @@ Sejak v2 (ADR 0021, D44) situs tidak memakai 3D: Three.js, `src/scenes/`, dan `s
 
 - **Beranda** (`src/pages/[...locale]/index.astro`) disusun dari bagian-bagian di `src/components/home/`, lalu komponen per fitur (`hero/`, `journey/`, `projects/SelectedProjects.astro`, `messages/Messages.astro`, `contact/`). Urutan dan isi bagian: [12 v2](12-v2.md) §E2. Isi dan teks tetap dari `content/` dan `src/lib/i18n/`.
 - **Hero halftone** (`src/lib/halftone/`): kanvas 2D selayar yang mulai setelah `load` dan larut dari bawah saat digulir. Latar diam "What I do" (`home/Backdrop.astro`, `backdrop.ts`) memakai tepi larut yang sama (`front.ts`). *Reduced motion* dan tanpa JS memakai gambar diam. Peta dan gambar di `src/assets/halftone/` dibuat `bun run halftone`.
-- **Loader** (`src/lib/loader/`): diputuskan skrip kecil di `BaseLayout.astro` sebelum halaman tampil, sekali per sesi, ±5 detik dan maksimal 5,5 (ADR 0026); semua waktunya di `config.ts`. Elemen `data-loader-wait` ditunggu sampai mendapat `data-loader-ready`; `document` mengirim `loader:done`.
+- **Gerak gambar dan kursor (v2.2):** `halftone/pose.ts` menggeser, memperbesar, dan menerangi gambar di bawah grid titik yang tetap; kanvas digambar 30 fps selama hero terlihat dan berhenti saat dijeda atau di luar layar. `lib/cursor/trail.ts` (kanvas di `layout/CursorTrail.astro`) menyalakan titik di belakang kursor di semua halaman, dan hanya meminta frame selama masih ada titik yang menyala.
+- **Loader** (`src/lib/loader/`): diputuskan skrip kecil di `BaseLayout.astro` sebelum halaman tampil, sekali per sesi, ±6 detik dan maksimal 6,5 (ADR 0026); semua waktunya di `config.ts`. Elemen `data-loader-wait` ditunggu sampai mendapat `data-loader-ready`; `document` mengirim `loader:done`.
 - **Transisi halaman** (`src/styles/transitions.css`): View Transitions antar dokumen. `html[data-vt]` hanya ada selama transisi, agar efek blur pil tidak hilang.
 - **Label kursor** (`src/lib/cursor/`): beri `data-cursor="Teks"` pada elemen mana pun.
 - **Halaman tetap utuh tanpa JS**: judul, isi, dan tautan sudah ada di HTML statis. Tidak ada modul yang harus dimuat agar halaman terbaca.

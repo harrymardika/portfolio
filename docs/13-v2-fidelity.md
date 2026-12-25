@@ -1,6 +1,6 @@
 # Rencana Fase 19: v2.1, kesetiaan penuh pada bahasa desain lamalama.com
 
-> **Status: DISETUJUI 2026-12-20.** Pemilik menerima semua usul (★) D45–D56; Fase 17 berjalan bersamaan (D57); aturan kerja AI di `AGENTS.md` §2c (D58). **Dibangun 2026-12-24** (rilis 2.1.0); perbedaan dengan rencana: panel kanan melipat ke "Get in touch" di luar layar pertama beranda, agar tidak menutupi teks. **Diubah v2.2** (2026-12-25, [`14-v2.2-motion-visuals.md`](14-v2.2-motion-visuals.md)): intro rata kiri, bukan menjorok (D67), dan loader ±5 detik, bukan maks. 2,5 (D70, mengubah D45).
+> **Status: DISETUJUI 2026-12-20.** Pemilik menerima semua usul (★) D45–D56; Fase 17 berjalan bersamaan (D57); aturan kerja AI di `AGENTS.md` §2c (D58). **Dibangun 2026-12-24** (rilis 2.1.0); perbedaan dengan rencana: panel kanan melipat ke "Get in touch" di luar layar pertama beranda, agar tidak menutupi teks. **Diubah v2.2** (2026-12-25, [`14-v2.2-motion-visuals.md`](14-v2.2-motion-visuals.md)): intro rata kiri, bukan menjorok (D67), dan loader ±6 detik, bukan maks. 2,5 (D70 dan D76, mengubah D45).
 > Ditulis 2026-12-20 oleh Claude Code (Opus) setelah mengamati lamalama.com secara langsung (desktop 1440 dan HP 412, beranda, Work, studi kasus, About, menu, hover, scroll, transisi halaman) dan mengukur situs kita dengan cara yang sama.
 > Rilis tujuan: **2.1.0**. ADR terkait: [0025](adr/0025-v2-motion-stack.md). Dasar: [ADR 0021](adr/0021-v2-lamalama.md), [`docs/12-v2.md`](12-v2.md) §E2.
 

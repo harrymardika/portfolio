@@ -90,7 +90,7 @@ Tombol teks seperti `( + )` dan `( − )` memakai mono. Garis tebal memakai `--f
 
 - `OrgLogo` (`src/components/ui/OrgLogo.astro`) menampilkan logo sebagai *mask* berwarna `currentColor`, jadi **satu warna** dan mengikuti tema. Datanya di `content/organizations.yaml`.
 - **Tinggi:** marquee 40 px (logo bertulisan) atau 32 px (lambang saja, dengan nama di sampingnya); baris About 32/24 px.
-- Logo hanya dari situs resmi pemiliknya dan bila aturannya tidak melarang. Selain itu nama ditulis sebagai teks. Hasil pemeriksaan: [14 v2.2](14-v2.2-motion-visuals.md) §2.
+- Logo hanya dari situs resmi pemiliknya, setelah aturannya dibaca. Selain itu nama ditulis sebagai teks. Hasil pemeriksaan: [14 v2.2](14-v2.2-motion-visuals.md) §2.
 
 ### Ikon piksel (T21.0c)
 
@@ -100,6 +100,8 @@ Tombol teks seperti `( + )` dan `( − )` memakai mono. Garis tebal memakai `--f
 
 - Pembungkus `data-media` membuat gambar muncul bertahap: kotak `bg-placeholder`, titik, lalu utuh. Tanpa JS dan dengan *reduced motion* gambar langsung utuh.
 - Latar diam "What I do" memakai `BACKDROP_ALPHA` (gelap 0,26; terang 0,16). Nilainya dijaga tes kontras ≥ 4,5:1 terhadap `--fg`.
+- **Layar pertama** (`HeroStage`): gambar titik selayar yang terus bergerak, berganti tiap 3,2 detik, dengan tombol jeda `( II )`. Beranda: nama di kiri bawah. About: judul `text-display` di tengah pada layar lebar, kiri bawah di HP.
+- **Jejak kursor** (`CursorTrail`): titik 6 px, radius 58 px, padam ±1 detik. Di atas teks memakai `difference` supaya huruf tetap terbaca; di layar pertama titik digambar polos dan tidak masuk ke kotak teks.
 
 ### Foto profil (D61)
 

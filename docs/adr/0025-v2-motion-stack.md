@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (2026-12-20; pemilik menerima semua usul D45–D56 di [`docs/13-v2-fidelity.md`](../13-v2-fidelity.md) §4)
 - **Tanggal:** 2026-12-20
-- **Diubah sebagian oleh:** [0026](0026-v2.2-loader-and-scroll.md) (butir 5, usulan)
+- **Diubah sebagian oleh:** [0026](0026-v2.2-loader-and-scroll.md) (butir 5)
 - **Melengkapi:** [0021](0021-v2-lamalama.md) (bahasa desain lamalama). [0007](0007-threejs-progressive-enhancement.md) tetap berlaku: isi selalu HTML dan lengkap tanpa JS.
 
 ## Konteks

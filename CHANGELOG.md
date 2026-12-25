@@ -5,18 +5,26 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-25
+
+Closer to lamalama.com: a longer intro, a halftone that moves, dots that follow the pointer, and more pictures and logos.
+
 ### Added
 
 - The home hero fills the first screen with halftone dots and dissolves from below on scroll; "What I do" has a faint halftone picture that stays still behind the text (T21.2, T21.3).
 - Pictures appear in steps: a grey box, then dots, then the full picture (T21.4).
-- Logos of Universitas Gunadarma, Mitra Teknologi Gemilang, and Decklify in one colour, in the marquee and on About; other organisations stay as text (T21.6, T21.7).
-- About has a large photo and a pixel icon for each section (T21.8).
+- Logos of XLSMART, IDCamp, Universitas Gunadarma, Mitra Teknologi Gemilang, and Decklify in one colour, in the marquee and on About; other organisations stay as text (T21.6, T21.7).
+- The halftone picture moves all the time: it drifts and zooms slowly, leans away from the pointer, and a wave of light runs across it. The pause button stops it (T21.11).
+- Halftone dots light up behind the pointer on every page and die out within a second or two; not on touch screens or with reduced motion (T21.12).
+- About opens with a full-screen living halftone and a large title in the middle, and shows a strip of project pictures under the summary (T21.13).
+- About has a pixel icon for each section (T21.8).
 - The CV and Portfolio cards preview the first page of their PDF on hover and keyboard focus; a page with a phone number never becomes an image (T21.9).
 - Journey rows have a picture or an icon, including a screenshot of the Decklify home page (T21.10).
 
 ### Changed
 
-- The intro loader takes about 5 seconds instead of at most 2.5: the count climbs in steps, holds at 100%, and the logo builds up square by square. It still shows once per session and any key or click skips it (T21.1, ADR 0026).
+- The intro loader takes about 6 seconds instead of at most 2.5: the count climbs in steps, holds at 100%, and the logo builds up square by square. It still shows once per session and any key or click skips it (T21.1, ADR 0026).
+- The hero picture changes every 3 seconds instead of 5 (T21.11).
 - The "I take…" intro and the Kind words quotes start flush left (T21.5).
 - The case study of this site and the server status no longer say where the site is hosted (T20.1).
 
