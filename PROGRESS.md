@@ -311,7 +311,7 @@ Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / be
 - **Tes yang dilewati di browser itu** karena batas alat uji: isi *beacon* dan jawaban *redirect* di WebKit, roda mouse di WebKit HP, animasi pindah halaman di Firefox. Cara menjalankan: `docs/05` §8.
 - **Hasil akhir:** Firefox 371 lulus; WebKit 712 lulus, 2 gagal tanpa dampak bagi pengunjung: tes jejak kursor membaca terlambat karena render WebKit lambat (jejaknya sendiri bekerja), dan tautan jangkar berhenti 1 piksel lebih bawah.
 - **T20.5:** draf AI membawa `visuals.yaml`, tiga gambar, dan `alt` EN/ID; bila gambar gagal, PR tetap dibuka dengan catatan. Diuji dengan jawaban contoh sampai menjadi gambar.
-- **Tinjauan:** dua temuan berat diperbaiki: teks Indonesia dan nama alat biasa (mis. "Redis") lolos tanpa dicek terhadap README.
+- **Tinjauan:** dua putaran. Diperbaiki: teks Indonesia, nama alat biasa (mis. "Redis"), dan label batang yang lolos tanpa dicek terhadap README. Perbaikan putaran kedua dicek dengan tes, tidak ditinjau lagi.
 - **Belum diuji:** iPhone sungguhan; run draf dengan model AI sungguhan (key hanya ada di GitHub) menunggu repo baru bertopic `portfolio`.
 
 ### 2026-12-25 · Claude Code (Opus; 2 pekerja, 1 reviewer) · T22.1–T22.Z · ringkasan Fase 22

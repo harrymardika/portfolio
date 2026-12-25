@@ -64,10 +64,11 @@ const pictures: Pictures = {
     { en: 'a web demo', id: 'demo web' },
     { en: '12 diseases recognized', id: '12 penyakit dikenali' },
   ],
+  bars: [{ label: { en: 'test accuracy', id: 'akurasi uji' }, value: 94.2, display: '94.2%' }],
 };
 
-/** What the pictures may refer to. */
-const facts = { source: README, toolNames: ['Docker', 'FastAPI'] };
+/** What the model answers: the bars are worked out later. */
+const { bars: _bars, ...answered } = pictures;
 
 const provider = (answers: unknown[], prompts: string[] = []): Provider => ({
   name: 'Fake',
@@ -80,10 +81,10 @@ const provider = (answers: unknown[], prompts: string[] = []): Provider => ({
   },
 });
 const generate = (providers: Provider[]) =>
-  generatePictures(providers, renderCaseStudy(draft, singleCandidate(repo)), facts);
+  generatePictures(providers, renderCaseStudy(draft, singleCandidate(repo)), README, draft.metrics);
 
 describe('unsupported', () => {
-  const check = (value: string, locale: 'en' | 'id' = 'en') => unsupported(value, locale, facts);
+  const check = (value: string, locale: 'en' | 'id' = 'en') => unsupported(value, locale, README);
 
   it('finds numbers and names the README does not contain, and ignores plain words', () => {
     expect(check('YOLOv8 at 99% on FastAPI, quickly')).toEqual(['99', 'YOLOv8']);
@@ -94,15 +95,28 @@ describe('unsupported', () => {
   });
 
   it('finds a known tool in lower case and a number written as a word', () => {
-    expect(check('docker image')).toEqual(['Docker']);
+    expect(check('docker image')).toEqual(['docker']);
     expect(check('three models')).toEqual(['three']);
     expect(check('tiga model', 'id')).toEqual(['tiga']);
+  });
+
+  it('accepts the same fact written another way', () => {
+    const source = 'Javanese script, three models, PDF export, Indonesian reviews.';
+    for (const [value, locale] of [
+      ['pembaca aksara Jawa', 'id'],
+      ['ulasan bahasa Indonesia', 'id'],
+      ['3 models', 'en'],
+      ['PDFs', 'en'],
+      ['one model', 'en'],
+    ] as const)
+      expect(unsupported(value, locale, source), value).toEqual([]);
+    expect(unsupported('forty users', 'en', source)).toEqual(['forty']);
   });
 
   it('reads the numbers of both languages', () => {
     expect(check('akurasi 94,2%', 'id')).toEqual([]);
     expect(check('akurasi 99,9%', 'id')).toEqual(['99.9']);
-    const source = { source: 'Trained on 1,600 images, 2.500 citra uji.', toolNames: [] };
+    const source = 'Trained on 1,600 images, 2.500 citra uji.';
     expect(unsupported('1.600 citra dan 2.500 lagi', 'id', source)).toEqual([]);
     expect(unsupported('1600 and 2,500 images', 'en', source)).toEqual([]);
   });
@@ -116,30 +130,32 @@ describe('generatePictures', () => {
   });
 
   it('returns a good answer at once', async () => {
-    expect(await generate([provider([pictures])])).toEqual({ pictures, failures: [] });
+    expect(await generate([provider([answered])])).toEqual({ pictures, failures: [] });
   });
 
   it('asks once more with the reason when an answer is too long or invents a fact', async () => {
     const prompts: string[] = [];
-    const invented = { ...pictures, coverLabel: 'YOLOv8, 99% right' };
-    const result = await generate([provider([invented, pictures], prompts)]);
+    const invented = { ...answered, coverLabel: 'YOLOv8, 99% right' };
+    const result = await generate([provider([invented, answered], prompts)]);
     expect(result.pictures).toEqual(pictures);
-    expect(result.failures).toEqual(['Fake: pictures not usable (not in the text: 99, YOLOv8)']);
-    expect(prompts[1]).toContain('not in the text: 99, YOLOv8');
+    expect(result.failures).toEqual([
+      'Fake: pictures not usable (not in the README: 99, YOLOv8 (plain words are written in lower case))',
+    ]);
+    expect(prompts[1]).toContain('not in the README: 99, YOLOv8');
 
-    const long = { ...pictures, coverLabel: 'x'.repeat(25) };
-    expect((await generate([provider([long, pictures])])).pictures).toEqual(pictures);
+    const long = { ...answered, coverLabel: 'x'.repeat(25) };
+    expect((await generate([provider([long, answered])])).pictures).toEqual(pictures);
   });
 
   it('holds the Indonesian texts to the README, too', async () => {
     const second = pictures.outcomes[1];
     for (const [outcome, reason] of [
-      [{ en: 'a web demo', id: 'dipakai 50.000 orang' }, 'not in the text: 50000'],
-      [{ en: 'a web demo', id: 'dengan TensorFlow' }, 'not in the text: TensorFlow'],
+      [{ en: 'a web demo', id: 'dipakai 50.000 orang' }, 'not in the README: 50000'],
+      [{ en: 'a web demo', id: 'dengan TensorFlow' }, 'not in the README: TensorFlow'],
       [{ en: 'a web demo', id: 'demo untuk 12 penyakit' }, 'other numbers in Indonesian'],
       [{ en: '94.2% right', id: '94.2% benar' }, 'separator of the other language'],
     ] as const) {
-      const answer = { ...pictures, outcomes: [outcome, second] };
+      const answer = { ...answered, outcomes: [outcome, second] };
       const result = await generate([provider([answer, answer])]);
       expect(result.pictures, reason).toBeNull();
       expect(result.failures[0]).toContain(reason);
@@ -147,25 +163,37 @@ describe('generatePictures', () => {
   });
 
   it('does not take a number from the draft that the README does not have', async () => {
-    const answer = { ...pictures, coverLabel: '99.1% accuracy' };
+    const answer = { ...answered, coverLabel: '99.1% accuracy' };
     const study = 'The model reaches 99.1% accuracy.';
-    expect((await generatePictures([provider([answer, answer])], study, facts)).pictures).toBeNull();
+    expect((await generatePictures([provider([answer, answer])], study, README, [])).pictures).toBeNull();
   });
 
   it('keeps decimals out of the steps, cleans line breaks, and never logs text of the answer', async () => {
-    const decimal = { ...pictures, steps: [...pictures.steps.slice(1), { label: 'over 94.2', note: '' }] };
-    const result = await generate([provider([decimal, { ...pictures, coverLabel: 'leaf\n diseases' }])]);
+    const decimal = { ...answered, steps: [...pictures.steps.slice(1), { label: 'over 94.2', note: '' }] };
+    const result = await generate([provider([decimal, { ...answered, coverLabel: 'leaf\n diseases' }])]);
     expect(result.failures[0]).toContain('a step has a decimal or a version');
     expect(result.pictures?.coverLabel).toBe('leaf diseases');
 
-    const injected = { ...pictures, 'x\n::error::injected': 1 };
+    const injected = { ...answered, 'x\n::error::injected': 1 };
     const { failures } = await generate([provider([injected, injected])]);
     expect(failures.join()).not.toContain('injected');
   });
 
+  it('draws only percentages of the README, with labels it supports', async () => {
+    const metric = (value: string, en: string, id: string) => ({ value, label: { en, id } });
+    const metrics = [
+      metric('94.2%', 'Accuracy', 'Akurasi'),
+      metric('94.2%', 'Accuracy with Redis', 'Akurasi'),
+      metric('94.2%', 'Accuracy', 'Akurasi 50.000 foto'),
+      metric('12%', 'Diseases', 'Penyakit'), // 12 is a count in the README
+    ];
+    const { pictures: words } = await generatePictures([provider([answered])], '', README, metrics);
+    expect(words?.bars.map((bar) => bar.label)).toEqual([{ en: 'Accuracy', id: 'Akurasi' }]);
+  });
+
   it('rejects markup, moves to the next provider, and gives up with null', async () => {
-    const unsafe = { ...pictures, outcomes: [{ en: 'ok', id: '<b>x</b>' }, pictures.outcomes[1]] };
-    expect((await generate([provider([unsafe, unsafe]), provider([pictures])])).pictures).toEqual(pictures);
+    const unsafe = { ...answered, outcomes: [{ en: 'ok', id: '<b>x</b>' }, pictures.outcomes[1]] };
+    expect((await generate([provider([unsafe, unsafe]), provider([answered])])).pictures).toEqual(pictures);
     const failed = await generate([provider([new Error('down')]), provider([unsafe, unsafe])]);
     expect(failed.pictures).toBeNull();
     expect(failed.failures).toHaveLength(3);
@@ -174,7 +202,7 @@ describe('generatePictures', () => {
 
 describe('buildVisuals', () => {
   it('lays the steps out in rows that turn back, with bars for percentages', () => {
-    const visuals = buildVisuals('plant-doctor', draft, pictures);
+    const visuals = buildVisuals('plant-doctor', pictures);
     expect(visuals.diagram?.nodes.map((node) => [node.col, node.row])).toEqual([
       [0, 0],
       [1, 0],
@@ -188,11 +216,11 @@ describe('buildVisuals', () => {
   });
 
   it('lists the outcomes when no metric fits a bar', () => {
-    const plain = { ...draft, metrics: [{ value: '1,600', label: { en: 'images', id: 'citra' } }] };
-    const { result } = buildVisuals('plant-doctor', plain, pictures);
+    const plain = { ...pictures, bars: [] };
+    const { result } = buildVisuals('plant-doctor', plain);
     expect(result?.type).toBe('list');
     expect(result?.items.map((item) => item.label)).toEqual(['A web demo', '12 diseases recognized']);
-    expect(pictureImages('plant-doctor', plain, pictures)[2]?.alt.id).toBe(
+    expect(pictureImages('plant-doctor', plain)[2]?.alt.id).toBe(
       'Daftar hasil: demo web, 12 penyakit dikenali',
     );
   });
@@ -201,7 +229,7 @@ describe('buildVisuals', () => {
     const step = (index: number) => ({ label: `Step ${index}`, note: '' });
     for (const count of [3, 7]) {
       const steps = Array.from({ length: count }, (_, index) => step(index));
-      expect(buildVisuals('x', draft, { ...pictures, steps }).diagram?.nodes).toHaveLength(count);
+      expect(buildVisuals('x', { ...pictures, steps }).diagram?.nodes).toHaveLength(count);
     }
   });
 });
@@ -223,13 +251,13 @@ describe('a draft with pictures', () => {
         warn: () => {},
         today: () => '2026-12-25',
       },
-      { providers: pictureProviders, toolNames: [] },
+      pictureProviders,
     );
     return published[0];
   };
 
   it('lists the three pictures with alt texts in both languages', async () => {
-    const item = await run([provider([pictures])]);
+    const item = await run([provider([answered])]);
     const { images } = projectSchema.parse(parseFrontmatter(item?.pictures?.markdown ?? '').data);
     expect(images.map((image) => image.kind)).toEqual(['cover', 'diagram', 'result']);
     expect(images[1]?.alt.en).toStartWith('Diagram: Leaf photo → Resize (same size for all) → CNN');

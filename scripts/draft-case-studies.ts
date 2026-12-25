@@ -61,25 +61,6 @@ function warn(message: string): void {
   console.log(`::warning::${escaped}`);
 }
 
-/** Tools the site knows by name; a picture may only mention one that the README mentions, too. */
-async function toolNames(): Promise<string[]> {
-  const { groups } = load(await readFile(join(ROOT, 'content/skills.yaml'), 'utf8')) as {
-    groups: { items: { en: string }[] }[];
-  };
-  const files = (await readdir(PROJECTS)).filter((name) => name.endsWith('.md'));
-  const tags = await Promise.all(
-    files.map(async (name) => {
-      const { data } = parseFrontmatter(await readFile(join(PROJECTS, name), 'utf8'));
-      return (data as { tags?: string[] }).tags ?? [];
-    }),
-  );
-  const skills = groups.flatMap((group) => group.items.flatMap((item) => item.en.split(/[/(),]/)));
-  // Shorter names (Go, C++) are also ordinary words or letters; with a capital they are checked anyway.
-  return [...new Set([...skills, ...tags.flat()].map((name) => name.trim()))].filter(
-    (name) => name.length > 3,
-  );
-}
-
 const config = githubConfigSchema.parse(
   pruneEmpty(load(await readFile(join(ROOT, 'content/github.yaml'), 'utf8'))),
 );
@@ -109,7 +90,7 @@ function prBody(draft: PublishedDraft, withPictures: boolean): string {
       : `**${links}**, ditulis oleh ${draft.provider} (\`${draft.model}\`) pada ${draft.date} dari README repo`;
   const folder = `content/media/projects/${draft.slug}`;
   const pictures = withPictures
-    ? `- [ ] Tiga gambar di \`${folder}/\` (tab *Files changed*): langkah di diagram dan daftar hasil sesuai kenyataan. Kata-katanya dari AI. Angka dan kata berhuruf besar (nama) sudah dicek ada di README; kata lain, dan apakah nama itu dipakai dengan benar, belum. Untuk mengubah: sunting \`visuals.yaml\` **dan** \`alt\` di \`images\` studi kasusnya, lalu \`bun run visuals ${draft.slug}\`.`
+    ? `- [ ] Tiga gambar di \`${folder}/\` (tab *Files changed*): langkah di diagram dan daftar hasil sesuai kenyataan. Kata-katanya dari AI. Angka, nama berhuruf besar, dan alat yang umum sudah dicek ada di README; kata lain belum, termasuk kata pertama tiap label (huruf besarnya otomatis). Untuk mengubah: sunting \`visuals.yaml\` **dan** \`alt\` di \`images\` studi kasusnya, lalu \`bun run visuals ${draft.slug}\`.`
     : `- [ ] **Gambar belum ada.** Buat \`${folder}/visuals.yaml\` lalu \`bun run visuals ${draft.slug}\`, dan daftarkan ketiganya dengan \`alt\` di \`images\` pada frontmatter (docs/04); tes menolak studi kasus terbit tanpa gambar.`;
   return `Draf studi kasus otomatis untuk ${source}. File: \`content/projects/${draft.slug}.md\` dan terjemahannya \`content/projects/id/${draft.slug}.md\`.
 ${dropped}
@@ -256,10 +237,7 @@ const io: RunIO = {
   warn,
   today: () => new Date().toISOString().slice(0, 10),
 };
-const summary = await runDrafts(config, providers, io, {
-  providers: pictureProviders,
-  toolNames: await toolNames(),
-});
+const summary = await runDrafts(config, providers, io, pictureProviders);
 if (providers.length === 0) {
   console.log(
     '::warning::drafts: set DRAFT_GEMINI_API_KEY and/or DRAFT_GROQ_API_KEY as repository secrets (ADR 0015)',

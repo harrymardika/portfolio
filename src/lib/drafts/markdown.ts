@@ -36,7 +36,7 @@ export function frontmatter(
     tags: draft.tags,
     metrics: draft.metrics,
     links: { repo: main.html_url },
-    ...(pictures ? { images: pictureImages(candidate.slug, draft, pictures) } : {}),
+    ...(pictures ? { images: pictureImages(candidate.slug, pictures) } : {}),
     featured: false,
     // Owner decision (ADR 0013): merging the pull request publishes the case study.
     draft: false,
