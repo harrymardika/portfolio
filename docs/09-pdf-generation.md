@@ -6,6 +6,7 @@ Alasan teknis: ADR 0003.
 
 1. Astro membuat halaman khusus cetak: `/print/cv/`, `/id/print/cv/`, `/print/portfolio/`, `/id/print/portfolio/` (tidak ada di navigasi, `noindex`, tidak dilacak analytics).
 2. Setelah `astro build`, `scripts/generate-pdf.ts` (`bun run pdf`, otomatis di akhir `bun run build`) menyajikan folder build secara lokal dengan `Bun.serve` (port acak, menolak path di luar folder build), membuka setiap halaman cetak dengan Playwright Chromium, menunggu font termuat, lalu `page.pdf({ preferCSSPageSize, printBackground, tagged, outline })`. Ukuran kertas dan margin berasal dari `@page` di `src/layouts/PrintLayout.astro`.
+   Untuk CV umum dan Portfolio (EN dan ID), halaman pertamanya juga disimpan sebagai gambar di `downloads/previews/*.webp` (`scripts/lib/pdf-preview.ts`, lebar 272 px) untuk kartu panel kanan. Build gagal, tanpa menulis gambar, bila teks halaman itu cocok dengan pola nomor HP.
 3. Hasilnya disimpan di `<BUILD_OUT_DIR>/downloads/` (default `dist/downloads/`). Nama file dan URL dibuat oleh `src/lib/downloads.ts`, yang juga dipakai tombol download, sehingga tidak bisa berbeda:
 
 | File | Isi |
