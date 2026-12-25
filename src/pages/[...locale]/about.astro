@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+
 import HalftoneImage from '@/components/hero/HalftoneImage.astro';
 import AboutSection from '@/components/about/AboutSection.astro';
 import CoreRow from '@/components/about/CoreRow.astro';
@@ -16,11 +18,13 @@ import {
   publicationVenue,
   splitExperience,
 } from '@/lib/content';
+import { contentImage } from '@/lib/content/media';
 import {
   getAwards,
   getCertifications,
   getEducation,
   getExperience,
+  getOrganizations,
   getProfile,
   getPublications,
   getSkillGroups,
@@ -38,17 +42,27 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = UI[locale];
-const [profile, experience, education, trainings, awards, certifications, skills, publications] =
-  await Promise.all([
-    getProfile(),
-    getExperience(),
-    getEducation(),
-    getTrainings(),
-    getAwards(),
-    getCertifications(),
-    getSkillGroups('web'),
-    getPublications(),
-  ]);
+const [
+  profile,
+  experience,
+  education,
+  trainings,
+  awards,
+  certifications,
+  skills,
+  publications,
+  organizations,
+] = await Promise.all([
+  getProfile(),
+  getExperience(),
+  getEducation(),
+  getTrainings(),
+  getAwards(),
+  getCertifications(),
+  getSkillGroups('web'),
+  getPublications(),
+  getOrganizations(),
+]);
 const { professional, leadership } = splitExperience(experience);
 const jsonLd = [await getPersonJsonLd(locale, Astro.site)];
 const formatDate = (value: string): string => (value.length === 4 ? value : formatYearMonth(value, locale));
@@ -66,11 +80,29 @@ const linkClass =
   <div class="ll-container grid gap-20 pb-24">
     <!-- The first screen. The text stays in the left columns, clear of the fixed panel at the top right. -->
     <header class="ll-grid min-h-[max(36rem,calc(100svh-4.5rem))] content-end items-end gap-y-8 pt-6">
-      <div
-        aria-hidden="true"
-        class="col-span-full flex justify-center lg:col-span-5 lg:col-start-8 lg:row-start-1"
-      >
-        <HalftoneImage variant="hero" class="w-full max-w-[min(100%,36svh)] lg:max-w-[min(100%,60svh)]" />
+      <div class="col-span-full flex justify-center lg:col-span-5 lg:col-start-8 lg:row-start-1">
+        <div class="relative w-full max-w-[min(100%,36svh)] lg:max-w-[min(100%,60svh)]">
+          {/* The halftone stays underneath and shows while the photo loads. */}
+          <div aria-hidden="true">
+            <HalftoneImage variant="hero" class="w-full [&_img]:w-full" />
+          </div>
+          {/*
+           * The photo is square; the halftone is its crop x 0.19, y 0.008, w 0.62, h 0.775
+           * (HALFTONE_SOURCES[0].crop). Width 1 / 0.62, left -0.19 / 0.62, top -0.008 / 0.775 of the box
+           * puts the face on the face.
+           */}
+          <div data-media class="absolute inset-0 overflow-hidden">
+            <Image
+              src={contentImage(profile.photo)}
+              alt={profile.name}
+              widths={[480, 768, 1024]}
+              sizes="(min-width: 64rem) min(67vw, 97vh), min(161vw, 58vh)"
+              loading="eager"
+              fetchpriority="high"
+              class="absolute top-[-1.032%] left-[-30.645%] h-auto w-[161.29%] max-w-none"
+            />
+          </div>
+        </div>
       </div>
       <div class="col-span-full grid justify-items-start gap-5 lg:col-span-7 lg:col-start-1 lg:row-start-1">
         <Label scramble>{profile.name}</Label>
@@ -99,16 +131,17 @@ const linkClass =
     </header>
 
     {[
-      { id: 'experience', title: t['about.experience'], items: professional },
-      { id: 'leadership', title: t['about.leadership'], items: leadership },
+      { id: 'experience', title: t['about.experience'], icon: 'briefcase' as const, items: professional },
+      { id: 'leadership', title: t['about.leadership'], icon: 'people' as const, items: leadership },
     ].map(
       (group) =>
         group.items.length > 0 && (
-          <AboutSection id={group.id} title={group.title}>
+          <AboutSection id={group.id} title={group.title} icon={group.icon}>
             <ol class="grid">
               {group.items.map((item) => (
                 <TimelineItem
                   locale={locale}
+                  organizations={organizations}
                   title={localize(item.role, locale)}
                   subtitle={item.organization}
                   location={item.location}
@@ -123,11 +156,12 @@ const linkClass =
         ),
     )}
 
-    <AboutSection id="education" title={t['about.education']}>
+    <AboutSection id="education" title={t['about.education']} icon="cap">
       <ol class="grid">
         {education.map((item) => (
           <TimelineItem
             locale={locale}
+            organizations={organizations}
             title={localize(item.degree, locale)}
             subtitle={item.institution}
             location={item.location}
@@ -141,7 +175,7 @@ const linkClass =
     </AboutSection>
 
     {publications.length > 0 && (
-      <AboutSection id="publications" title={t['about.publications']}>
+      <AboutSection id="publications" title={t['about.publications']} icon="paper">
         <ul class="grid">
           {publications.map((paper) => {
             const link = publicationLink(paper);
@@ -188,11 +222,12 @@ const linkClass =
     )}
 
     {trainings.length > 0 && (
-      <AboutSection id="training" title={t['about.training']}>
+      <AboutSection id="training" title={t['about.training']} icon="book">
         <ol class="grid">
           {trainings.map((item) => (
             <TimelineItem
               locale={locale}
+              organizations={organizations}
               title={localize(item.program, locale)}
               subtitle={item.institution}
               location={item.location}
@@ -206,7 +241,7 @@ const linkClass =
       </AboutSection>
     )}
 
-    <AboutSection id="awards" title={t['about.awards']}>
+    <AboutSection id="awards" title={t['about.awards']} icon="trophy">
       <ul class="grid">
         {awards.map((award) => (
           <CoreRow label={formatDate(award.date)} title={localize(award.title, locale)}>
@@ -217,7 +252,7 @@ const linkClass =
     </AboutSection>
 
     {certifications.length > 0 && (
-      <AboutSection id="certifications" title={t['about.certifications']}>
+      <AboutSection id="certifications" title={t['about.certifications']} icon="badge">
         <ul class="grid">
           {certifications.map((cert) => (
             <CoreRow
@@ -244,7 +279,7 @@ const linkClass =
       </AboutSection>
     )}
 
-    <AboutSection id="skills" title={t['about.skills']}>
+    <AboutSection id="skills" title={t['about.skills']} icon="chip">
       <ul class="grid">
         {skills.map((group) => (
           <CoreRow size="sm" title={localize(group.name, locale)}>

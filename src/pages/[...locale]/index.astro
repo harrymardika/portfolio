@@ -17,6 +17,7 @@ import { localize } from '@/lib/content';
 import {
   getExperience,
   getJourney,
+  getOrganizations,
   getProfile,
   getProjectItems,
   getMessages,
@@ -34,18 +35,19 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = UI[locale];
-const [profile, journey, items, messages, experience, skillGroups] = await Promise.all([
+const [profile, journey, items, messages, experience, skillGroups, organizations] = await Promise.all([
   getProfile(),
   getJourney(),
   getProjectItems(),
   getMessages(),
   getExperience(),
   getSkillGroups('web'),
+  getOrganizations(),
 ]);
 // Home shows four featured case studies only; GitHub-only repos appear on the Projects page.
 const featured = items.filter((item) => item.kind === 'local' && item.project.featured).slice(0, 4);
 // Organisations in order of first appearance in experience.yaml, each once.
-const organizations = [...new Set(experience.map((item) => item.organization))];
+const organisationNames = [...new Set(experience.map((item) => item.organization))];
 const site = requireSite(Astro.site);
 const jsonLd = [
   await getPersonJsonLd(locale, site),
@@ -65,7 +67,12 @@ const jsonLd = [
   <About locale={locale} profile={profile} />
   <SelectedProjects locale={locale} items={featured} total={items.length} />
   <Services locale={locale} services={profile.services} groups={skillGroups} />
-  <Marquee locale={locale} label={t['home.organizations']} items={organizations} />
+  <Marquee
+    locale={locale}
+    label={t['home.organizations']}
+    names={organisationNames}
+    organizations={organizations}
+  />
   <Journey locale={locale} copy={profile.journey} entries={journey} />
   <Messages locale={locale} items={messages} ownerName={profile.name} />
   <Contact locale={locale} profile={profile} />
