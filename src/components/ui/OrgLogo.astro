@@ -1,0 +1,19 @@
+---
+/**
+ * An organisation's mark. Stub until the logos are added: shows the short name, else the name as given.
+ * The name comes from content/; this holds no text.
+ */
+import { findOrganization, type Organization } from '@/lib/content';
+
+interface Props {
+  /** Organisation name exactly as written in content/. */
+  name: string;
+  organizations: Organization[];
+  /** Where the logo sits; not used until there are logos. */
+  size?: 'marquee' | 'row';
+}
+
+const { name, organizations } = Astro.props;
+---
+
+<span>{findOrganization(name, organizations)?.short ?? name}</span>

@@ -16,6 +16,7 @@ import {
   educationSchema,
   experienceSchema,
   milestoneSchema,
+  organizationSchema,
   profileSchema,
   projectSchema,
   skillGroupSchema,
@@ -48,6 +49,7 @@ const LIST_FILES = [
   { file: 'experience.yaml', key: 'items', schema: experienceSchema },
   { file: 'education.yaml', key: 'items', schema: educationSchema },
   { file: 'awards.yaml', key: 'items', schema: awardSchema },
+  { file: 'organizations.yaml', key: 'items', schema: organizationSchema },
   { file: 'trainings.yaml', key: 'items', schema: trainingSchema },
   { file: 'certifications.yaml', key: 'items', schema: certificationSchema },
   { file: 'publications.yaml', key: 'items', schema: publicationSchema, mayBeEmpty: true },
@@ -123,6 +125,39 @@ describe('content files', () => {
       return images.filter((image) => !existsSync(join(CONTENT_DIR, image.src))).map((image) => `${name}: ${image.src}`);
     });
     expect(missing).toEqual([]);
+  });
+
+  /** Organisation names as written in the files that show a logo next to them. */
+  const usedOrganizationNames = (): string[] =>
+    (
+      [
+        ['experience.yaml', 'organization'],
+        ['education.yaml', 'institution'],
+        ['trainings.yaml', 'institution'],
+      ] as const
+    ).flatMap(([file, field]) => parseYamlList(read(file), 'items').map((item) => String(item[field]).trim()));
+
+  const organizations = () =>
+    parseYamlList(read('organizations.yaml'), 'items').map((item) => organizationSchema.parse(item));
+
+  it('lists every organisation name once, and only names the content uses', () => {
+    const names = organizations().flatMap((organization) => organization.names);
+    const used = new Set(usedOrganizationNames());
+    expect(names.filter((name, index) => names.indexOf(name) !== index)).toEqual([]);
+    expect(names.filter((name) => !used.has(name))).toEqual([]);
+  });
+
+  it('has an organisation entry for every name in experience, education, and trainings', () => {
+    const names = new Set(organizations().flatMap((organization) => organization.names));
+    expect(usedOrganizationNames().filter((name) => !names.has(name))).toEqual([]);
+  });
+
+  it('every organisation logo and journey milestone image points to an existing file', () => {
+    const logos = organizations().flatMap((organization) => organization.logo ?? []);
+    const images = parseYamlList(read('journey.yaml'), 'milestones', { withPosition: true }).flatMap(
+      (item) => milestoneSchema.parse(item).image?.src ?? [],
+    );
+    expect([...logos, ...images].filter((path) => !existsSync(join(CONTENT_DIR, path)))).toEqual([]);
   });
 
   it('every CV variant has its own PDF file name', () => {

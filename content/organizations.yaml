@@ -1,0 +1,39 @@
+# Organisations named in experience.yaml, education.yaml, and trainings.yaml, for their logos.
+# `names` must be spelled exactly as in those files. `short` (optional) is shown where there is no logo.
+# `logo` (optional) is relative to content/ and needs `source`, the page it was taken from.
+
+items:
+  - id: xlsmart
+    names: [PT XLSMART Telecom Sejahtera Tbk]
+    short: XLSMART
+  - id: decklify
+    names: [Decklify]
+  - id: mitra-teknologi-gemilang
+    names: [PT. Mitra Teknologi Gemilang]
+    short: Mitra Teknologi Gemilang
+  - id: google
+    names: [Google]
+  - id: universitas-gunadarma
+    names: [Universitas Gunadarma]
+  - id: gdgoc-gunadarma
+    names: [Google Developer Groups on Campus Universitas Gunadarma]
+    short: GDG on Campus Gunadarma
+  - id: lepkom-gunadarma
+    names: [LePKom Universitas Gunadarma]
+    short: LePKom
+  - id: idcamp
+    names: [Indosat Ooredoo Hutchison Digital Camp]
+    short: IDCamp
+  - id: dbs-coding-camp
+    names: [Coding Camp powered by DBS Foundation]
+    short: DBS Coding Camp
+  - id: green-leadership-indonesia
+    names: [Green Leadership Indonesia]
+  - id: samsung-innovation-campus
+    names: [Samsung Innovation Campus]
+  - id: tbi-bandung
+    names: [TBI Bandung]
+    short: TBI
+  - id: sman2-mandau
+    names: [SMA Negeri 2 Mandau]
+    short: SMAN 2 Mandau

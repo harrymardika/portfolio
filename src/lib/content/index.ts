@@ -11,6 +11,7 @@ export * from './experience';
 export * from './journey';
 export * from './localize';
 export * from './ordering';
+export * from './organizations';
 export * from './project-items';
 export * from './projects';
 export * from './publications';

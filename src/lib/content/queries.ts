@@ -19,6 +19,7 @@ import type {
   Education,
   Experience,
   Milestone,
+  Organization,
   Profile,
   Publication,
   SkillGroup,
@@ -81,6 +82,11 @@ export async function getSkillGroups(surface?: Surface): Promise<SkillGroup[]> {
 /** Journey milestones in file order (oldest first). */
 export async function getMilestones(): Promise<Milestone[]> {
   return sortedBy(await dataOf(getCollection('journey')), byPosition);
+}
+
+/** Organisations named in content, with their logos; look one up with findOrganization. */
+export async function getOrganizations(): Promise<Organization[]> {
+  return dataOf(getCollection('organizations'));
 }
 
 /** Published projects, featured first. Entries keep their `id` (the file slug) for routing. */

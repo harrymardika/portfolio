@@ -4,6 +4,7 @@
  */
 import { z } from 'astro/zod';
 
+import { CATEGORY_ICON_NAMES } from '../../category-icon-names';
 import { PROJECT_IMAGE_KINDS } from '../image-kinds';
 
 import {
@@ -234,14 +235,43 @@ export const skillGroupSchema = z.strictObject({
   ...visibility,
 });
 
-export const milestoneSchema = z.strictObject({
-  id: slug,
-  position,
-  year,
-  title: localizedText,
-  subtitle: localizedText,
-  ref: slug.optional(),
-});
+export const milestoneSchema = z
+  .strictObject({
+    id: slug,
+    position,
+    year,
+    title: localizedText,
+    subtitle: localizedText,
+    ref: slug.optional(),
+    /** A picture for the milestone; `src` is relative to content/ (e.g. media/x.webp). */
+    image: z.strictObject({ src: z.string().trim().min(1), alt: localizedText }).optional(),
+    /** A pixel icon, for milestones without a picture. */
+    icon: z.enum(CATEGORY_ICON_NAMES).optional(),
+  })
+  .refine((m) => m.image === undefined || m.icon === undefined, {
+    message: 'Use `image` or `icon`, not both',
+    path: ['icon'],
+  });
+
+/**
+ * An organisation named in experience, education, or trainings, with its logo. Those files keep the
+ * plain name; it is matched against `names`, spelled exactly as written there.
+ */
+export const organizationSchema = z
+  .strictObject({
+    id: slug,
+    names: z.array(z.string().trim().min(1)).min(1),
+    /** Shown instead of the name where there is no logo and little room. */
+    short: z.string().trim().min(1).optional(),
+    /** Relative to content/, e.g. media/logos/x.webp. */
+    logo: z.string().trim().min(1).optional(),
+    /** Where the logo comes from. */
+    source: z.url({ protocol: /^https?$/ }).optional(),
+  })
+  .refine((o) => o.logo === undefined || o.source !== undefined, {
+    message: 'A logo needs a `source` (the page it was taken from)',
+    path: ['source'],
+  });
 
 export const projectSchema = z.strictObject({
   title: z.string().trim().min(1),
@@ -347,6 +377,7 @@ export type Publication = z.infer<typeof publicationSchema>;
 export type PublicationStatus = (typeof PUBLICATION_STATUSES)[number];
 export type SkillGroup = z.infer<typeof skillGroupSchema>;
 export type Milestone = z.infer<typeof milestoneSchema>;
+export type Organization = z.infer<typeof organizationSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export type Message = z.infer<typeof messageSchema>;
 export type Highlight = z.infer<typeof highlight>;
