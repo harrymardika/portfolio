@@ -1,0 +1,37 @@
+---
+/**
+ * Dots that light up behind the pointer on every page (T21.12, src/lib/cursor/trail.ts). `difference` turns
+ * text dark where a dot covers it, so it stays readable; that needs a light dot in both themes. Over the living
+ * halftone the dots are drawn plainly instead: `difference` would punch holes into the picture.
+ */
+---
+
+<canvas
+  data-cursor-trail
+  aria-hidden="true"
+  hidden
+  class="cursor-trail pointer-events-none fixed inset-0 z-20 size-full mix-blend-difference print:hidden"
+></canvas>
+
+<script>
+  import { initCursorTrail } from '@/lib/cursor/trail';
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-cursor-trail]');
+  if (canvas) initCursorTrail(canvas);
+</script>
+
+<style>
+  .cursor-trail {
+    color: var(--fg);
+  }
+
+  :global(:root[data-theme='light']) .cursor-trail {
+    color: var(--bg);
+  }
+
+  .cursor-trail[data-on-stage],
+  :global(:root[data-theme='light']) .cursor-trail[data-on-stage] {
+    color: var(--fg);
+    mix-blend-mode: normal;
+  }
+</style>

@@ -1,8 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
 
 import { PHONE_PATTERN } from '../../src/lib/security/contact';
-import { setTheme } from './helpers';
+import { expect, test, setTheme } from './helpers';
 
 test('the contact section shows the title, the e-mail address, the PDF buttons and the social profiles', async ({
   page,

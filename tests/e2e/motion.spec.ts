@@ -2,7 +2,8 @@
  * Motion system (docs/13-v2-fidelity.md §5.5, §7). No page uses the reveal attributes yet, so the
  * tests add probe elements to the home page's HTML before the browser parses it.
  */
-import { expect, type Page, test } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, test } from './helpers';
 
 const SENTENCE =
   'A long probe sentence with <a href="#main">a link</a> and <strong>strong words</strong> that wraps over several lines.';
@@ -12,6 +13,11 @@ const PROBES = `
   <p data-reveal="fade" id="fade-probe">Fading probe</p>
   <button type="button" id="scramble-probe"><span data-scramble>Scramble probe label</span></button>
   <p data-reveal="lines" id="low-probe" style="margin-top: 250vh">Far below the fold</p>
+  <div data-media id="low-picture" style="margin-top: 100vh; width: 200px">
+    <img src="/favicon.svg" width="200" height="200" alt="Low picture" />
+  </div>
+  <div data-media id="broken-picture"><img src="/missing-probe.png" alt="Broken picture" /></div>
+  <div data-media id="no-picture">No picture here</div>
 `;
 
 async function addProbes(page: Page): Promise<void> {
@@ -129,6 +135,46 @@ test.describe('motion', () => {
     await page.emulateMedia({ media: 'print' });
 
     await expect(page.locator('#low-probe')).toHaveCSS('opacity', '1');
+  });
+
+  test('masks a picture until it is seen, grows its dots, then drops the mask', async ({ page }) => {
+    await page.goto('/');
+    await motionOn(page);
+    const host = page.locator('#low-picture');
+    const picture = host.locator('img');
+    await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.complete)).toBe(true);
+    await expect(host).not.toHaveAttribute('data-loaded');
+    await expect(picture).toHaveCSS('mask-image', /radial-gradient/);
+    await expect(picture).toHaveCSS('transition-property', '--dots');
+    expect(await picture.evaluate((img) => getComputedStyle(img).getPropertyValue('--dots'))).toBe('0');
+
+    await host.scrollIntoViewIfNeeded();
+
+    await expect(host).toHaveAttribute('data-loaded', '');
+    await expect(host).toHaveAttribute('data-shown', '');
+    await expect(picture).toHaveCSS('mask-image', 'none');
+  });
+
+  test('never masks a failed picture or a wrapper without one', async ({ page }) => {
+    await page.goto('/');
+    await motionOn(page);
+
+    for (const id of ['#broken-picture', '#no-picture']) {
+      await expect(page.locator(id)).toHaveAttribute('data-loaded', '');
+      await expect(page.locator(id)).toHaveAttribute('data-shown', '');
+    }
+    await expect(page.locator('#broken-picture img')).toHaveCSS('mask-image', 'none');
+  });
+
+  test('shows pictures whole under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await motionOn(page);
+    const picture = page.locator('#low-picture img');
+
+    await expect(picture).toHaveCSS('mask-image', 'none');
+    await picture.scrollIntoViewIfNeeded();
+    await expect(page.locator('#low-picture')).toHaveAttribute('data-shown', '');
   });
 
   test('smooths scrolling for a mouse only', async ({ page, isMobile }) => {

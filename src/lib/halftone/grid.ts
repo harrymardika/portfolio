@@ -8,7 +8,8 @@ export const CELL = 6;
 /**
  * Dot levels (0..1), row by row, for a grid of `cols` × `rows` cells with the picture at `rect`.
  * Each cell averages a few samples of the map area it covers. Background samples (0) are left out of
- * the average, so edges get no false tone; a cell that is mostly background stays empty.
+ * the average, so edges get no false tone; a cell that is mostly background stays empty. A picture that
+ * moves passes its last grid as `levels`, to be written over.
  */
 export function sample(
   map: HalftoneMap,
@@ -17,8 +18,9 @@ export function sample(
   rows: number,
   cell: number,
   theme: Theme,
+  levels: Float32Array = new Float32Array(cols * rows),
 ): Float32Array {
-  const levels = new Float32Array(cols * rows);
+  levels.fill(0);
   if (rect.width <= 0 || rect.height <= 0) return levels;
   const sx = map.width / rect.width;
   const sy = map.height / rect.height;

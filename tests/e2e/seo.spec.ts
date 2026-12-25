@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test } from './helpers';
 
 /** Absolute production URLs in the HTML → paths on the server under test. */
 const pathOf = (url: string): string => new URL(url).pathname;

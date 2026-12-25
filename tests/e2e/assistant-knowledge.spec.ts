@@ -5,9 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { expect, test } from '@playwright/test';
-
-import { publishedCaseStudies } from './helpers';
+import { expect, test, publishedCaseStudies } from './helpers';
 import { KNOWLEDGE_FILE, knowledgeSchema, knowledgeText, PHONE_PATTERN } from '../../src/lib/assistant';
 
 // Written by the e2e build (playwright.config.ts); a deployed stack has no such folder.

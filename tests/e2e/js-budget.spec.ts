@@ -1,8 +1,6 @@
 import { gzipSync } from 'node:zlib';
 
-import { expect, test } from '@playwright/test';
-
-import { publishedCaseStudies } from './helpers';
+import { expect, test, publishedCaseStudies } from './helpers';
 
 // Phase 19 budget (docs/13-v2-fidelity.md §3): JavaScript a visitor downloads per page, gzipped.
 const KB = 1024;
@@ -11,7 +9,8 @@ const BUDGETS: [path: string, kb: number][] = [
   ['/', 30],
   ['/projects/', 20],
   [`/projects/${study}/`, 20],
-  ['/about/', 20],
+  // The living first screen, as on the home page (ADR 0026).
+  ['/about/', 25],
   ['/stats/', 20],
   ['/cv/', 20],
   ['/messages/', 20],

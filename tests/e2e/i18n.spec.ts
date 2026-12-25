@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './helpers';
 
 test('English is served at / and Indonesian at /id/', async ({ page }) => {
   await page.goto('/');

@@ -1,8 +1,11 @@
 ---
-import HalftoneImage from '@/components/hero/HalftoneImage.astro';
+import HeroStage from '@/components/hero/HeroStage.astro';
+import HeroToggle from '@/components/hero/HeroToggle.astro';
 import AboutSection from '@/components/about/AboutSection.astro';
 import CoreRow from '@/components/about/CoreRow.astro';
 import TimelineItem from '@/components/about/TimelineItem.astro';
+import WorkStrip from '@/components/about/WorkStrip.astro';
+import InfoBar from '@/components/layout/InfoBar.astro';
 import Button from '@/components/ui/Button.astro';
 import Chip from '@/components/ui/Chip.astro';
 import Label from '@/components/ui/Label.astro';
@@ -21,7 +24,9 @@ import {
   getCertifications,
   getEducation,
   getExperience,
+  getOrganizations,
   getProfile,
+  getProjects,
   getPublications,
   getSkillGroups,
   getTrainings,
@@ -38,17 +43,29 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = UI[locale];
-const [profile, experience, education, trainings, awards, certifications, skills, publications] =
-  await Promise.all([
-    getProfile(),
-    getExperience(),
-    getEducation(),
-    getTrainings(),
-    getAwards(),
-    getCertifications(),
-    getSkillGroups('web'),
-    getPublications(),
-  ]);
+const [
+  profile,
+  experience,
+  education,
+  trainings,
+  awards,
+  certifications,
+  skills,
+  publications,
+  organizations,
+  projects,
+] = await Promise.all([
+  getProfile(),
+  getExperience(),
+  getEducation(),
+  getTrainings(),
+  getAwards(),
+  getCertifications(),
+  getSkillGroups('web'),
+  getPublications(),
+  getOrganizations(),
+  getProjects(),
+]);
 const { professional, leadership } = splitExperience(experience);
 const jsonLd = [await getPersonJsonLd(locale, Astro.site)];
 const formatDate = (value: string): string => (value.length === 4 ? value : formatYearMonth(value, locale));
@@ -63,25 +80,39 @@ const linkClass =
   profile={profile}
   jsonLd={jsonLd}
 >
-  <div class="ll-container grid gap-20 pb-24">
-    <!-- The first screen. The text stays in the left columns, clear of the fixed panel at the top right. -->
-    <header class="ll-grid min-h-[max(36rem,calc(100svh-4.5rem))] content-end items-end gap-y-8 pt-6">
-      <div
-        aria-hidden="true"
-        class="col-span-full flex justify-center lg:col-span-5 lg:col-start-8 lg:row-start-1"
-      >
-        <HalftoneImage variant="hero" class="w-full max-w-[min(100%,36svh)] lg:max-w-[min(100%,60svh)]" />
-      </div>
-      <div class="col-span-full grid justify-items-start gap-5 lg:col-span-7 lg:col-start-1 lg:row-start-1">
-        <Label scramble>{profile.name}</Label>
-        <h1 class="font-display text-display uppercase" data-reveal="lines">
+  <HeroStage
+    labelledby="about-title"
+    navLabel={t['nav.about']}
+    frames={[
+      { id: 'profile-wide', tone: 'photo' },
+      { id: 'aksara', tone: 'ink' },
+      { id: 'stocks', tone: 'ink' },
+    ]}
+    still="wide"
+  >
+    <HeroToggle locale={locale} class="lg:top-auto lg:right-7 lg:bottom-5" />
+    <div
+      class="grid w-fit justify-items-start gap-5 lg:m-auto lg:justify-items-center lg:text-center"
+      data-hero-quiet
+    >
+      <Label scramble>{profile.name}</Label>
+      <h1 id="about-title" class="font-display text-display uppercase">
+        <span class="block">
           {t['about.title']}
           <span aria-hidden="true">.</span>
-        </h1>
-        <p class="font-mono text-label uppercase text-muted">{localize(profile.role, locale)}</p>
-        <p class="max-w-[34rem] text-lead text-fg">
-          <RichText text={localize(profile.summary, locale)} />
-        </p>
+        </span>
+      </h1>
+      <p class="font-mono text-label uppercase text-fg">{localize(profile.role, locale)}</p>
+    </div>
+  </HeroStage>
+  <InfoBar locale={locale} profile={profile} compact />
+
+  <div class="ll-container grid gap-20 py-24">
+    <div class="ll-grid gap-y-10">
+      <p class="col-span-full text-statement-sm text-fg lg:col-span-8" data-reveal="lines">
+        <RichText text={localize(profile.summary, locale)} />
+      </p>
+      <div class="col-span-full" data-reveal="fade">
         <p class="flex flex-wrap gap-3">
           <Button
             href={downloadPath(profile.name, 'cv', locale)}
@@ -96,19 +127,23 @@ const linkClass =
           </Button>
         </p>
       </div>
-    </header>
+      <div class="col-span-full">
+        <WorkStrip locale={locale} projects={projects} />
+      </div>
+    </div>
 
     {[
-      { id: 'experience', title: t['about.experience'], items: professional },
-      { id: 'leadership', title: t['about.leadership'], items: leadership },
+      { id: 'experience', title: t['about.experience'], icon: 'briefcase' as const, items: professional },
+      { id: 'leadership', title: t['about.leadership'], icon: 'people' as const, items: leadership },
     ].map(
       (group) =>
         group.items.length > 0 && (
-          <AboutSection id={group.id} title={group.title}>
+          <AboutSection id={group.id} title={group.title} icon={group.icon}>
             <ol class="grid">
               {group.items.map((item) => (
                 <TimelineItem
                   locale={locale}
+                  organizations={organizations}
                   title={localize(item.role, locale)}
                   subtitle={item.organization}
                   location={item.location}
@@ -123,11 +158,12 @@ const linkClass =
         ),
     )}
 
-    <AboutSection id="education" title={t['about.education']}>
+    <AboutSection id="education" title={t['about.education']} icon="cap">
       <ol class="grid">
         {education.map((item) => (
           <TimelineItem
             locale={locale}
+            organizations={organizations}
             title={localize(item.degree, locale)}
             subtitle={item.institution}
             location={item.location}
@@ -141,7 +177,7 @@ const linkClass =
     </AboutSection>
 
     {publications.length > 0 && (
-      <AboutSection id="publications" title={t['about.publications']}>
+      <AboutSection id="publications" title={t['about.publications']} icon="paper">
         <ul class="grid">
           {publications.map((paper) => {
             const link = publicationLink(paper);
@@ -188,11 +224,12 @@ const linkClass =
     )}
 
     {trainings.length > 0 && (
-      <AboutSection id="training" title={t['about.training']}>
+      <AboutSection id="training" title={t['about.training']} icon="book">
         <ol class="grid">
           {trainings.map((item) => (
             <TimelineItem
               locale={locale}
+              organizations={organizations}
               title={localize(item.program, locale)}
               subtitle={item.institution}
               location={item.location}
@@ -206,7 +243,7 @@ const linkClass =
       </AboutSection>
     )}
 
-    <AboutSection id="awards" title={t['about.awards']}>
+    <AboutSection id="awards" title={t['about.awards']} icon="trophy">
       <ul class="grid">
         {awards.map((award) => (
           <CoreRow label={formatDate(award.date)} title={localize(award.title, locale)}>
@@ -217,7 +254,7 @@ const linkClass =
     </AboutSection>
 
     {certifications.length > 0 && (
-      <AboutSection id="certifications" title={t['about.certifications']}>
+      <AboutSection id="certifications" title={t['about.certifications']} icon="badge">
         <ul class="grid">
           {certifications.map((cert) => (
             <CoreRow
@@ -244,7 +281,7 @@ const linkClass =
       </AboutSection>
     )}
 
-    <AboutSection id="skills" title={t['about.skills']}>
+    <AboutSection id="skills" title={t['about.skills']} icon="chip">
       <ul class="grid">
         {skills.map((group) => (
           <CoreRow size="sm" title={localize(group.name, locale)}>

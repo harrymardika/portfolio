@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
-import { setTheme } from './helpers';
+import { type Page } from '@playwright/test';
+import { expect, test, setTheme } from './helpers';
 
 const rows = '#journey ol > li';
 
@@ -64,3 +64,33 @@ for (const colorScheme of ['light', 'dark'] as const) {
     expect(serious).toEqual([]);
   });
 }
+
+test('two milestones show a picture that stays out of the name of its button, in EN and in ID', async ({
+  page,
+}) => {
+  for (const [path, name] of [
+    ['/', /^2026 Founder Decklify : Read the story$/],
+    ['/id/', /^2026 Pendiri Decklify : /],
+  ] as const) {
+    await page.goto(path);
+    const pictures = page.locator(`${rows} > button [data-media] img`);
+    await expect(pictures).toHaveCount(2);
+    for (const picture of await pictures.all()) await expect(picture).toHaveAttribute('alt', '');
+    await expect(page.locator(rows).last().getByRole('button').first()).toHaveAccessibleName(name);
+  }
+});
+
+test('three milestones show a pixel icon instead of a picture', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator(`${rows} > :is(button, div) > svg`)).toHaveCount(3);
+});
+
+test('the journey does not scroll sideways on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.locator('#journey')).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+});

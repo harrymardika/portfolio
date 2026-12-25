@@ -1,16 +1,17 @@
 /**
  * Checks the generated PDFs themselves (scripts/generate-pdf.ts), not just the print pages:
- * page count, selectable text, no phone number, size budget, and document title.
+ * page count, selectable text, no phone number, size budget, and document title; and their page-1
+ * preview images (T21.9a).
  */
-import { expect, test } from '@playwright/test';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import sharp from 'sharp';
 
 import type { TextItem } from 'pdfjs-dist/types/src/display/api';
 
 import { localize } from '../../src/lib/content/localize';
 import { PHONE_PATTERN } from '../../src/lib/security/contact';
-import { variantDownloads } from '../../src/lib/downloads';
-import { cvVariants } from './helpers';
+import { allDownloads, previewPath, variantDownloads } from '../../src/lib/downloads';
+import { expect, test, cvVariants } from './helpers';
 
 async function readPdf(bytes: Buffer) {
   const doc = await getDocument({ data: new Uint8Array(bytes), useSystemFonts: false }).promise;
@@ -84,5 +85,22 @@ for (const { file, maxPages, maxBytes, mustContain } of CASES) {
     expect(pdf.text).not.toContain('**');
     // A hyphen must stay a hyphen in the text layer, or ATS keywords like "F1-score" do not match (T16.5).
     if (file.includes('-CV-')) expect(pdf.text).not.toMatch(/\d\u2212/);
+  });
+}
+
+for (const { file } of allDownloads('Harry Mardika')) {
+  test(`${file} has a light page-1 preview image`, async ({ request }) => {
+    test.skip(test.info().project.name !== 'desktop', 'The image does not depend on the browser viewport');
+    const response = await request.get(previewPath(file));
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('image/webp');
+
+    const bytes = await response.body();
+    expect(bytes.length).toBeGreaterThan(1024);
+    expect(bytes.length).toBeLessThanOrEqual(40 * 1024);
+
+    const { format, width } = await sharp(bytes).metadata();
+    expect(format).toBe('webp');
+    expect(width).toBe(272);
   });
 }

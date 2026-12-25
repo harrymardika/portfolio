@@ -59,7 +59,7 @@ Skala (token di `global.css`; nilai mengalir dengan `clamp()` dari lebar 412 px 
 | `text-display` (H1 hero, judul halaman) | 72 px / 0,8 | 40 px | 700, kapital, −0,02em |
 | `text-display-lg` (judul seksi, judul studi kasus) | 80 px / 0,8 | 40 px | 700, kapital, −0,02em |
 | `text-statement-xl` | 48 px / 0,9 | 32 px | 400 |
-| `text-statement` (intro menjorok 2 kolom) | 40 px / 1,0 | 32 px | 400 |
+| `text-statement` (intro, rata kiri sejak v2.2, D67) | 40 px / 1,0 | 32 px | 400 |
 | `text-statement-sm` | 32 px / 1,0 | 28 px | 400 |
 | `text-lead` | 20 px / 1,2 | 18 px | 400 |
 | `text-title` (nama proyek, judul item) | 20 px / 1,2 | 18 px | 400, huruf biasa |
@@ -85,6 +85,23 @@ Tombol teks seperti `( + )` dan `( − )` memakai mono. Garis tebal memakai `--f
 - **Ukuran:** minimum 16 px, kelipatan 8 px agar tiap kotak tepat di piksel. Jarak aman satu kotak di sekelilingnya (kecuali `favicon.svg`, yang memenuhi bidangnya).
 - **Warna:** `--fg` di situs; favicon mengikuti tema browser.
 - **Larangan:** jangan diputar, diberi gradasi, dibuat garis luar, atau dihaluskan sudutnya.
+
+### Logo organisasi (D68)
+
+- `OrgLogo` (`src/components/ui/OrgLogo.astro`) menampilkan logo sebagai *mask* berwarna `currentColor`, jadi **satu warna** dan mengikuti tema. Datanya di `content/organizations.yaml`.
+- **Tinggi:** marquee 40 px (logo bertulisan) atau 32 px (lambang saja, dengan nama di sampingnya); baris About 32/24 px.
+- Logo hanya dari situs resmi pemiliknya, setelah aturannya dibaca. Selain itu nama ditulis sebagai teks. Hasil pemeriksaan: [14 v2.2](14-v2.2-motion-visuals.md) §2.
+
+### Ikon piksel (T21.0c)
+
+`PixelIcon` memakai grid dari `src/lib/category-icons.ts` (`briefcase`, `people`, `cap`, `paper`, `book`, `trophy`, `badge`, `chip`, `flag`). Selalu hiasan (`aria-hidden`); teks di sebelahnya yang memberi arti.
+
+### Gambar dan latar halftone (v2.2)
+
+- Pembungkus `data-media` membuat gambar muncul bertahap: kotak `bg-placeholder`, titik, lalu utuh. Tanpa JS dan dengan *reduced motion* gambar langsung utuh.
+- Latar diam "What I do" memakai `BACKDROP_ALPHA` (gelap 0,26; terang 0,16). Nilainya dijaga tes kontras ≥ 4,5:1 terhadap `--fg`.
+- **Layar pertama** (`HeroStage`): gambar titik selayar yang terus bergerak, berganti tiap 3,2 detik, dengan tombol jeda `( II )`. Beranda: nama di kiri bawah. About: judul `text-display` di tengah pada layar lebar, kiri bawah di HP.
+- **Jejak kursor** (`CursorTrail`): titik 6 px, radius 58 px, padam ±1 detik. Di atas teks memakai `difference` supaya huruf tetap terbaca; di layar pertama titik digambar polos dan tidak masuk ke kotak teks.
 
 ### Foto profil (D61)
 

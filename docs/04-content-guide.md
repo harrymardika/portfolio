@@ -120,8 +120,16 @@ Di CV, gelar yang punya `gpa` otomatis diberi baris "Transcript and diploma avai
 Grup saat ini (urutan tampil): `ai-ml`, `llm-genai`, `data`, `cloud-mlops`, `web-product`, `product-management`, `leadership`, `languages`. **Hanya skill yang sanggup Anda jelaskan saat wawancara** (D11). Grup dengan `show_on_cv: false` tidak tampil di **CV umum** (agar tetap 2 halaman), tetapi tetap di website dan bisa dipilih varian CV; saat ini `web-product` dan `leadership`. Tulis ringkas dan hindari pengulangan (mis. `SQL (PostgreSQL)`, bukan dua item). Id grup dipakai `cv-variants.yaml` (`skills`); mengganti id berarti memperbarui varian juga (dicek tes). Teks yang mengandung koma di dalam `{ ... }` wajib diberi tanda kutip; tes menolak baris yang terpotong karena koma.
 
 ### `journey.yaml`
-`milestones[]` (**urutan file = urutan di jalur**, paling lama di atas): `{ id, year, title: LocalizedText, subtitle: LocalizedText, ref? }`. Jangan menulis field `position`; field itu ditambahkan otomatis oleh parser.
+`milestones[]` (**urutan file = urutan di jalur**, paling lama di atas): `{ id, year, title: LocalizedText, subtitle: LocalizedText, ref?, image? | icon? }`. Jangan menulis field `position`; field itu ditambahkan otomatis oleh parser.
 `ref` mengarah ke `id` di experience/awards/education agar dialog detail bisa menampilkan cerita lengkap. Disarankan 4–6 titik.
+Isi **salah satu** dari `image` (`{ src, alt: LocalizedText }`, `src` relatif terhadap `content/`) atau `icon` (nama ikon piksel, mis. `cap`, `flag`, `people`). Pakai gambar hanya bila benar-benar berasal dari peristiwa itu; bila tidak ada, pakai ikon.
+
+### `organizations.yaml` (logo organisasi, T21.6, D68)
+`items[]`: `{ id, names[], short?, logo?, source? }`. Dipakai marquee beranda dan baris About.
+- `names`: **persis** seperti nama yang ditulis di `experience`, `education`, atau `trainings`. `short`: nama pendek bila tanpa logo.
+- `logo` (`media/logos/<id>.webp`, putih dengan alpha) wajib disertai `source`, alamat halaman resmi asalnya. **Baca dulu aturan pemakaian logo dari pemiliknya**; bila melarang atau meminta izin tertulis, tanyakan dulu ke pemilik situs. Menghapus baris `logo` mengembalikan nama ke teks.
+- File logo dibuat `bun run logos` dari gambar mentah yang diunduh manual (cara di awal `scripts/generate-logos.ts`).
+- Tangkapan layar Decklify (`media/screens/`) diperbarui manual dengan `bun run screens`.
 
 ### `cv-variants.yaml` (Varian CV, Fase 10, D10)
 Satu CV per jenis posisi (mis. Data Engineer), dibuat otomatis dari isi yang sama. Di CMS: menu **Varian CV**. Varian **hanya memilih dan mengurutkan**; tidak ada pengalaman yang ditulis ulang. CV umum di website tidak berubah.

@@ -1,9 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
 
 import { fill } from '../../src/lib/i18n/format';
 import { UI } from '../../src/lib/i18n/ui';
-import { publishedCaseStudies, setTheme } from './helpers';
+import { expect, test, publishedCaseStudies, setTheme } from './helpers';
 
 test('the header links to Projects and marks the current page', async ({ page }) => {
   // The pages are in the pill's menu popover at every width (T18.2).
@@ -415,6 +415,11 @@ for (const study of withImages) {
         .toBe(true);
       // Only a cover sits in the first screen; the rest wait until they are scrolled to.
       await expect(img).toHaveAttribute('loading', image.kind === 'cover' ? 'eager' : 'lazy');
+      // The eager cover is never masked; a lazy picture ends whole once it has been seen (T21.4).
+      const host = img.locator('..');
+      if (image.kind === 'cover') await expect(host).not.toHaveAttribute('data-media');
+      else await expect(host).toHaveAttribute('data-shown', '');
+      await expect(img).toHaveCSS('mask-image', 'none');
     }
 
     // Indonesian pages use the Indonesian alt text, or the English one until it is translated.
@@ -475,6 +480,28 @@ test('on phones the picture strip swipes sideways and a tap on it opens the row'
   await strip.scrollIntoViewIfNeeded();
   await strip.click();
   await expect(row.locator('details')).toHaveAttribute('open', '');
+});
+
+test('row pictures end whole once seen, also the gallery of an opened row', async ({ page }) => {
+  await page.goto('/projects/');
+  const row = page.locator('[data-project]:has([data-project-thumbnail])').first();
+  const strip = row.locator('[data-project-thumbnail] [data-media]');
+  // The first strip pictures start one after another.
+  for (const [index, delay] of ['0ms', '80ms', '160ms'].slice(0, await strip.count()).entries()) {
+    await expect(strip.nth(index)).toHaveAttribute('style', `--media-delay: ${delay}`);
+  }
+  // An overflowing strip is start-aligned, so its first picture is on screen at every width.
+  const inView = strip.first();
+  await inView.scrollIntoViewIfNeeded();
+  await expect(inView).toHaveAttribute('data-shown', '');
+  await expect(inView.locator('img')).toHaveCSS('mask-image', 'none');
+
+  const gallery = row.locator('.gallery [data-media]');
+  await expect(gallery.first()).not.toHaveAttribute('data-loaded');
+  await row.locator('summary').click();
+  await gallery.first().scrollIntoViewIfNeeded();
+  await expect(gallery.first()).toHaveAttribute('data-shown', '');
+  await expect(gallery.first().locator('img')).toHaveCSS('mask-image', 'none');
 });
 
 test('sticky bars never hide the focused project row', async ({ page, isMobile }) => {

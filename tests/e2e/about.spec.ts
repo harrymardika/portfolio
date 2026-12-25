@@ -2,13 +2,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
 
 import { splitExperience } from '../../src/lib/content/experience';
 import { compareRangesDesc } from '../../src/lib/content/ordering';
 import type { Experience } from '../../src/lib/content/schemas';
 import { parseYamlList } from '../../src/lib/content/yaml';
-import { setTheme } from './helpers';
+import { expect, test, setTheme } from './helpers';
 
 /** The newest professional role in content/, so adding a job does not break the test. */
 function newestProfessionalRole(): string {
@@ -52,7 +51,7 @@ test('phrases marked **bold** in content render as bold text, without asterisks'
   for (const path of ['/about/', '/id/about/']) {
     await page.goto(path);
     expect(await page.locator('main li strong').count()).toBeGreaterThan(5);
-    await expect(page.locator('main header p strong').first()).toBeVisible();
+    await expect(page.locator('main p strong').first()).toBeVisible();
     expect(await page.locator('main').innerText()).not.toContain('**');
   }
 });
@@ -85,26 +84,58 @@ test('the header links to About', async ({ page }) => {
   await expect(page).toHaveURL(/\/about\/$/);
 });
 
-test('the first screen shows the portrait, and the fixed panel covers none of its text', async ({
-  page,
-  isMobile,
-}) => {
+test('the first screen is a living halftone, as decoration', async ({ page }) => {
+  await page.goto('/about/');
+  const stage = page.locator('[data-hero]');
+  await expect(stage).toHaveAttribute('data-hero-state', 'canvas', { timeout: 10_000 });
+  // The name is in the text on top of it.
+  await expect(stage.locator('canvas')).toHaveAttribute('aria-hidden', 'true');
+  await expect(stage.getByRole('img')).toHaveCount(0);
+  await expect(stage.getByRole('button', { name: 'Pause animation' })).toBeVisible();
+  const bar = await page.locator('[data-info-bar="compact"]').boundingBox();
+  expect((bar?.y ?? 0) + (bar?.height ?? 0)).toBeLessThanOrEqual((page.viewportSize()?.height ?? 0) + 1);
+});
+
+test('with reduced motion the first screen shows the still', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/about/');
+  await expect(page.locator('[data-hero] .hero-still img:visible')).toHaveCount(1);
+  await expect(page.locator('[data-hero] canvas')).toHaveCount(0);
+});
+
+test('the strip of project pictures links to case studies', async ({ page, request }) => {
+  await page.goto('/about/');
+  const links = page.locator('[data-work-strip] a');
+  expect(await links.count()).toBeGreaterThan(0);
+  for (const link of await links.all()) {
+    await expect(link).toHaveAccessibleName(/\S/);
+    expect((await request.get((await link.getAttribute('href')) ?? '')).status()).toBe(200);
+  }
+});
+
+test('the fixed panel does not cover the text of the first screen', async ({ page, isMobile }) => {
   test.skip(isMobile, 'The panel is desktop only.');
-  for (const width of [1024, 1440]) {
-    await page.setViewportSize({ width, height: 768 });
+  for (const [width, height] of [
+    [1024, 700],
+    [1024, 768],
+    [1440, 768],
+    [1440, 900],
+  ] as const) {
+    await page.setViewportSize({ width, height });
     await page.goto('/about/');
-    await expect(page.locator('main header img:visible')).toHaveCount(1);
     const panel = await page.locator('[data-site-panel]').boundingBox();
     if (!panel) throw new Error('the panel is not shown');
-    for (const text of await page.locator('main header :is(h1, p)').all()) {
-      const box = await text.boundingBox();
-      if (!box) throw new Error('header text is not shown');
+    // The pause button appears once the picture runs.
+    await expect(page.locator('[data-hero-toggle]')).toBeVisible();
+    for (const part of await page.locator('[data-hero] :is(h1, p, button)').all()) {
+      const box = await part.boundingBox();
+      if (!box) throw new Error('the text is not shown');
       const overlaps =
         box.x < panel.x + panel.width &&
         box.x + box.width > panel.x &&
         box.y < panel.y + panel.height &&
         box.y + box.height > panel.y;
-      expect(overlaps).toBe(false);
+      expect(overlaps, `${width}x${height}`).toBe(false);
     }
   }
 });
@@ -122,3 +153,16 @@ for (const path of ['/about/', '/id/about/']) {
     });
   }
 }
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('the still is shown and the panel cards stay folded', async ({ page, isMobile }) => {
+    await page.goto('/about/');
+    await expect(page.locator('[data-hero] .hero-still img:visible')).toHaveCount(1);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    if (isMobile) return;
+    const panel = await page.locator('[data-site-panel]').boundingBox();
+    expect(panel?.height).toBeLessThan(100);
+  });
+});

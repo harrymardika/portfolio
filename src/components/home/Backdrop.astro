@@ -1,0 +1,34 @@
+---
+/**
+ * Halftone picture locked to the screen behind the section that follows (docs/14-v2.2-motion-visuals.md,
+ * T21.3). It sits outside that section, which is `isolate overflow-hidden`, and is drawn only with
+ * JavaScript and without reduced motion; otherwise the section keeps its still picture.
+ */
+import mapUrl from '@/assets/halftone/profile-wide.map.png?url&no-inline';
+---
+
+<canvas
+  data-backdrop-canvas
+  data-map={mapUrl}
+  aria-hidden="true"
+  class="pointer-events-none fixed inset-0 -z-1 h-lvh w-full text-fg print:hidden"
+></canvas>
+
+<script>
+  import { initBackdrop } from '@/lib/halftone/backdrop';
+  import { REDUCED_MOTION } from '@/lib/motion/env';
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-backdrop-canvas]');
+  // By id: the next sibling in the built page is this script, not the section.
+  const zone = document.getElementById('how');
+  if (canvas && zone) {
+    const reduce = window.matchMedia(REDUCED_MOTION);
+    let destroy: (() => void) | undefined;
+    const update = (): void => {
+      destroy?.();
+      destroy = reduce.matches ? undefined : initBackdrop(canvas, zone);
+    };
+    reduce.addEventListener('change', update);
+    update();
+  }
+</script>

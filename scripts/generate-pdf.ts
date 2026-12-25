@@ -2,11 +2,12 @@
 /**
  * Print the CV and portfolio pages of a finished build into PDFs (docs/09-pdf-generation.md).
  * Runs after `astro build`: serves the build output locally, opens every print page in headless
- * Chromium, and writes <outDir>/downloads/*.pdf.
+ * Chromium, and writes <outDir>/downloads/*.pdf, plus a page-1 preview image of each public PDF in
+ * <outDir>/downloads/previews/.
  *   bun run pdf                       uses BUILD_OUT_DIR or ./dist
  * Requires Playwright's Chromium (`bunx playwright install chromium`).
  */
-import { mkdir, readFile, stat } from 'node:fs/promises';
+import { mkdir, readFile, rm, stat } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 
 import { chromium } from '@playwright/test';
@@ -14,7 +15,14 @@ import { load } from 'js-yaml';
 
 import { cvVariantSchema, profileSchema } from '../src/lib/content/schemas';
 import { parseYamlList, pruneEmpty } from '../src/lib/content/yaml';
-import { allDownloads, DOWNLOADS_DIR, variantDownloads } from '../src/lib/downloads';
+import {
+  allDownloads,
+  DOWNLOADS_DIR,
+  previewPath,
+  PREVIEWS_DIR,
+  variantDownloads,
+} from '../src/lib/downloads';
+import { writePdfPreview } from './lib/pdf-preview';
 import { requireBuild, serveBuild } from './lib/static-server';
 
 const ROOT = join(import.meta.dir, '..');
@@ -38,11 +46,15 @@ const variants = parseYamlList(await readFile(join(ROOT, 'content/cv-variants.ya
 const server = serveBuild(OUT_DIR);
 
 await mkdir(TARGET_DIR, { recursive: true });
+// A failed run must not leave an earlier preview behind.
+await rm(join(TARGET_DIR, PREVIEWS_DIR), { recursive: true, force: true });
+// Only the general CV and Portfolio get a preview, not the CV variants.
+const publicDownloads = allDownloads(profile.name);
 const browser = await chromium.launch();
 let failed = false;
 try {
   const page = await browser.newPage();
-  for (const download of [...allDownloads(profile.name), ...variantDownloads(profile.name, variants)]) {
+  for (const download of [...publicDownloads, ...variantDownloads(profile.name, variants)]) {
     const url = new URL(download.source, server.url).href;
     const response = await page.goto(url, { waitUntil: 'networkidle' });
     if (response?.status() !== 200) throw new Error(`${download.source} returned ${response?.status()}`);
@@ -57,6 +69,10 @@ try {
     console.log(
       `PDF: ${download.file} (${Math.round(bytes / 1024)} KB)${tooBig ? ' — over the size budget!' : ''}`,
     );
+    if (publicDownloads.includes(download)) {
+      const previewBytes = await writePdfPreview(path, join(OUT_DIR, previewPath(download.file)));
+      console.log(`PDF preview: ${previewPath(download.file)} (${Math.round(previewBytes / 1024)} KB)`);
+    }
   }
 } finally {
   await browser.close();

@@ -1,4 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { LOADER_MAX_MS } from '../../src/lib/loader/config';
+import { expect, test } from './helpers';
 
 const hero = 'section[aria-labelledby="hero-title"]';
 const canvas = `${hero} [data-hero-field] canvas`;
@@ -80,12 +82,64 @@ test('one decorative canvas draws the halftone and announces hero:ready once', a
   expect(painted).toBeGreaterThan(1000);
 });
 
-test('the pictures change by themselves, and the pause button stops them', async ({ page }) => {
+/** Drawn pixels per quarter of the canvas, and the lowest drawn pixel as a share of its height. */
+const dots = (page: Page): Promise<{ quarters: number[]; lowest: number }> =>
+  page.locator(canvas).evaluate((element: HTMLCanvasElement) => {
+    const { width, height } = element;
+    const data = element.getContext('2d')?.getImageData(0, 0, width, height).data ?? [];
+    const quarters = [0, 0, 0, 0];
+    let lowest = 0;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (!data[(y * width + x) * 4 + 3]) continue;
+        const quarter = (y < height / 2 ? 0 : 2) + (x < width / 2 ? 0 : 1);
+        quarters[quarter] = (quarters[quarter] ?? 0) + 1;
+        lowest = y / height;
+      }
+    }
+    return { quarters, lowest };
+  });
+
+/** The pixels of the top fifth of the canvas. */
+const topStrip = (page: Page): Promise<string> =>
+  page.locator(canvas).evaluate((element: HTMLCanvasElement) => {
+    const strip = document.createElement('canvas');
+    strip.width = element.width;
+    strip.height = Math.floor(element.height / 5);
+    strip.getContext('2d')?.drawImage(element, 0, 0);
+    return strip.toDataURL();
+  });
+
+const scrollByHero = (page: Page, share: number): Promise<void> =>
+  page.locator(hero).evaluate((element, part) => {
+    window.scrollTo({ top: element.getBoundingClientRect().height * part, behavior: 'instant' });
+  }, share);
+
+test('the dots fill the first screen and dissolve from below while scrolling', async ({ page }) => {
+  await gotoWithCanvas(page);
+  // The picture moves by itself; stand still, so only the scroll changes it.
+  await page.locator(`${hero} [data-hero-toggle]`).press('Enter');
+  await page.waitForTimeout(300);
+
+  const rest = await dots(page);
+  for (const quarter of rest.quarters) expect(quarter).toBeGreaterThan(500);
+  const top = await topStrip(page);
+
+  // The top of the picture is not redrawn differently by a small scroll step.
+  await scrollByHero(page, 0.1);
+  await expect.poll(async () => (await dots(page)).quarters[2]).toBeLessThan(rest.quarters[2] ?? 0);
+  expect(await topStrip(page)).toBe(top);
+
+  await scrollByHero(page, 0.5);
+  await expect.poll(async () => (await dots(page)).lowest).toBeLessThan(0.9);
+});
+
+test('the picture moves by itself, and the pause button stops it', async ({ page }) => {
   test.setTimeout(60_000);
   await gotoWithCanvas(page);
 
   const first = await snapshot(page);
-  await expect.poll(() => snapshot(page), { timeout: 9000 }).not.toBe(first);
+  await expect.poll(() => snapshot(page), { timeout: 2000 }).not.toBe(first);
 
   const toggle = page.locator(`${hero} [data-hero-toggle]`);
   await expect(toggle).toHaveAccessibleName('Pause animation');
@@ -101,7 +155,7 @@ test('the pictures change by themselves, and the pause button stops them', async
 test('the hero never blocks clicks, also with the pointer over it', async ({ page, isMobile }) => {
   await gotoWithCanvas(page);
   if (!isMobile) await page.mouse.move(600, 300);
-  // The intro loader covers the page on a first visit, on purpose; it goes away by itself.
+  // This test does not set introLoader, so helpers.ts marks the loader as seen and nothing covers the page.
   await expect(page.locator('.loader')).toHaveCount(0);
   const hit = await page.locator(`${hero} [data-hero-toggle]`).evaluate((button) => {
     const box = button.getBoundingClientRect();
@@ -153,26 +207,59 @@ test.describe('without JavaScript', () => {
   });
 });
 
-test('largest contentful paint stays under 2.5 s and nothing shifts', async ({ page }) => {
-  await gotoWithCanvas(page);
-  const { lcp, cls } = await page.evaluate(
-    () =>
-      new Promise<{ lcp: number; cls: number }>((resolve) => {
-        let lcp = 0;
-        let cls = 0;
-        new PerformanceObserver((list) => {
-          for (const entry of list.getEntries()) lcp = entry.startTime;
-        }).observe({ type: 'largest-contentful-paint', buffered: true });
-        new PerformanceObserver((list) => {
-          for (const entry of list.getEntries() as (PerformanceEntry & { value: number })[])
-            cls += entry.value;
-        }).observe({ type: 'layout-shift', buffered: true });
-        setTimeout(() => resolve({ lcp, cls }), 200);
-      }),
-  );
-  expect(lcp).toBeGreaterThan(0);
-  expect(lcp).toBeLessThan(2500);
-  expect(cls).toBeLessThan(0.05);
+test.describe('first visit', () => {
+  // The loader covers the page on a first visit; its share of LCP and CLS is part of what is measured.
+  test.use({ introLoader: true });
+
+  test('the hero is ready while the loader still covers it, and the name then comes in', async ({ page }) => {
+    await page.addInitScript(() => {
+      const seen = window as unknown as { coveredWhenReady: boolean };
+      new MutationObserver((_, observer) => {
+        if (!document.querySelector('[data-hero][data-loader-ready]')) return;
+        seen.coveredWhenReady = document.documentElement.hasAttribute('data-loader');
+        observer.disconnect();
+      }).observe(document, { subtree: true, attributeFilter: ['data-loader-ready'] });
+      document.addEventListener('loader:done', () => {
+        // After the listeners of the page, which start the animation.
+        setTimeout(() => {
+          (window as unknown as { nameAnimations: number }).nameAnimations = [
+            ...document.querySelectorAll('#hero-title > span'),
+          ].flatMap((line) => line.getAnimations()).length;
+        }, 0);
+      });
+    });
+    await page.goto('/');
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { nameAnimations?: number }).nameAnimations), {
+        timeout: LOADER_MAX_MS + 3000,
+      })
+      .toBe(2);
+    expect(
+      await page.evaluate(() => (window as unknown as { coveredWhenReady: boolean }).coveredWhenReady),
+    ).toBe(true);
+  });
+
+  test('largest contentful paint stays under 2.5 s and nothing shifts', async ({ page }) => {
+    await gotoWithCanvas(page);
+    const { lcp, cls } = await page.evaluate(
+      () =>
+        new Promise<{ lcp: number; cls: number }>((resolve) => {
+          let lcp = 0;
+          let cls = 0;
+          new PerformanceObserver((list) => {
+            for (const entry of list.getEntries()) lcp = entry.startTime;
+          }).observe({ type: 'largest-contentful-paint', buffered: true });
+          new PerformanceObserver((list) => {
+            for (const entry of list.getEntries() as (PerformanceEntry & { value: number })[])
+              cls += entry.value;
+          }).observe({ type: 'layout-shift', buffered: true });
+          setTimeout(() => resolve({ lcp, cls }), 200);
+        }),
+    );
+    expect(lcp).toBeGreaterThan(0);
+    expect(lcp).toBeLessThan(2500);
+    expect(cls).toBeLessThan(0.05);
+  });
 });
 
 test('every download button points at a PDF that exists and downloads with its file name', async ({
@@ -189,6 +276,85 @@ test('every download button points at a PDF that exists and downloads with its f
       const response = await request.get(href ?? '');
       expect(response.status(), href ?? '').toBe(200);
       expect(response.headers()['content-type']).toContain('pdf');
+    }
+  }
+});
+
+for (const path of ['/', '/id/']) {
+  for (const width of [390, 768, 1440]) {
+    test(`the intro statement starts flush with its column at ${width}px on ${path}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      const statement = page.locator('#about > p');
+      await expect(statement).toBeVisible();
+      await expect(statement).toHaveCSS('text-indent', '0px');
+      // The first character sits on the left edge of the column, also once the lines are split.
+      await expect
+        .poll(() =>
+          statement.evaluate((element) => {
+            const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+            const range = document.createRange();
+            for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+              range.setStart(node, 0);
+              range.setEnd(node, 1);
+              const box = range.getBoundingClientRect();
+              // Skips the screen-reader copy that exists while the line reveal runs.
+              if (box.width > 0 && !node.parentElement?.closest('[data-reveal-original]'))
+                return Math.abs(Math.round(box.left - element.getBoundingClientRect().left));
+            }
+            return -1;
+          }),
+        )
+        .toBeLessThanOrEqual(1);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
+}
+
+test('the info bar never covers the hero text on short screens', async ({ page }) => {
+  for (const path of ['/', '/id/']) {
+    for (const [width, height] of [
+      [360, 640],
+      [390, 664],
+      [1024, 600],
+      [1366, 625],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto(path);
+      const bar = await page.locator('[data-info-bar="compact"]').boundingBox();
+      for (const text of [page.locator('#hero-title'), page.locator('[data-hero] p[data-hero-quiet]')]) {
+        const box = await text.boundingBox();
+        expect((box?.y ?? 0) + (box?.height ?? 0), `${path} at ${width}x${height}`).toBeLessThanOrEqual(
+          bar?.y ?? 0,
+        );
+      }
+    }
+  }
+});
+
+// The panel's cards stand open on the first screen. Ask Harry (48px with its gap) joins them only when the
+// assistant service is up, which it is not here, so leave room for it.
+test('the panel leaves the hero tagline free on short desktop screens', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The panel is hidden on phones');
+  for (const path of ['/', '/id/']) {
+    for (const [width, height] of [
+      [1024, 700],
+      [1280, 720],
+      [1366, 625],
+      [1366, 768],
+      [1440, 900],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto(path);
+      const panel = await page.locator('[data-site-panel]').boundingBox();
+      const tagline = await page.locator('[data-hero] p[data-hero-quiet]').boundingBox();
+      expect(
+        (panel?.y ?? 0) + (panel?.height ?? 0) + 48,
+        `${path} at ${width}x${height}`,
+      ).toBeLessThanOrEqual(tagline?.y ?? 0);
     }
   }
 });

@@ -1,0 +1,56 @@
+---
+/**
+ * Strip of small project pictures under the statement of the About page (T21.13); each links to its case
+ * study and shows the project's name at the pointer.
+ */
+import { Image } from 'astro:assets';
+
+import Label from '@/components/ui/Label.astro';
+import { type Project, thumbnailImage } from '@/lib/content';
+import { contentImage } from '@/lib/content/media';
+import { localizePath, type Locale, UI } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+  projects: { id: string; data: Pick<Project, 'title' | 'images'> }[];
+}
+
+const { locale, projects } = Astro.props;
+/** One line on a wide screen. */
+const MAX = 5;
+const items = projects
+  .flatMap(({ id, data }) => {
+    const image = thumbnailImage(data);
+    return image ? [{ id, title: data.title, image }] : [];
+  })
+  .slice(0, MAX);
+---
+
+{items.length > 0 && (
+  <div class="grid gap-3" data-work-strip>
+    <Label>{UI[locale]['projects.title']}</Label>
+    <ul class="flex flex-wrap gap-1">
+      {items.map(({ id, title, image }, index) => (
+        <li>
+          <a
+            href={localizePath(`/projects/${id}/`, locale)}
+            data-cursor={title}
+            class="group block h-20 w-[30vw] max-w-[7.5rem] overflow-hidden bg-placeholder focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg lg:h-28 lg:max-w-[10.5rem]"
+            data-media
+            style={`--media-delay: ${Math.min(index, 2) * 80}ms`}
+          >
+            <Image
+              src={contentImage(image.src)}
+              alt={title}
+              width={336}
+              height={224}
+              loading="lazy"
+              decoding="async"
+              class="size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-110"
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+)}

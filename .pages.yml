@@ -271,6 +271,24 @@ content:
           - { name: show_on_web, component: showOnWeb }
           - { name: show_on_cv, component: showOnCv }
 
+  - name: organizations
+    label: Organisasi & logo
+    description: 'Nama harus persis sama dengan yang ditulis di Pengalaman, Pendidikan, dan Pelatihan.'
+    type: file
+    path: content/organizations.yaml
+    format: yaml
+    fields:
+      - name: items
+        label: Organisasi
+        type: object
+        list: { collapsible: { collapsed: true, summary: '{id}' } }
+        fields:
+          - { name: id, component: slug }
+          - { name: names, label: Nama (persis seperti di konten), type: string, list: { min: 1 } }
+          - { name: short, label: Nama pendek (bila tanpa logo), type: string }
+          - { name: logo, label: Logo, type: image }
+          - { name: source, label: URL sumber logo, description: Wajib bila ada logo., type: string }
+
   - name: awards
     label: Penghargaan
     type: file
@@ -408,6 +426,22 @@ content:
             label: Kaitan
             description: id pengalaman atau slug proyek yang diceritakan milestone ini (opsional).
             component: optionalSlug
+          - name: image
+            label: Gambar (opsional)
+            description: Isi gambar atau ikon, jangan keduanya.
+            type: object
+            fields:
+              - { name: src, label: Gambar, type: image, required: true }
+              - {
+                  name: alt,
+                  label: Teks alternatif (isi gambar untuk pembaca layar),
+                  component: localized,
+                  required: true,
+                }
+          - name: icon
+            label: Ikon piksel (opsional)
+            type: select
+            options: { values: [briefcase, people, cap, paper, book, trophy, badge, chip, flag] }
 
   - name: cvVariants
     label: Varian CV

@@ -1,9 +1,7 @@
-import { expect, test } from '@playwright/test';
-
 import { localize } from '../../src/lib/content/localize';
 import { PHONE_PATTERN } from '../../src/lib/security/contact';
 import { UI, type UiKey } from '../../src/lib/i18n/ui';
-import { cvVariants, publishedCaseStudies } from './helpers';
+import { expect, test, cvVariants, publishedCaseStudies } from './helpers';
 
 for (const [path, headings] of [
   [

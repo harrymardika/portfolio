@@ -8,27 +8,40 @@ milestones:
     title: { en: Started Informatics, id: Mulai kuliah Informatika }
     subtitle: { en: Universitas Gunadarma, id: Universitas Gunadarma }
     ref: gunadarma
+    icon: cap
 
   - id: idcamp-best-student
     year: 2024
     title: { en: Best Student, id: Best Student }
     subtitle: { en: "IDCamp, 90,000+ applicants", id: "IDCamp, 90.000+ pendaftar" }
     ref: idcamp-best-student
+    image:
+      src: media/projects/bca-stock-lstm/cover.webp
+      alt:
+        en: "Abstract price line made of pixel columns, continuing as a dashed forecast; a drawing, not real prices"
+        id: "Garis harga abstrak dari kolom piksel yang berlanjut sebagai prakiraan putus-putus; ilustrasi, bukan harga asli"
 
   - id: google-student-ambassador
     year: 2025
     title: { en: Google Student Ambassador, id: Google Student Ambassador }
     subtitle: { en: 1 of 800 selected, id: 1 dari 800 terpilih }
     ref: google-student-ambassador
+    icon: flag
 
   - id: director-ml
     year: 2025
     title: { en: Director of ML, id: Director of ML }
     subtitle: { en: GDG on Campus, id: GDG on Campus }
     ref: gdgoc-director-ml
+    icon: people
 
   - id: founder-decklify
     year: 2026
     title: { en: Founder, id: Pendiri }
     subtitle: { en: Decklify, id: Decklify }
     ref: decklify
+    image:
+      src: media/screens/decklify-home.webp
+      alt:
+        en: "Screenshot of the Decklify home page at decklify.id"
+        id: "Tangkapan layar halaman beranda Decklify di decklify.id"

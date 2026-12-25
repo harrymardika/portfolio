@@ -119,8 +119,12 @@ const searchText = [
         data-project-thumbnail
         data-lenis-prevent-horizontal
       >
-        {images.map((image) => (
-          <span data-media class="block h-[120px] w-[180px] shrink-0 bg-placeholder">
+        {images.map((image, index) => (
+          <span
+            data-media
+            class="block h-[120px] w-[180px] shrink-0 bg-placeholder"
+            style={index < 3 ? `--media-delay: ${index * 80}ms` : undefined}
+          >
             <Image
               src={contentImage(image.src)}
               alt=""

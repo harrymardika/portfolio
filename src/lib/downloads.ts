@@ -31,6 +31,14 @@ export function downloadPath(name: string, kind: DownloadKind, locale: Locale): 
   return `/${DOWNLOADS_DIR}/${downloadFileName(name, kind, locale)}`;
 }
 
+/** Folder inside the downloads folder for the page-1 previews of the PDFs (T21.9a). */
+export const PREVIEWS_DIR = 'previews';
+
+/** Preview image of a PDF, e.g. "Harry-Mardika-CV-EN.pdf" → "/downloads/previews/Harry-Mardika-CV-EN.webp". */
+export function previewPath(file: string): string {
+  return `/${DOWNLOADS_DIR}/${PREVIEWS_DIR}/${file.replace(/\.pdf$/, '.webp')}`;
+}
+
 /** The print page a PDF is generated from, e.g. "/id/print/cv/". */
 export function printPath(kind: DownloadKind, locale: Locale): string {
   return localizePath(`/print/${kind}/`, locale);

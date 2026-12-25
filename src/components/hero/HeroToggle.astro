@@ -1,0 +1,31 @@
+---
+/** Pause button of the living halftone (WCAG 2.2.2). hero.ts shows it once the canvas runs. */
+import { type Locale, UI } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+  /** Where it sits. */
+  class?: string;
+}
+
+const { locale, class: className } = Astro.props;
+const t = UI[locale];
+---
+
+<button
+  type="button"
+  hidden
+  data-hero-toggle
+  data-hero-quiet
+  data-pause={t['hero.pause']}
+  data-play={t['hero.play']}
+  aria-label={t['hero.pause']}
+  class:list={[
+    'absolute top-20 right-1 inline-flex min-h-11 min-w-11 items-center justify-center px-3 font-mono text-label text-fg uppercase',
+    className,
+  ]}
+>
+  <span aria-hidden="true">
+    ( <span data-hero-toggle-icon>II</span> )
+  </span>
+</button>

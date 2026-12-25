@@ -3,10 +3,9 @@
  * (MESSAGES_FILE), so these fictional messages never reach the real site.
  */
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
 
 import { UI } from '../../src/lib/i18n/ui';
-import { setTheme } from './helpers';
+import { expect, test, setTheme } from './helpers';
 
 test('the home page shows the messages in file order, with the writer and context @fixture', async ({
   page,
@@ -46,6 +45,28 @@ test('the leave-a-message button opens the form', async ({ page }) => {
   const button = page.locator('#messages').getByRole('link', { name: UI.en['messages.leave'] });
   await expect(button).toHaveAttribute('href', '/messages/');
 });
+
+for (const [path, locale] of [
+  ['/', 'en'],
+  ['/id/', 'id'],
+] as const) {
+  for (const width of [390, 768, 1440]) {
+    test(`the Kind words quote has no first-line indent and the page does not scroll sideways at ${width}px (${locale}) @fixture`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      const section = page.getByRole('region', { name: UI[locale]['nav.section.words'] });
+      const quote = section.locator('blockquote').first();
+      await expect(quote).toBeVisible();
+      expect(await quote.evaluate((element) => getComputedStyle(element).textIndent)).toBe('0px');
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
+}
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`the messages section has no serious accessibility violations (${colorScheme}) @fixture`, async ({
