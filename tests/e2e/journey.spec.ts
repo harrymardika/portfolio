@@ -64,3 +64,35 @@ for (const colorScheme of ['light', 'dark'] as const) {
     expect(serious).toEqual([]);
   });
 }
+
+test('three milestones show a picture with alt text, in EN and in ID', async ({ page }) => {
+  await page.goto('/');
+  const pictures = page.locator(`${rows} > :is(button, div) [data-media] img`);
+  await expect(pictures).toHaveCount(3);
+  const en = await pictures.evaluateAll((imgs) => imgs.map((img) => img.getAttribute('alt') ?? ''));
+  for (const alt of en) expect(alt.trim()).not.toBe('');
+
+  await page.goto('/id/');
+  const idPictures = page.locator(`${rows} > :is(button, div) [data-media] img`);
+  await expect(idPictures).toHaveCount(3);
+  const id = await idPictures.evaluateAll((imgs) => imgs.map((img) => img.getAttribute('alt') ?? ''));
+  for (const [i, alt] of id.entries()) {
+    expect(alt.trim()).not.toBe('');
+    expect(alt).not.toBe(en[i]);
+  }
+});
+
+test('two milestones show a pixel icon instead of a picture', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator(`${rows} > :is(button, div) > svg`)).toHaveCount(2);
+});
+
+test('the journey does not scroll sideways on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.locator('#journey')).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+});

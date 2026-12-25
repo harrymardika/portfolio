@@ -5,6 +5,7 @@
  * MilestoneDetail (Popover API, works without JS).
  */
 import MilestoneDetail from './MilestoneDetail.astro';
+import MilestoneVisual from './MilestoneVisual.astro';
 import Label from '@/components/ui/Label.astro';
 import { localize, stripEmphasis, type Milestone, type MilestoneSource, type Profile } from '@/lib/content';
 import { type Locale, UI } from '@/lib/i18n';
@@ -21,7 +22,8 @@ const title = stripEmphasis(localize(copy.title, locale));
 const rowClass = 'grid w-full gap-x-6 gap-y-3 py-8 text-left md:grid-cols-12 md:items-start md:py-12';
 const yearClass = 'tabular-nums md:col-span-2';
 const titleClass = 'text-statement md:col-span-6';
-const subtitleClass = 'text-lead text-muted md:col-span-4';
+const subtitleClass = 'text-lead text-muted md:col-span-2';
+const visualClass = 'md:col-span-2';
 ---
 
 <section
@@ -55,6 +57,7 @@ const subtitleClass = 'text-lead text-muted md:col-span-4';
               <Label class={yearClass}>{year}</Label>
               <span class={titleClass}>{heading}</span>
               <span class={subtitleClass}>{subtitle}</span>
+              <MilestoneVisual locale={locale} milestone={milestone} class={visualClass} />
               <span class="sr-only">: {t['journey.openDetail']}</span>
             </button>
           ) : (
@@ -62,6 +65,7 @@ const subtitleClass = 'text-lead text-muted md:col-span-4';
               <Label class={yearClass}>{year}</Label>
               <span class={titleClass}>{heading}</span>
               <span class={subtitleClass}>{subtitle}</span>
+              <MilestoneVisual locale={locale} milestone={milestone} class={visualClass} />
             </div>
           )}
           {source && <MilestoneDetail id={popoverId} locale={locale} milestone={milestone} source={source} />}
