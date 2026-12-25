@@ -2,8 +2,8 @@
 /**
  * Home hero (docs/13-v2-fidelity.md, T19.5): a full-screen halftone of the owner's portrait and project
  * pictures, the role and the name as H1 at the bottom left, and the tagline at the bottom right. The
- * compact info bar (69px) that closes the first screen is placed by the page. The HTML holds the static halftone still, which shows
- * without JavaScript and for prefers-reduced-motion; hero.ts adds the animated canvas otherwise.
+ * compact info bar (69px) that closes the first screen is placed by the page. The HTML holds the static halftone still and a
+ * dot pattern, which show without JavaScript and for prefers-reduced-motion; hero.ts adds the animated canvas otherwise.
  * Texts come from profile.yaml and src/lib/i18n/.
  */
 import HalftoneImage from './HalftoneImage.astro';
@@ -44,7 +44,7 @@ const frames = manifest.frames.map((frame) => ({
   data-frames={JSON.stringify(frames)}
   class="ll-container relative isolate -mt-[4.5rem] flex min-h-[max(40rem,calc(100svh-69px))] flex-col justify-end overflow-hidden pt-20 pb-8 lg:pb-10"
 >
-  <div aria-hidden="true" class="hero-still pointer-events-none absolute inset-0 -z-10">
+  <div aria-hidden="true" class="hero-still pointer-events-none absolute inset-0 -z-10 text-fg">
     <div class="absolute top-16 left-1/2 aspect-[4/5] h-[min(72%,143.75vw)] -translate-x-1/2 lg:left-[52%] lg:h-[calc(100%-4rem)]">
       <HalftoneImage variant="hero" class="size-full" />
     </div>
@@ -63,6 +63,7 @@ const frames = manifest.frames.map((frame) => ({
         type="button"
         hidden
         data-hero-toggle
+        data-hero-quiet
         data-pause={t['hero.pause']}
         data-play={t['hero.play']}
         aria-label={t['hero.pause']}
@@ -97,6 +98,16 @@ const frames = manifest.frames.map((frame) => ({
     object-position: top;
   }
 
+  /* A faint dot pattern over the whole screen, as the canvas has around the portrait. */
+  .hero-still::before {
+    position: absolute;
+    inset: 0;
+    content: '';
+    background-image: radial-gradient(circle, currentcolor 0.8px, transparent 1.2px);
+    background-size: 6px 6px;
+    opacity: 0.3;
+  }
+
   :global(html:not(.js)) .hero-still,
   [data-hero-state='static'] .hero-still {
     display: block;
@@ -112,7 +123,8 @@ const frames = manifest.frames.map((frame) => ({
    * The canvas fades its dots behind text; the still gets the same soft patch behind each text block.
    * The patch is a pseudo-element under all text, so one block's shadow never covers another's.
    */
-  [data-hero-quiet] {
+  /* The pause button is left out: it is positioned absolutely. */
+  [data-hero-quiet]:not(button) {
     position: relative;
   }
 

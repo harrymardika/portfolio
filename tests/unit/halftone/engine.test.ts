@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'bun:test';
-import { dissolved } from '../../../src/lib/halftone/dissolve';
 import { CURSOR_RADIUS, disturb, ease } from '../../../src/lib/halftone/disturb';
+import { frontScale, HERO_EDGE } from '../../../src/lib/halftone/front';
 import { CELL, sample } from '../../../src/lib/halftone/grid';
 import { dotLevel, type HalftoneMap } from '../../../src/lib/halftone/level';
 import { placement } from '../../../src/lib/halftone/placement';
+import { bandRow, frontY } from '../../../src/lib/halftone/render';
 import { transition } from '../../../src/lib/halftone/transition';
 
 describe('grid', () => {
@@ -49,23 +50,11 @@ describe('placement', () => {
     expect(placement(0.5, narrow, 'photo')).toEqual({ x: 56, y: 64, width: 288, height: 576 });
   });
 
-  it('ink, wide: 50% wide, capped by 68% of the height, right of the middle', () => {
-    expect(placement(2, wide, 'ink')).toEqual({
-      x: 1440 * 0.56 - (0.5 * 1440) / 2,
-      y: 104,
-      width: 0.5 * 1440,
-      height: (0.5 * 1440) / 2,
-    });
-    const capped = placement(1, wide, 'ink');
-    expect(capped.height).toBeCloseTo(0.68 * 864);
-    expect(capped.x + capped.width).toBeCloseTo(1440 * 0.56 + (0.68 * 864) / 2);
-  });
-
-  it('ink, narrow: 110% wide, centred', () => {
-    const rect = placement(2, narrow, 'ink');
-    expect(rect.width).toBeCloseTo(440);
-    expect(rect.x).toBeCloseTo(-20);
-    expect(rect.y).toBe(112);
+  it('ink: covers the whole box, centred', () => {
+    // A box wider than the picture: full width, cut at top and bottom.
+    expect(placement(1.5, wide, 'ink')).toEqual({ x: 0, y: (864 - 960) / 2, width: 1440, height: 960 });
+    // A box taller than the picture: full height, cut left and right.
+    expect(placement(1.5, narrow, 'ink')).toEqual({ x: (400 - 1200) / 2, y: 0, width: 1200, height: 800 });
   });
 });
 
@@ -126,17 +115,31 @@ describe('disturbance', () => {
   });
 });
 
-describe('dissolve', () => {
-  const count = (y: number, scrolled: number): number =>
-    Array.from({ length: 500 }, (_, col) => dissolved(col, 1, y, 800, scrolled)).filter(Boolean).length;
+describe('scroll front', () => {
+  const total = (y: number, scrolled: number): number => {
+    let sum = 0;
+    for (let col = 0; col < 500; col++) sum += frontScale(col, 1, frontY(800, scrolled) - y, HERO_EDGE, 1);
+    return sum / 500;
+  };
 
-  it('keeps every dot before scrolling and above the front', () => {
-    expect(count(799, 0)).toBe(0);
-    expect(count(10, 400)).toBe(0);
+  it('keeps every dot whole before scrolling and above the front', () => {
+    expect(total(800, 0)).toBe(1);
+    expect(total(10, 400)).toBe(1);
   });
 
-  it('drops more dots lower down, and reaches higher with more scroll', () => {
-    expect(count(790, 400)).toBeGreaterThan(count(600, 400));
-    expect(count(400, 800)).toBeGreaterThan(count(400, 300));
+  it('shrinks dots more lower down, and reaches higher with more scroll', () => {
+    expect(total(600, 400)).toBeGreaterThan(total(700, 400));
+    expect(total(400, 300)).toBeGreaterThan(total(400, 500));
+  });
+
+  it('leaves the lower part empty after half a screen of scroll', () => {
+    expect(total(660, 400)).toBe(0);
+  });
+
+  it('only redraws rows from the first one a dot can shrink in', () => {
+    expect(bandRow(800, 0, 6)).toBe(133);
+    const row = bandRow(800, 400, 6);
+    expect(total((row - 0.5) * 6, 400)).toBe(1);
+    expect(bandRow(800, 800, 6)).toBe(0);
   });
 });

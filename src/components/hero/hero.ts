@@ -5,7 +5,28 @@
  * and marks the section with `data-loader-ready`, which the intro loader waits for (src/lib/loader).
  */
 import { createPlayer, type Player, type Rect, type Tone } from '@/lib/halftone';
-import { REDUCED_MOTION } from '@/lib/motion/env';
+import { REDUCED_MOTION, whenLoaderDone } from '@/lib/motion/env';
+
+/**
+ * The lines of the name come in one after the other as the intro loader leaves. Only on a load that
+ * shows the loader, and without a hidden state in CSS: the lines are visible unless this runs.
+ */
+function revealName(hero: HTMLElement): void {
+  if (!document.documentElement.hasAttribute('data-loader')) return;
+  const lines = hero.querySelectorAll('#hero-title > span');
+  void whenLoaderDone().then(() => {
+    if (window.matchMedia(REDUCED_MOTION).matches) return;
+    lines.forEach((line, i) => {
+      line.animate(
+        [
+          { opacity: 0, transform: 'translateY(0.35em)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 700, delay: i * 120, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' },
+      );
+    });
+  });
+}
 
 function mount(hero: HTMLElement): void {
   const field = hero.querySelector<HTMLElement>('[data-hero-field]');
@@ -37,8 +58,10 @@ function mount(hero: HTMLElement): void {
 
   const quiet = (): Rect[] => {
     const origin = field.getBoundingClientRect();
-    return [...hero.querySelectorAll('[data-hero-quiet]')].map((element) => {
+    return [...hero.querySelectorAll('[data-hero-quiet]')].flatMap((element) => {
       const box = element.getBoundingClientRect();
+      // A hidden element has no box; it must not fade the corner of the picture.
+      if (box.width === 0) return [];
       return { x: box.x - origin.x, y: box.y - origin.y, width: box.width, height: box.height };
     });
   };
@@ -67,15 +90,17 @@ function mount(hero: HTMLElement): void {
   const start = (): void => {
     // The preference may have changed while waiting.
     if (reduce.matches || player) return;
+    // Shown before the player measures the page, so the dots behind the button are faded too.
+    toggle.hidden = frames.length < 2;
+    setLabel(false);
     player = createPlayer(field, {
       frames,
       quiet,
       dissolve: true,
+      holdUntil: whenLoaderDone(),
       cursorTarget: hero,
       onReady: () => {
         hero.dataset['heroState'] = 'canvas';
-        toggle.hidden = frames.length < 2;
-        setLabel(false);
         ready();
       },
       onError: showStill,
@@ -90,4 +115,7 @@ function mount(hero: HTMLElement): void {
 }
 
 const hero = document.querySelector<HTMLElement>('[data-hero]');
-if (hero) mount(hero);
+if (hero) {
+  revealName(hero);
+  mount(hero);
+}

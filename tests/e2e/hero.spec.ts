@@ -81,6 +81,55 @@ test('one decorative canvas draws the halftone and announces hero:ready once', a
   expect(painted).toBeGreaterThan(1000);
 });
 
+/** Drawn pixels per quarter of the canvas, and the lowest drawn pixel as a share of its height. */
+const dots = (page: Page): Promise<{ quarters: number[]; lowest: number }> =>
+  page.locator(canvas).evaluate((element: HTMLCanvasElement) => {
+    const { width, height } = element;
+    const data = element.getContext('2d')?.getImageData(0, 0, width, height).data ?? [];
+    const quarters = [0, 0, 0, 0];
+    let lowest = 0;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (!data[(y * width + x) * 4 + 3]) continue;
+        const quarter = (y < height / 2 ? 0 : 2) + (x < width / 2 ? 0 : 1);
+        quarters[quarter] = (quarters[quarter] ?? 0) + 1;
+        lowest = y / height;
+      }
+    }
+    return { quarters, lowest };
+  });
+
+/** The pixels of the top fifth of the canvas. */
+const topStrip = (page: Page): Promise<string> =>
+  page.locator(canvas).evaluate((element: HTMLCanvasElement) => {
+    const strip = document.createElement('canvas');
+    strip.width = element.width;
+    strip.height = Math.floor(element.height / 5);
+    strip.getContext('2d')?.drawImage(element, 0, 0);
+    return strip.toDataURL();
+  });
+
+const scrollByHero = (page: Page, share: number): Promise<void> =>
+  page.locator(hero).evaluate((element, part) => {
+    window.scrollTo({ top: element.getBoundingClientRect().height * part, behavior: 'instant' });
+  }, share);
+
+test('the dots fill the first screen and dissolve from below while scrolling', async ({ page }) => {
+  await gotoWithCanvas(page);
+
+  const rest = await dots(page);
+  for (const quarter of rest.quarters) expect(quarter).toBeGreaterThan(500);
+  const top = await topStrip(page);
+
+  // The top of the picture is not redrawn differently by a small scroll step.
+  await scrollByHero(page, 0.1);
+  await expect.poll(async () => (await dots(page)).quarters[2]).toBeLessThan(rest.quarters[2] ?? 0);
+  expect(await topStrip(page)).toBe(top);
+
+  await scrollByHero(page, 0.5);
+  await expect.poll(async () => (await dots(page)).lowest).toBeLessThan(0.9);
+});
+
 test('the pictures change by themselves, and the pause button stops them', async ({ page }) => {
   test.setTimeout(60_000);
   await gotoWithCanvas(page);
@@ -157,6 +206,32 @@ test.describe('without JavaScript', () => {
 test.describe('first visit', () => {
   // The loader covers the page on a first visit; its share of LCP and CLS is part of what is measured.
   test.use({ introLoader: true });
+
+  test('the hero is ready while the loader still covers it, and the name then comes in', async ({ page }) => {
+    await page.addInitScript(() => {
+      const seen = window as unknown as { coveredWhenReady: boolean };
+      new MutationObserver((_, observer) => {
+        if (!document.querySelector('[data-hero][data-loader-ready]')) return;
+        seen.coveredWhenReady = document.documentElement.hasAttribute('data-loader');
+        observer.disconnect();
+      }).observe(document, { subtree: true, attributeFilter: ['data-loader-ready'] });
+      document.addEventListener('loader:done', () => {
+        // After the listeners of the page, which start the animation.
+        setTimeout(() => {
+          (window as unknown as { nameAnimations: number }).nameAnimations = [
+            ...document.querySelectorAll('#hero-title > span'),
+          ].flatMap((line) => line.getAnimations()).length;
+        }, 0);
+      });
+    });
+    await page.goto('/');
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { nameAnimations?: number }).nameAnimations))
+      .toBe(2);
+    expect(
+      await page.evaluate(() => (window as unknown as { coveredWhenReady: boolean }).coveredWhenReady),
+    ).toBe(true);
+  });
 
   test('largest contentful paint stays under 2.5 s and nothing shifts', async ({ page }) => {
     await gotoWithCanvas(page);
