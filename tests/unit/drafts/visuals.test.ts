@@ -51,20 +51,23 @@ const README = `# Plant doctor\n${'Leaf photos are resized and classified by a C
 
 const pictures: Pictures = {
   motif: 'class-grid',
-  coverLabel: 'Leaf diseases',
-  diagramLabel: 'From photo to answer',
+  coverLabel: 'leaf diseases',
+  diagramLabel: 'from photo to answer',
   steps: [
-    { label: 'Leaf photo', note: '' },
-    { label: 'Resize', note: 'same size for all' },
+    { label: 'leaf photo', note: '' },
+    { label: 'resize', note: 'same size for all' },
     { label: 'CNN', note: '12 diseases' },
     { label: 'FastAPI', note: '' },
-    { label: 'Web demo', note: '' },
+    { label: 'web demo', note: '' },
   ],
   outcomes: [
-    { en: 'A web demo', id: 'Demo web' },
+    { en: 'a web demo', id: 'demo web' },
     { en: '12 diseases recognized', id: '12 penyakit dikenali' },
   ],
 };
+
+/** What the pictures may refer to. */
+const facts = { source: README, toolNames: ['Docker', 'FastAPI'] };
 
 const provider = (answers: unknown[], prompts: string[] = []): Provider => ({
   name: 'Fake',
@@ -77,14 +80,31 @@ const provider = (answers: unknown[], prompts: string[] = []): Provider => ({
   },
 });
 const generate = (providers: Provider[]) =>
-  generatePictures(providers, renderCaseStudy(draft, singleCandidate(repo)), README);
+  generatePictures(providers, renderCaseStudy(draft, singleCandidate(repo)), facts);
 
 describe('unsupported', () => {
-  it('names numbers and product names the text does not contain, and ignores plain words', () => {
-    expect(unsupported('YOLOv8 at 99% on FastAPI, quickly', README)).toEqual(['YOLOv8', '99']);
-    expect(unsupported('CNN for 12 diseases, 94.2%', README)).toEqual([]);
-    // Whole numbers only: 94.2 does not support 4.2, nor 12 support 2.
-    expect(unsupported('4.2 and 2', README)).toEqual(['4.2', '2']);
+  const check = (value: string, locale: 'en' | 'id' = 'en') => unsupported(value, locale, facts);
+
+  it('finds numbers and names the README does not contain, and ignores plain words', () => {
+    expect(check('YOLOv8 at 99% on FastAPI, quickly')).toEqual(['99', 'YOLOv8']);
+    expect(check('CNN for 12 diseases, 94.2%')).toEqual([]);
+    expect(check('Redis cache')).toEqual(['Redis']);
+    // Whole numbers only: 94.2 does not support 4.2 or 2.
+    expect(check('4.2 and 2')).toEqual(['4.2', '2']);
+  });
+
+  it('finds a known tool in lower case and a number written as a word', () => {
+    expect(check('docker image')).toEqual(['Docker']);
+    expect(check('three models')).toEqual(['three']);
+    expect(check('tiga model', 'id')).toEqual(['tiga']);
+  });
+
+  it('reads the numbers of both languages', () => {
+    expect(check('akurasi 94,2%', 'id')).toEqual([]);
+    expect(check('akurasi 99,9%', 'id')).toEqual(['99.9']);
+    const source = { source: 'Trained on 1,600 images, 2.500 citra uji.', toolNames: [] };
+    expect(unsupported('1.600 citra dan 2.500 lagi', 'id', source)).toEqual([]);
+    expect(unsupported('1600 and 2,500 images', 'en', source)).toEqual([]);
   });
 });
 
@@ -104,11 +124,43 @@ describe('generatePictures', () => {
     const invented = { ...pictures, coverLabel: 'YOLOv8, 99% right' };
     const result = await generate([provider([invented, pictures], prompts)]);
     expect(result.pictures).toEqual(pictures);
-    expect(result.failures).toEqual(['Fake: pictures not usable (not in the text: YOLOv8, 99)']);
-    expect(prompts[1]).toContain('not in the text: YOLOv8, 99');
+    expect(result.failures).toEqual(['Fake: pictures not usable (not in the text: 99, YOLOv8)']);
+    expect(prompts[1]).toContain('not in the text: 99, YOLOv8');
 
     const long = { ...pictures, coverLabel: 'x'.repeat(25) };
     expect((await generate([provider([long, pictures])])).pictures).toEqual(pictures);
+  });
+
+  it('holds the Indonesian texts to the README, too', async () => {
+    const second = pictures.outcomes[1];
+    for (const [outcome, reason] of [
+      [{ en: 'a web demo', id: 'dipakai 50.000 orang' }, 'not in the text: 50000'],
+      [{ en: 'a web demo', id: 'dengan TensorFlow' }, 'not in the text: TensorFlow'],
+      [{ en: 'a web demo', id: 'demo untuk 12 penyakit' }, 'other numbers in Indonesian'],
+      [{ en: '94.2% right', id: '94.2% benar' }, 'separator of the other language'],
+    ] as const) {
+      const answer = { ...pictures, outcomes: [outcome, second] };
+      const result = await generate([provider([answer, answer])]);
+      expect(result.pictures, reason).toBeNull();
+      expect(result.failures[0]).toContain(reason);
+    }
+  });
+
+  it('does not take a number from the draft that the README does not have', async () => {
+    const answer = { ...pictures, coverLabel: '99.1% accuracy' };
+    const study = 'The model reaches 99.1% accuracy.';
+    expect((await generatePictures([provider([answer, answer])], study, facts)).pictures).toBeNull();
+  });
+
+  it('keeps decimals out of the steps, cleans line breaks, and never logs text of the answer', async () => {
+    const decimal = { ...pictures, steps: [...pictures.steps.slice(1), { label: 'over 94.2', note: '' }] };
+    const result = await generate([provider([decimal, { ...pictures, coverLabel: 'leaf\n diseases' }])]);
+    expect(result.failures[0]).toContain('a step has a decimal or a version');
+    expect(result.pictures?.coverLabel).toBe('leaf diseases');
+
+    const injected = { ...pictures, 'x\n::error::injected': 1 };
+    const { failures } = await generate([provider([injected, injected])]);
+    expect(failures.join()).not.toContain('injected');
   });
 
   it('rejects markup, moves to the next provider, and gives up with null', async () => {
@@ -141,7 +193,7 @@ describe('buildVisuals', () => {
     expect(result?.type).toBe('list');
     expect(result?.items.map((item) => item.label)).toEqual(['A web demo', '12 diseases recognized']);
     expect(pictureImages('plant-doctor', plain, pictures)[2]?.alt.id).toBe(
-      'Daftar hasil: Demo web, 12 penyakit dikenali',
+      'Daftar hasil: demo web, 12 penyakit dikenali',
     );
   });
 
@@ -171,7 +223,7 @@ describe('a draft with pictures', () => {
         warn: () => {},
         today: () => '2026-12-25',
       },
-      pictureProviders,
+      { providers: pictureProviders, toolNames: [] },
     );
     return published[0];
   };
@@ -180,7 +232,7 @@ describe('a draft with pictures', () => {
     const item = await run([provider([pictures])]);
     const { images } = projectSchema.parse(parseFrontmatter(item?.pictures?.markdown ?? '').data);
     expect(images.map((image) => image.kind)).toEqual(['cover', 'diagram', 'result']);
-    expect(images[1]?.alt.en).toStartWith('Diagram: Leaf photo → Resize (same size for all)');
+    expect(images[1]?.alt.en).toStartWith('Diagram: Leaf photo → Resize (same size for all) → CNN');
     expect(images[2]?.alt).toEqual({
       en: 'Bars: test accuracy 94.2%',
       id: 'Diagram batang: akurasi uji 94,2%',

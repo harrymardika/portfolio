@@ -49,10 +49,35 @@ function sh(command: string[], input?: string): string {
   });
   if (result.exitCode !== 0) {
     throw new Error(
-      `${command.slice(0, 3).join(' ')} failed: ${result.stderr.toString().trim().slice(0, 500)}`,
+      `${command.slice(0, 3).join(' ')} failed: ${result.stderr.toString().trim().slice(-500)}`,
     );
   }
   return result.stdout.toString();
+}
+
+/** A workflow annotation. Escaped, so text from a tool or a model cannot start a workflow command. */
+function warn(message: string): void {
+  const escaped = message.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+  console.log(`::warning::${escaped}`);
+}
+
+/** Tools the site knows by name; a picture may only mention one that the README mentions, too. */
+async function toolNames(): Promise<string[]> {
+  const { groups } = load(await readFile(join(ROOT, 'content/skills.yaml'), 'utf8')) as {
+    groups: { items: { en: string }[] }[];
+  };
+  const files = (await readdir(PROJECTS)).filter((name) => name.endsWith('.md'));
+  const tags = await Promise.all(
+    files.map(async (name) => {
+      const { data } = parseFrontmatter(await readFile(join(PROJECTS, name), 'utf8'));
+      return (data as { tags?: string[] }).tags ?? [];
+    }),
+  );
+  const skills = groups.flatMap((group) => group.items.flatMap((item) => item.en.split(/[/(),]/)));
+  // Shorter names (Go, C++) are also ordinary words or letters; with a capital they are checked anyway.
+  return [...new Set([...skills, ...tags.flat()].map((name) => name.trim()))].filter(
+    (name) => name.length > 3,
+  );
 }
 
 const config = githubConfigSchema.parse(
@@ -84,8 +109,8 @@ function prBody(draft: PublishedDraft, withPictures: boolean): string {
       : `**${links}**, ditulis oleh ${draft.provider} (\`${draft.model}\`) pada ${draft.date} dari README repo`;
   const folder = `content/media/projects/${draft.slug}`;
   const pictures = withPictures
-    ? `- [ ] Tiga gambar di \`${folder}/\` (tab *Files changed*): langkah di diagram dan daftar hasil sesuai kenyataan. Kata-katanya dari AI; angka dan nama alat sudah dicocokkan dengan README. Untuk mengubah: sunting \`visuals.yaml\`, lalu \`bun run visuals ${draft.slug}\`.`
-    : `- [ ] **Gambar belum ada.** Buat \`${folder}/visuals.yaml\` lalu \`bun run visuals\` (docs/04); tes menolak studi kasus terbit tanpa gambar.`;
+    ? `- [ ] Tiga gambar di \`${folder}/\` (tab *Files changed*): langkah di diagram dan daftar hasil sesuai kenyataan. Kata-katanya dari AI. Angka dan kata berhuruf besar (nama) sudah dicek ada di README; kata lain, dan apakah nama itu dipakai dengan benar, belum. Untuk mengubah: sunting \`visuals.yaml\` **dan** \`alt\` di \`images\` studi kasusnya, lalu \`bun run visuals ${draft.slug}\`.`
+    : `- [ ] **Gambar belum ada.** Buat \`${folder}/visuals.yaml\` lalu \`bun run visuals ${draft.slug}\`, dan daftarkan ketiganya dengan \`alt\` di \`images\` pada frontmatter (docs/04); tes menolak studi kasus terbit tanpa gambar.`;
   return `Draf studi kasus otomatis untuk ${source}. File: \`content/projects/${draft.slug}.md\` dan terjemahannya \`content/projects/id/${draft.slug}.md\`.
 ${dropped}
 **Merge PR ini = studi kasus langsung tayang** di situs (±20 menit setelah merge). Sebelum merge:
@@ -112,7 +137,7 @@ async function writePictures(draft: PublishedDraft, file: string): Promise<boole
     sh(['bun', 'test', 'tests/unit/content', 'tests/unit/visuals']);
     return true;
   } catch (error) {
-    console.log(`::warning::drafts: ${draft.name}: no pictures (${(error as Error).message})`);
+    warn(`drafts: ${draft.name}: no pictures (${(error as Error).message})`);
     await rm(dirname(visuals), { recursive: true, force: true });
     await writeFile(file, draft.markdown);
     return false;
@@ -222,16 +247,19 @@ const io: RunIO = {
         .split('\n')
         .flatMap((line) => (line.includes('refs/heads/') ? [line.split('refs/heads/')[1] ?? ''] : []));
     } catch (error) {
-      console.log(`::warning::drafts: could not list draft branches (${(error as Error).message})`);
+      warn(`drafts: could not list draft branches (${(error as Error).message})`);
       return [];
     }
   },
   publish,
   log: (message) => console.log(message),
-  warn: (message) => console.log(`::warning::${message}`),
+  warn,
   today: () => new Date().toISOString().slice(0, 10),
 };
-const summary = await runDrafts(config, providers, io, pictureProviders);
+const summary = await runDrafts(config, providers, io, {
+  providers: pictureProviders,
+  toolNames: await toolNames(),
+});
 if (providers.length === 0) {
   console.log(
     '::warning::drafts: set DRAFT_GEMINI_API_KEY and/or DRAFT_GROQ_API_KEY as repository secrets (ADR 0015)',

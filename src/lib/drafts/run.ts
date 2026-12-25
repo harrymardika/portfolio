@@ -46,6 +46,13 @@ export interface PublishedDraft {
   readonly droppedMetrics: number;
 }
 
+/** How the words of the pictures are written and checked (visuals.ts). */
+export interface PictureOptions {
+  readonly providers: readonly Provider[];
+  /** Tools the site knows by name: the skills and the tags of the published projects. */
+  readonly toolNames: readonly string[];
+}
+
 export interface RunSummary {
   readonly drafted: string[];
   readonly skipped: { repo: string; reason: string }[];
@@ -55,7 +62,7 @@ export async function runDrafts(
   config: GithubConfig,
   providers: readonly Provider[],
   io: RunIO,
-  pictureProviders: readonly Provider[] = [],
+  pictures: PictureOptions = { providers: [], toolNames: [] },
 ): Promise<RunSummary> {
   const summary: RunSummary = { drafted: [], skipped: [] };
   if (providers.length === 0) {
@@ -70,7 +77,7 @@ export async function runDrafts(
 
   for (const candidate of candidates) {
     try {
-      const outcome = await draftOne(candidate, providers, io, pictureProviders);
+      const outcome = await draftOne(candidate, providers, io, pictures);
       if (outcome === true) summary.drafted.push(candidate.slug);
       else summary.skipped.push({ repo: candidate.name, reason: outcome });
     } catch (error) {
@@ -95,12 +102,16 @@ async function fetchReadmes(candidate: DraftCandidate, io: RunIO): Promise<Readm
   });
 }
 
+/** The metadata that counts as a fact, next to the README. */
+const describeRepo = (repo: ApiRepo): string =>
+  [repo.name, repo.description, repo.language, ...repo.topics].filter(Boolean).join(', ');
+
 /** Draft and publish one project; returns true, or the reason it was skipped. */
 async function draftOne(
   candidate: DraftCandidate,
   providers: readonly Provider[],
   io: RunIO,
-  pictureProviders: readonly Provider[],
+  pictureOptions: PictureOptions,
 ): Promise<true | string> {
   const readmes = await fetchReadmes(candidate, io);
   if (readmes.map((readme) => readme.text.trim()).join('').length < 200)
@@ -112,7 +123,10 @@ async function draftOne(
   // Ground numbers in the part of the READMEs the model actually read.
   const draft = groundMetrics(result.draft, read);
   const markdown = renderCaseStudy(draft, candidate);
-  const { pictures, failures } = await generatePictures(pictureProviders, markdown, read);
+  const { pictures, failures } = await generatePictures(pictureOptions.providers, markdown, {
+    source: [read, ...candidate.repos.map(describeRepo)].join('\n\n'),
+    toolNames: pictureOptions.toolNames,
+  });
   for (const failure of failures) io.warn(`drafts: ${candidate.name}: ${failure}`);
   await io.publish({
     slug: candidate.slug,

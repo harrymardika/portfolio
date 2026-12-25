@@ -20,7 +20,7 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
     // Not part of `bun run verify`: they need more browsers (docs/05-coding-standards.md).
-    ...(process.env['E2E_ALL_BROWSERS']
+    ...(process.env['E2E_ALL_BROWSERS'] === '1'
       ? [
           { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
           { name: 'safari', use: { ...devices['Desktop Safari'] } },
