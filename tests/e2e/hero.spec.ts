@@ -273,3 +273,37 @@ test('every download button points at a PDF that exists and downloads with its f
     }
   }
 });
+
+for (const path of ['/', '/id/']) {
+  for (const width of [390, 768, 1440]) {
+    test(`the intro statement starts flush with its column at ${width}px on ${path}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      const statement = page.locator('#about > p');
+      await expect(statement).toBeVisible();
+      await expect(statement).toHaveCSS('text-indent', '0px');
+      // The first character sits on the left edge of the column, also once the lines are split.
+      await expect
+        .poll(() =>
+          statement.evaluate((element) => {
+            const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+            const range = document.createRange();
+            for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+              range.setStart(node, 0);
+              range.setEnd(node, 1);
+              const box = range.getBoundingClientRect();
+              // Skips the screen-reader copy that exists while the line reveal runs.
+              if (box.width > 0 && !node.parentElement?.closest('[data-reveal-original]'))
+                return Math.abs(Math.round(box.left - element.getBoundingClientRect().left));
+            }
+            return -1;
+          }),
+        )
+        .toBeLessThanOrEqual(1);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
+}
