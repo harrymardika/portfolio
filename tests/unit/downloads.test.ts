@@ -5,6 +5,7 @@ import {
   downloadFileName,
   downloadPath,
   fileSlug,
+  previewPath,
   printPath,
   variantDownloads,
 } from '@/lib/downloads';
@@ -21,6 +22,10 @@ describe('downloads', () => {
     expect(downloadPath('Harry Mardika', 'cv', 'id')).toBe('/downloads/Harry-Mardika-CV-ID.pdf');
     expect(printPath('cv', 'en')).toBe('/print/cv/');
     expect(printPath('portfolio', 'id')).toBe('/id/print/portfolio/');
+  });
+
+  it('points at the preview image of a PDF', () => {
+    expect(previewPath('Harry-Mardika-CV-EN.pdf')).toBe('/downloads/previews/Harry-Mardika-CV-EN.webp');
   });
 
   it('lists each kind in each locale', () => {

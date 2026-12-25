@@ -9,7 +9,7 @@ import { getImage } from 'astro:assets';
 
 import HalftoneImage from '@/components/hero/HalftoneImage.astro';
 import { contentImage } from '@/lib/content/media';
-import { downloadPath } from '@/lib/downloads';
+import { downloadFileName, downloadPath, previewPath } from '@/lib/downloads';
 import { localizePath, type Locale, UI } from '@/lib/i18n';
 
 interface Props {
@@ -29,8 +29,17 @@ const avatar = await getImage({
   fit: 'cover',
   format: 'webp',
 });
-const darkCard =
-  'flex min-h-11 items-center justify-between gap-2 rounded-[4px] bg-[color-mix(in_srgb,var(--pill)_80%,transparent)] px-3 font-mono text-label text-fg uppercase backdrop-blur-[4px] transition hover:brightness-125';
+// Flyout preview of a PDF's first page (T21.9b). It is display:none until its card is hovered or focused,
+// so the image is fetched only then. It sits to the left of the card and does not change the stack's height.
+// The CV's first page is A4 portrait and the portfolio's is landscape, so each gets a box of its own shape.
+const previewClass =
+  'pointer-events-none absolute right-[calc(100%+0.5rem)] bottom-0 hidden max-w-none border border-line bg-placeholder group-hover:block group-focus-visible:block';
+const cardBase =
+  'flex min-h-11 items-center justify-between gap-2 rounded-[4px] bg-[color-mix(in_srgb,var(--pill)_80%,transparent)] px-3 font-mono text-label text-fg uppercase backdrop-blur-[4px] transition';
+const darkCard = `${cardBase} hover:brightness-125`;
+// Cards with a preview change their background on hover instead: a filter, or the global link fade, would
+// also wash out the preview.
+const previewCard = `${cardBase} group relative hover:bg-pill hover:opacity-100`;
 ---
 
 <aside
@@ -70,14 +79,30 @@ const darkCard =
     </div>
   </details>
 
-  <a href={downloadPath(name, 'cv', locale)} download data-download="cv" class={`${darkCard}`}>
+  <a href={downloadPath(name, 'cv', locale)} download data-download="cv" class={previewCard}>
     <span>{t['download.cv']}</span>
     <span aria-hidden="true">( + )</span>
+    <img
+      src={previewPath(downloadFileName(name, 'cv', locale))}
+      width="144"
+      height="204"
+      alt=""
+      loading="lazy"
+      class={`${previewClass} h-[204px] w-36`}
+    />
   </a>
 
-  <a href={downloadPath(name, 'portfolio', locale)} download data-download="portfolio" class={`${darkCard}`}>
+  <a href={downloadPath(name, 'portfolio', locale)} download data-download="portfolio" class={previewCard}>
     <span>{t['download.portfolio']}</span>
     <span aria-hidden="true">( + )</span>
+    <img
+      src={previewPath(downloadFileName(name, 'portfolio', locale))}
+      width="240"
+      height="170"
+      alt=""
+      loading="lazy"
+      class={`${previewClass} h-[170px] w-60`}
+    />
   </a>
 
   <button type="button" hidden data-ask-open class={`${darkCard} w-full [&[hidden]]:hidden`}>

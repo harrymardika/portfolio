@@ -206,6 +206,122 @@ test('the side panel is a stack of cards with leaving a message last', async ({ 
   await expect(panel.getByText('Downloads')).toHaveCount(0);
 });
 
+test('the CV and Portfolio cards show a page-1 preview on hover and keyboard focus', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The panel is hidden on phones; its items are in the menu');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const panel = page.locator('[data-site-panel]');
+  const height = async () => (await panel.boundingBox())?.height ?? 0;
+
+  await page.mouse.move(400, 500);
+  for (const kind of ['cv', 'portfolio'] as const) {
+    const card = panel.locator(`[data-download="${kind}"]`);
+    const preview = card.locator('img');
+    await expect(preview, `${kind} at rest`).toBeHidden();
+    const rest = await height();
+
+    await card.hover();
+    await expect(preview, `${kind} on hover`).toBeVisible();
+    expect(await height(), `${kind} stack while hovered`).toBe(rest);
+
+    await page.mouse.move(400, 500);
+    await expect(preview, `${kind} after hover`).toBeHidden();
+
+    await card.focus();
+    await expect(preview, `${kind} on focus`).toBeVisible();
+    expect(await height(), `${kind} stack while focused`).toBe(rest);
+  }
+});
+
+test('the preview of each card stays inside the viewport at 1440x900 and 1024x700', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The panel is hidden on phones');
+  for (const [width, height] of [
+    [1440, 900],
+    [1024, 700],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    for (const kind of ['cv', 'portfolio'] as const) {
+      const card = page.locator(`[data-site-panel] [data-download="${kind}"]`);
+      await card.hover();
+      const box = await card.locator('img').boundingBox();
+      expect(box, `${kind} at ${width}x${height}`).not.toBeNull();
+      expect(box?.x ?? -1, `${kind} left at ${width}x${height}`).toBeGreaterThanOrEqual(0);
+      expect(box?.y ?? -1, `${kind} top at ${width}x${height}`).toBeGreaterThanOrEqual(0);
+      expect((box?.x ?? 0) + (box?.width ?? 0), `${kind} right`).toBeLessThanOrEqual(width);
+      expect((box?.y ?? 0) + (box?.height ?? 0), `${kind} bottom`).toBeLessThanOrEqual(height);
+    }
+  }
+});
+
+test('each preview is opaque and has the shape of its PDF page', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The panel is hidden on phones');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  for (const kind of ['cv', 'portfolio'] as const) {
+    const card = page.locator(`[data-site-panel] [data-download="${kind}"]`);
+    await card.hover();
+    await expect(card, kind).toHaveCSS('opacity', '1');
+    const img = card.locator('img');
+    await expect
+      .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth), { message: kind })
+      .toBeGreaterThan(0);
+    const ratios = await img.evaluate((el: HTMLImageElement) => ({
+      box: el.clientWidth / el.clientHeight,
+      page: el.naturalWidth / el.naturalHeight,
+    }));
+    expect(Math.abs(ratios.box - ratios.page), kind).toBeLessThan(0.03);
+  }
+});
+
+test('the preview images are lazy, have empty alt text, and show the PDF they stand for', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The panel is hidden on phones');
+  await page.goto('/');
+  for (const kind of ['cv', 'portfolio'] as const) {
+    const card = page.locator(`[data-site-panel] [data-download="${kind}"]`);
+    const href = (await card.getAttribute('href')) ?? '';
+    expect(href, kind).toMatch(/\.pdf$/);
+    await expect(card, kind).toHaveAttribute('download', '');
+    const img = card.locator('img');
+    await expect(img, kind).toHaveAttribute('alt', '');
+    await expect(img, kind).toHaveAttribute('loading', 'lazy');
+    await expect(img, kind).toHaveAttribute(
+      'src',
+      href.replace('/downloads/', '/downloads/previews/').replace(/\.pdf$/, '.webp'),
+    );
+  }
+});
+
+test('the previews stay hidden while the panel is folded and show once it opens', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The panel is hidden on phones');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const panel = page.locator('[data-site-panel]');
+  await page.evaluate(() => window.scrollTo({ top: 1200, behavior: 'instant' }));
+  await page.mouse.move(400, 500);
+  await expect.poll(async () => (await panel.boundingBox())?.height ?? 0).toBeLessThan(60);
+  for (const kind of ['cv', 'portfolio'] as const) {
+    await expect(panel.locator(`[data-download="${kind}"] img`), kind).toBeHidden();
+  }
+
+  await panel.getByRole('link', { name: 'Get in touch' }).hover();
+  await expect.poll(async () => (await panel.boundingBox())?.height ?? 0).toBeGreaterThan(200);
+  await panel.locator('[data-download="cv"]').hover();
+  await expect(panel.locator('[data-download="cv"] img')).toBeVisible();
+});
+
 test('the pill and side panel do not cover the name or tagline on small desktops', async ({
   page,
   isMobile,
