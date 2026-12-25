@@ -1,0 +1,24 @@
+---
+/** A category's 8×8 pixel icon in the current text color; decorative, so the label beside it names it. */
+import { gridPath } from '@/lib/brand/logo';
+import { CATEGORY_ICONS } from '@/lib/category-icons';
+import type { CategoryIcon } from '@/lib/category-icon-names';
+
+interface Props {
+  icon: CategoryIcon;
+  class?: string;
+}
+
+const { icon, class: className } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 8 8"
+  class:list={['shrink-0', className]}
+  fill="currentColor"
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d={gridPath(CATEGORY_ICONS[icon])}></path>
+</svg>
