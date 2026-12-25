@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { findOrganization } from '@/lib/content';
+import { findOrganization, organizationNames } from '@/lib/content';
 import { milestoneSchema, organizationSchema } from '@/lib/content/schemas';
 
 const list = [
@@ -21,6 +21,22 @@ describe('findOrganization', () => {
   });
 });
 
+describe('organizationNames', () => {
+  it('lists each organisation once, followed by its programmes, also when a later role names one', () => {
+    const items = [
+      { organization: 'A' },
+      { organization: 'B', program: 'B Ambassador' },
+      { organization: 'A', program: 'A Fellows' },
+      { organization: 'B', program: 'B Ambassador' },
+    ];
+    expect(organizationNames(items)).toEqual(['A', 'A Fellows', 'B', 'B Ambassador']);
+  });
+
+  it('gives an empty list for no items', () => {
+    expect(organizationNames([])).toEqual([]);
+  });
+});
+
 describe('organizationSchema', () => {
   const base = { id: 'acme', names: ['Acme'] };
 
@@ -34,8 +50,14 @@ describe('organizationSchema', () => {
     expect(organizationSchema.safeParse({ ...base, logo, source: 'https://example.com/' }).success).toBe(true);
   });
 
-  it('rejects a source that is not a web address', () => {
-    expect(organizationSchema.safeParse({ ...base, source: 'javascript:alert(1)' }).success).toBe(false);
+  it('takes `owner` as the source of a supplied file', () => {
+    const logo = 'media/logos/acme.webp';
+    expect(organizationSchema.safeParse({ ...base, logo, source: 'owner' }).success).toBe(true);
+  });
+
+  it('rejects a source that is neither a web address nor `owner`', () => {
+    for (const source of ['javascript:alert(1)', 'data:text/html,x', 'Owner', 'me', ''])
+      expect(organizationSchema.safeParse({ ...base, source }).success, source).toBe(false);
   });
 });
 

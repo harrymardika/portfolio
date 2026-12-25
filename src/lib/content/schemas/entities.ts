@@ -126,6 +126,8 @@ export const experienceSchema = z
   .strictObject({
     id: slug,
     organization: z.string().trim().min(1),
+    /** A programme of that organisation, by its name in organizations.yaml; its logo stands for this role. */
+    program: z.string().trim().min(1).optional(),
     role: localizedText,
     category: z.enum(EXPERIENCE_CATEGORIES),
     location: z.string().trim().min(1),
@@ -265,11 +267,13 @@ export const organizationSchema = z
     short: z.string().trim().min(1).optional(),
     /** Relative to content/, e.g. media/logos/x.webp. */
     logo: z.string().trim().min(1).optional(),
-    /** Where the logo comes from. */
-    source: z.url({ protocol: /^https?$/ }).optional(),
+    /** Where the logo comes from: a web address, or `owner` for a file the site owner supplied. */
+    source: z.union([z.literal('owner'), z.url({ protocol: /^https?$/ })]).optional(),
+    /** The logo is detailed (a seal), so it needs the taller size even though it is nearly square. */
+    tall: z.boolean().optional(),
   })
   .refine((o) => o.logo === undefined || o.source !== undefined, {
-    message: 'A logo needs a `source` (the page it was taken from)',
+    message: 'A logo needs a `source` (the page it was taken from, or `owner`)',
     path: ['source'],
   });
 
