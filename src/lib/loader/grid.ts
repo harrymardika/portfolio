@@ -19,29 +19,38 @@ export function logoCells(
     .filter((cell) => cell.x >= 0 && cell.x < cols && cell.y >= 0 && cell.y < rows);
 }
 
+/** Fisher-Yates shuffle in place, in an order that is the same for the same seed. */
+function shuffle<T>(items: T[], seed: number): T[] {
+  const random = createRandom(seed);
+  for (let index = items.length - 1; index > 0; index -= 1) {
+    const other = Math.floor(random() * (index + 1));
+    [items[index], items[other]] = [items[other] as T, items[index] as T];
+  }
+  return items;
+}
+
 /** Every cell of the screen grid once, in a random order that is the same for the same seed. */
 export function shuffledCells(cols: number, rows: number, seed: number): Cell[] {
   const cells = Array.from({ length: cols * rows }, (_, index) => ({
     x: index % cols,
     y: Math.floor(index / cols),
   }));
-  const random = createRandom(seed);
-  for (let index = cells.length - 1; index > 0; index -= 1) {
-    const other = Math.floor(random() * (index + 1));
-    [cells[index], cells[other]] = [cells[other] as Cell, cells[index] as Cell];
-  }
-  return cells;
+  return shuffle(cells, seed);
 }
 
 /** Filled cells of the logo, centred on the cols × rows screen grid, in the seeded order they appear. */
-export function logoOrder(_logo: readonly string[], _cols: number, _rows: number, _seed: number): Cell[] {
-  throw new Error('Not implemented (T21.1a)');
+export function logoOrder(logo: readonly string[], cols: number, rows: number, seed: number): Cell[] {
+  const cells = logoCells(logo, cols, rows)
+    .filter((cell) => cell.filled)
+    .map(({ x, y }) => ({ x, y }));
+  return shuffle(cells, seed);
 }
 
 /**
  * How many of `count` cells (the first ones of shuffledCells) are painted at progress 0..1.
  * Whole number, never falls, 0 → 0, 1 → count, and few at first: ceil(count * progress ** 2).
  */
-export function coverAt(_count: number, _progress: number): number {
-  throw new Error('Not implemented (T21.1a)');
+export function coverAt(count: number, progress: number): number {
+  const share = Math.min(1, Math.max(0, progress));
+  return Math.ceil(count * share ** 2);
 }

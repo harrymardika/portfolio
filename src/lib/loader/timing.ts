@@ -2,21 +2,46 @@
 import {
   DISSOLVE_MS,
   GRID_MS,
+  LOADER_COUNT_MS,
+  LOADER_HOLD_MS,
   LOADER_MAX_MS,
-  LOADER_MIN_MS,
-  LOADER_PROGRESS_END_MS,
+  LOADER_MIN_SCALE,
+  LOADER_TOTAL_MS,
+  LOGO_BUILD_MS,
+  LOGO_HOLD_MS,
   MIN_EXIT_MS,
 } from './config';
 
+/** Steps [at, percent]: at = share 0..1 of the count phase, percent = whole number 0..100. */
+export const COUNT_STEPS: readonly (readonly [at: number, percent: number])[] = [
+  [0, 0],
+  [0.18, 3],
+  [0.26, 7],
+  [0.31, 18],
+  [0.4, 21],
+  [0.47, 38],
+  [0.58, 44],
+  [0.63, 61],
+  [0.72, 67],
+  [0.78, 83],
+  [0.88, 91],
+  [0.95, 97],
+  [1, 100],
+];
+
+/** The percent of the last step whose `at` is at or before `progress`. */
+function stepAt(progress: number): number {
+  return COUNT_STEPS.reduce((percent, [at, value]) => (at <= progress ? value : percent), 0);
+}
+
 /**
- * The percentage to show: monotonic, never ahead of the real progress (`done` of `total` tasks), paced
- * over the minimum duration, and forced to 100 at the deadline.
+ * The percentage to show: monotonic, never ahead of the real progress (`done` of `total` tasks), paced by
+ * the count steps over the count phase (`progress` 0..1), and forced to 100 when the phase is over.
  */
-export function shownPercent(previous: number, done: number, total: number, elapsed: number): number {
-  if (elapsed >= LOADER_PROGRESS_END_MS) return 100;
+export function shownPercent(previous: number, done: number, total: number, progress: number): number {
+  if (progress >= 1) return 100;
   const real = total > 0 ? Math.floor((100 * done) / total) : 100;
-  const paced = Math.floor((100 * elapsed) / LOADER_MIN_MS);
-  return Math.max(previous, Math.min(100, real, paced));
+  return Math.max(previous, Math.min(real, stepAt(progress)));
 }
 
 export interface ExitPlan {
@@ -42,14 +67,30 @@ export interface LoaderPlan {
 }
 
 /** mountDelay = ms from T0 to the mount of the module. Null when scale < LOADER_MIN_SCALE. */
-export function planLoader(_mountDelay: number): LoaderPlan | null {
-  throw new Error('Not implemented (T21.1a)');
+export function planLoader(mountDelay: number): LoaderPlan | null {
+  const scale = Math.min(1, (LOADER_MAX_MS - mountDelay) / LOADER_TOTAL_MS);
+  if (scale < LOADER_MIN_SCALE) return null;
+  return { scale, total: LOADER_TOTAL_MS * scale };
 }
+
+/** The phases in order, with their full (unscaled) durations. */
+const PHASES: readonly { readonly phase: Exclude<Phase, 'done'>; readonly ms: number }[] = [
+  { phase: 'count', ms: LOADER_COUNT_MS },
+  { phase: 'hold', ms: LOADER_HOLD_MS },
+  { phase: 'logo', ms: LOGO_BUILD_MS + LOGO_HOLD_MS },
+  { phase: 'grid', ms: GRID_MS },
+  { phase: 'dissolve', ms: DISSOLVE_MS },
+];
 
 /** elapsed = ms since the mount. progress = 0..1 inside that phase; 'logo' spans build and hold. */
-export function phaseAt(_elapsed: number, _plan: LoaderPlan): { phase: Phase; progress: number } {
-  throw new Error('Not implemented (T21.1a)');
+export function phaseAt(elapsed: number, plan: LoaderPlan): { phase: Phase; progress: number } {
+  const time = Math.max(0, elapsed);
+  if (time >= plan.total) return { phase: 'done', progress: 1 };
+  let start = 0;
+  for (const { phase, ms } of PHASES) {
+    const duration = ms * plan.scale;
+    if (time < start + duration) return { phase, progress: (time - start) / duration };
+    start += duration;
+  }
+  return { phase: 'done', progress: 1 };
 }
-
-/** Steps [at, percent]: at = share 0..1 of the count phase, percent = whole number 0..100. */
-export const COUNT_STEPS: readonly (readonly [at: number, percent: number])[] = [];
