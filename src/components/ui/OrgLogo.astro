@@ -1,19 +1,79 @@
 ---
 /**
- * An organisation's mark. Stub until the logos are added: shows the short name, else the name as given.
- * The name comes from content/; this holds no text.
+ * An organisation's mark (T21.7). With a logo: a CSS mask filled with currentColor, so it follows the theme,
+ * sized from the image ratio so the page does not shift. Without one: the short name, else the name as given.
+ * The name comes from content/; the full name is always available to screen readers.
+ * size 'marquee' (about 32 px): logo or text. size 'row' (about 24 px): decorative logo only, nothing without one,
+ * because the row already shows the name as text.
  */
 import { findOrganization, type Organization } from '@/lib/content';
+import { contentImage } from '@/lib/content/media';
 
 interface Props {
   /** Organisation name exactly as written in content/. */
   name: string;
   organizations: Organization[];
-  /** Where the logo sits; not used until there are logos. */
+  /** Where the logo sits. Default 'marquee'. */
   size?: 'marquee' | 'row';
 }
 
-const { name, organizations } = Astro.props;
+const { name, organizations, size = 'marquee' } = Astro.props;
+const organization = findOrganization(name, organizations);
+const logo = organization?.logo ? contentImage(organization.logo) : undefined;
+const short = organization?.short;
+const shortDiffers = short !== undefined && short !== name;
 ---
 
-<span>{findOrganization(name, organizations)?.short ?? name}</span>
+{logo && size === 'marquee' && (
+  <>
+    <span
+      data-org-logo
+      class="org-logo h-8"
+      style={`--logo: url("${logo.src}"); aspect-ratio: ${logo.width} / ${logo.height};`}
+      aria-hidden="true"
+    />
+    <span class="sr-only">{name}</span>
+  </>
+)}
+{logo && size === 'row' && (
+  <span
+    data-org-logo
+    class="org-logo h-6"
+    style={`--logo: url("${logo.src}"); aspect-ratio: ${logo.width} / ${logo.height};`}
+    aria-hidden="true"
+  />
+)}
+{!logo &&
+  size === 'marquee' &&
+  (shortDiffers ? (
+    <>
+      <span aria-hidden="true">{short}</span>
+      <span class="sr-only">{name}</span>
+    </>
+  ) : (
+    <span>{name}</span>
+  ))}
+
+<style>
+  .org-logo {
+    display: inline-block;
+    flex-shrink: 0;
+    background-color: currentColor;
+    mask-image: var(--logo);
+    -webkit-mask-image: var(--logo);
+    mask-size: contain;
+    -webkit-mask-size: contain;
+    mask-repeat: no-repeat;
+    -webkit-mask-repeat: no-repeat;
+    mask-position: center;
+    -webkit-mask-position: center;
+  }
+
+  /* Forced colours would turn the mask's background into the page colour and hide the logo. */
+  @media (forced-colors: active) {
+    .org-logo {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+  }
+</style>

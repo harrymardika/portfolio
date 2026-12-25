@@ -1,31 +1,37 @@
 ---
 /**
  * Marquee of organisations (docs/12-v2.md §E2): the names are passed in (unique organisations from
- * experience.yaml), as plain text with wide gaps. The track is doubled and moves by half its width; the
- * second copy is hidden from screen readers. WCAG 2.2.2: it pauses on hover and while focus is inside,
+ * experience.yaml), each as its logo (OrgLogo) or as text where there is none, with wide gaps. The track is
+ * doubled and moves by half its width; the second copy is hidden from screen readers. WCAG 2.2.2: it pauses on hover and while focus is inside,
  * and a button (JavaScript only) pauses it for good. Still for prefers-reduced-motion.
  */
 import Label from '@/components/ui/Label.astro';
+import OrgLogo from '@/components/ui/OrgLogo.astro';
+import { type Organization } from '@/lib/content';
 import { type Locale, UI } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
   /** Visible label for the region, e.g. "Organizations". */
   label: string;
-  items: string[];
+  /** Organisation names as written in experience.yaml, in display order. */
+  names: string[];
+  organizations: Organization[];
 }
 
-const { locale, label, items } = Astro.props;
+const { locale, label, names, organizations } = Astro.props;
 const t = UI[locale];
 ---
 
 <section aria-label={label} class="marquee flex flex-col gap-6 overflow-hidden pt-12 pb-4">
   <Label class="ll-container">{label}</Label>
-  <div class="marquee-track flex w-max">
+  <div class="marquee-track flex w-max border-t border-line pt-6">
     {[false, true].map((copy) => (
       <ul class="flex shrink-0 items-center" aria-hidden={copy ? 'true' : undefined}>
-        {items.map((item) => (
-          <li class="shrink-0 px-10 text-statement-sm whitespace-nowrap lg:px-20">{item}</li>
+        {names.map((name) => (
+          <li class="flex h-8 shrink-0 items-center px-10 text-statement-sm whitespace-nowrap lg:px-20">
+            <OrgLogo name={name} organizations={organizations} />
+          </li>
         ))}
       </ul>
     ))}
