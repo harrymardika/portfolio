@@ -4,6 +4,9 @@
  * experience.yaml), each as its logo (OrgLogo) or as text where there is none, with wide gaps. The track is
  * doubled and moves by half its width; the second copy is hidden from screen readers. WCAG 2.2.2: it pauses on hover and while focus is inside,
  * and a button (JavaScript only) pauses it for good. Still for prefers-reduced-motion.
+ *
+ * Each item is `relative` to hold OrgLogo's visually hidden name: with reduced motion the track has no
+ * transform, and the name would escape the clip and widen the page.
  */
 import Label from '@/components/ui/Label.astro';
 import OrgLogo from '@/components/ui/OrgLogo.astro';
@@ -29,7 +32,7 @@ const t = UI[locale];
     {[false, true].map((copy) => (
       <ul class="flex shrink-0 items-center" aria-hidden={copy ? 'true' : undefined}>
         {names.map((name) => (
-          <li class="flex h-10 shrink-0 items-center gap-3 px-10 text-statement-sm whitespace-nowrap lg:px-20">
+          <li class="relative flex h-10 shrink-0 items-center gap-3 px-10 text-statement-sm whitespace-nowrap lg:px-20">
             <OrgLogo name={name} organizations={organizations} />
           </li>
         ))}

@@ -2,7 +2,8 @@
 /**
  * A milestone's picture or pixel icon (T21.10a). The row can be a button, so the picture sits in a span,
  * never a div. The picture is lazy and reserves its 3:2 box, so the row does not shift while it loads.
- * The icon is decorative (PixelIcon is aria-hidden) and has no data-media.
+ * The icon is decorative (PixelIcon is aria-hidden) and has no data-media. In a button row the picture is
+ * decorative too: its alt text would become part of the button's name.
  */
 import { Image } from 'astro:assets';
 
@@ -14,11 +15,13 @@ import { type Locale } from '@/lib/i18n';
 interface Props {
   locale: Locale;
   milestone: Milestone;
+  /** The row is a button: leave the picture out of its accessible name. */
+  decorative?: boolean;
   /** Grid placement from the row. */
   class?: string;
 }
 
-const { locale, milestone, class: className } = Astro.props;
+const { locale, milestone, decorative = false, class: className } = Astro.props;
 const { image, icon } = milestone;
 ---
 
@@ -26,7 +29,7 @@ const { image, icon } = milestone;
   <span data-media class:list={['block aspect-[3/2] w-full max-w-[180px] bg-placeholder', className]}>
     <Image
       src={contentImage(image.src)}
-      alt={localize(image.alt, locale)}
+      alt={decorative ? '' : localize(image.alt, locale)}
       widths={[180, 360]}
       sizes="180px"
       loading="lazy"

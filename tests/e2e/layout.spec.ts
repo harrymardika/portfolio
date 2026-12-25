@@ -260,6 +260,27 @@ test('the preview of each card stays inside the viewport at 1440x900 and 1024x70
   }
 });
 
+test('the previews are not cut off when the stack is folded', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The panel is hidden on phones');
+  for (const [width, height] of [
+    [1440, 900],
+    [1024, 700],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/about/');
+    for (const kind of ['cv', 'portfolio'] as const) {
+      const card = page.locator(`[data-site-panel] [data-download="${kind}"]`);
+      await card.focus();
+      await page.keyboard.press('Shift+Tab');
+      await page.keyboard.press('Tab');
+      await expect(card.locator('img'), kind).toBeVisible();
+      const box = await card.locator('img').boundingBox();
+      expect(box?.y ?? -1, `${kind} top at ${width}x${height}`).toBeGreaterThanOrEqual(0);
+      expect((box?.y ?? 0) + (box?.height ?? 0), `${kind} bottom`).toBeLessThanOrEqual(height);
+    }
+  }
+});
+
 test('each preview is opaque and has the shape of its PDF page', async ({ page, isMobile }) => {
   test.skip(isMobile, 'The panel is hidden on phones');
   await page.setViewportSize({ width: 1440, height: 900 });

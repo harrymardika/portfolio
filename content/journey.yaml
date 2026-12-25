@@ -8,11 +8,7 @@ milestones:
     title: { en: Started Informatics, id: Mulai kuliah Informatika }
     subtitle: { en: Universitas Gunadarma, id: Universitas Gunadarma }
     ref: gunadarma
-    image:
-      src: media/projects/aksara-jawa-yolo/cover.webp
-      alt:
-        en: "The 20 basic Javanese characters in a grid, one of them framed as the class being recognised"
-        id: "20 karakter dasar aksara Jawa dalam kisi, satu di antaranya dibingkai sebagai kelas yang sedang dikenali"
+    icon: cap
 
   - id: idcamp-best-student
     year: 2024

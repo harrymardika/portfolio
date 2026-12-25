@@ -307,3 +307,24 @@ for (const path of ['/', '/id/']) {
     });
   }
 }
+
+test('the info bar never covers the hero text on short screens', async ({ page }) => {
+  for (const path of ['/', '/id/']) {
+    for (const [width, height] of [
+      [360, 640],
+      [390, 664],
+      [1024, 600],
+      [1366, 625],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto(path);
+      const bar = await page.locator('[data-info-bar="compact"]').boundingBox();
+      for (const text of [page.locator('#hero-title'), page.locator('[data-hero] p[data-hero-quiet]')]) {
+        const box = await text.boundingBox();
+        expect((box?.y ?? 0) + (box?.height ?? 0), `${path} at ${width}x${height}`).toBeLessThanOrEqual(
+          bar?.y ?? 0,
+        );
+      }
+    }
+  }
+});

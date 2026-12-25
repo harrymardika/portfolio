@@ -123,3 +123,15 @@ test('logo boxes take their size from CSS, so the marquee does not shift when lo
     expect(size.aspectRatio).not.toBe('auto');
   }
 });
+
+// The names behind the logos are visually hidden, so they can widen the page without being seen. On a phone a
+// wide page also zooms out and pushes the header away, so compare with the real screen width, not innerWidth.
+test('the marquee does not widen the page with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const path of ['/', '/id/']) {
+    await page.goto(path);
+    await expect(page.locator('.marquee-track [data-org-logo]').first()).toBeAttached();
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(width, path).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
+  }
+});

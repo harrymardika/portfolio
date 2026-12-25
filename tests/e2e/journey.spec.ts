@@ -65,26 +65,24 @@ for (const colorScheme of ['light', 'dark'] as const) {
   });
 }
 
-test('three milestones show a picture with alt text, in EN and in ID', async ({ page }) => {
-  await page.goto('/');
-  const pictures = page.locator(`${rows} > :is(button, div) [data-media] img`);
-  await expect(pictures).toHaveCount(3);
-  const en = await pictures.evaluateAll((imgs) => imgs.map((img) => img.getAttribute('alt') ?? ''));
-  for (const alt of en) expect(alt.trim()).not.toBe('');
-
-  await page.goto('/id/');
-  const idPictures = page.locator(`${rows} > :is(button, div) [data-media] img`);
-  await expect(idPictures).toHaveCount(3);
-  const id = await idPictures.evaluateAll((imgs) => imgs.map((img) => img.getAttribute('alt') ?? ''));
-  for (const [i, alt] of id.entries()) {
-    expect(alt.trim()).not.toBe('');
-    expect(alt).not.toBe(en[i]);
+test('two milestones show a picture that stays out of the name of its button, in EN and in ID', async ({
+  page,
+}) => {
+  for (const [path, name] of [
+    ['/', /^2026 Founder Decklify : Read the story$/],
+    ['/id/', /^2026 Pendiri Decklify : /],
+  ] as const) {
+    await page.goto(path);
+    const pictures = page.locator(`${rows} > button [data-media] img`);
+    await expect(pictures).toHaveCount(2);
+    for (const picture of await pictures.all()) await expect(picture).toHaveAttribute('alt', '');
+    await expect(page.locator(rows).last().getByRole('button').first()).toHaveAccessibleName(name);
   }
 });
 
-test('two milestones show a pixel icon instead of a picture', async ({ page }) => {
+test('three milestones show a pixel icon instead of a picture', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator(`${rows} > :is(button, div) > svg`)).toHaveCount(2);
+  await expect(page.locator(`${rows} > :is(button, div) > svg`)).toHaveCount(3);
 });
 
 test('the journey does not scroll sideways on a phone', async ({ page }) => {

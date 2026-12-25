@@ -30,10 +30,11 @@ const avatar = await getImage({
   format: 'webp',
 });
 // Flyout preview of a PDF's first page (T21.9b). It is display:none until its card is hovered or focused,
-// so the image is fetched only then. It sits to the left of the card and does not change the stack's height.
+// so the image is fetched only then. It hangs from the top of the card, to its left: a
+// folded stack is close to the top of the screen, so a preview that grew upwards would be cut off.
 // The CV's first page is A4 portrait and the portfolio's is landscape, so each gets a box of its own shape.
 const previewClass =
-  'pointer-events-none absolute right-[calc(100%+0.5rem)] bottom-0 hidden max-w-none border border-line bg-placeholder group-hover:block group-focus-visible:block';
+  'pointer-events-none absolute right-[calc(100%+0.5rem)] top-0 hidden max-w-none border border-line bg-placeholder group-hover:block group-focus-visible:block';
 const cardBase =
   'flex min-h-11 items-center justify-between gap-2 rounded-[4px] bg-[color-mix(in_srgb,var(--pill)_80%,transparent)] px-3 font-mono text-label text-fg uppercase backdrop-blur-[4px] transition';
 const darkCard = `${cardBase} hover:brightness-125`;
