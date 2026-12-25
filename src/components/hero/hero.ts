@@ -57,8 +57,8 @@ function mount(hero: HTMLElement): void {
   };
 
   const quiet = (): Rect[] => {
-    const origin = field.getBoundingClientRect();
-    return [...hero.querySelectorAll('[data-hero-quiet]')].flatMap((element) => {
+    const origin = hero.getBoundingClientRect();
+    return [...hero.querySelectorAll('[data-hero-quiet], [data-hero-bar]')].flatMap((element) => {
       const box = element.getBoundingClientRect();
       // A hidden element has no box; it must not fade the corner of the picture.
       if (box.width === 0) return [];
@@ -70,6 +70,8 @@ function mount(hero: HTMLElement): void {
     toggle.setAttribute('aria-label', toggle.dataset[paused ? 'play' : 'pause'] ?? '');
     const icon = toggle.querySelector('[data-hero-toggle-icon]');
     if (icon) icon.textContent = paused ? '▶' : 'II';
+    // The marquee of the home page has no button of its own; it stops with the picture.
+    document.documentElement.toggleAttribute('data-motion-paused', paused);
   };
 
   toggle.addEventListener('click', () => {
@@ -96,9 +98,8 @@ function mount(hero: HTMLElement): void {
     player = createPlayer(field, {
       frames,
       quiet,
-      dissolve: true,
       holdUntil: whenLoaderDone(),
-      cursorTarget: hero,
+      stage: hero,
       onReady: () => {
         hero.dataset['heroState'] = 'canvas';
         ready();

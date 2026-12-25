@@ -2,8 +2,8 @@
 /**
  * Marquee of organisations (docs/12-v2.md §E2): the names are passed in (unique organisations from
  * experience.yaml), each as its logo (OrgLogo) or as text where there is none, with wide gaps. The track is
- * doubled and moves by half its width; the second copy is hidden from screen readers. WCAG 2.2.2: it pauses on hover and while focus is inside,
- * and a button (JavaScript only) pauses it for good. Still for prefers-reduced-motion.
+ * doubled and moves by half its width; the second copy is hidden from screen readers. WCAG 2.2.2: it pauses on hover and
+ * while it is pressed, and the hero's pause button (hero.ts) stops it, too. Still for prefers-reduced-motion.
  *
  * Each item is `relative` to hold OrgLogo's visually hidden name: with reduced motion the track has no
  * transform, and the name would escape the clip and widen the page.
@@ -11,10 +11,8 @@
 import Label from '@/components/ui/Label.astro';
 import OrgLogo from '@/components/ui/OrgLogo.astro';
 import { type Organization } from '@/lib/content';
-import { type Locale, UI } from '@/lib/i18n';
 
 interface Props {
-  locale: Locale;
   /** Visible label for the region, e.g. "Organizations". */
   label: string;
   /** Organisation names as written in experience.yaml, in display order. */
@@ -22,8 +20,7 @@ interface Props {
   organizations: Organization[];
 }
 
-const { locale, label, names, organizations } = Astro.props;
-const t = UI[locale];
+const { label, names, organizations } = Astro.props;
 ---
 
 <section aria-label={label} class="marquee flex flex-col gap-6 overflow-hidden pt-12 pb-4">
@@ -39,29 +36,7 @@ const t = UI[locale];
       </ul>
     ))}
   </div>
-  <button
-    type="button"
-    data-marquee-toggle
-    data-pause={t['home.marquee.pause']}
-    data-play={t['home.marquee.play']}
-    aria-pressed="false"
-    class="mt-2 mr-2 hidden min-h-11 items-center self-end px-3 font-mono text-label text-muted uppercase hover:text-fg [.js_&]:inline-flex"
-  >
-    {t['home.marquee.pause']}
-  </button>
 </section>
-
-<script>
-  const toggle = document.querySelector<HTMLButtonElement>('[data-marquee-toggle]');
-  const root = toggle?.closest<HTMLElement>('.marquee');
-  if (toggle && root) {
-    toggle.addEventListener('click', () => {
-      const paused = root.toggleAttribute('data-paused');
-      toggle.setAttribute('aria-pressed', String(paused));
-      toggle.textContent = paused ? (toggle.dataset['play'] ?? '') : (toggle.dataset['pause'] ?? '');
-    });
-  }
-</script>
 
 <style>
   .marquee-track {
@@ -69,8 +44,8 @@ const t = UI[locale];
   }
 
   .marquee:hover .marquee-track,
-  .marquee:focus-within .marquee-track,
-  .marquee[data-paused] .marquee-track {
+  .marquee:active .marquee-track,
+  :global([data-motion-paused]) .marquee-track {
     animation-play-state: paused;
   }
 
@@ -86,9 +61,6 @@ const t = UI[locale];
   @media (prefers-reduced-motion: reduce) {
     .marquee-track {
       animation: none;
-    }
-    [data-marquee-toggle] {
-      display: none !important;
     }
   }
 </style>
