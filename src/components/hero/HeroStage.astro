@@ -2,8 +2,10 @@
 /**
  * First screen filled with a living halftone (docs/14-v2.2-motion-visuals.md, T21.2, T21.11, T21.13), used by
  * the home page and About. The slot holds the text; elements with data-hero-quiet get faded dots behind them.
- * The page places the compact info bar (69px) right after it. The HTML holds the static still and a dot
- * pattern, which show without JavaScript and for prefers-reduced-motion; hero.ts adds the canvas otherwise.
+ * The info bar (InfoBar) lies over its lower edge. The canvas is fixed to the screen and dissolves along that
+ * edge as the page scrolls (docs/15-v2.3-scroll-loader-logos.md, T22.2). The section must not be a stacking
+ * context: the canvas has to lie behind the sections that follow, too. The HTML holds the static still and a
+ * dot pattern, which show without JavaScript and for prefers-reduced-motion; hero.ts adds the canvas otherwise.
  */
 import HalftoneImage from './HalftoneImage.astro';
 import type { Tone } from '@/lib/halftone';
@@ -33,7 +35,7 @@ const pictures = frames.map(({ id, tone }) => ({ url: maps[`/src/assets/halftone
   data-hero
   data-loader-wait
   data-frames={JSON.stringify(pictures)}
-  class="ll-container relative isolate -mt-[4.5rem] flex min-h-[max(24rem,calc(100svh-69px))] flex-col justify-end overflow-hidden pt-20 pb-8 lg:pb-10"
+  class="ll-container relative -mt-[4.5rem] flex min-h-[max(28rem,100svh)] flex-col justify-end overflow-hidden pt-20 pb-[calc(var(--bar)+2rem)] lg:pb-[calc(var(--bar)+2.5rem)]"
 >
   <div aria-hidden="true" class="hero-still pointer-events-none absolute inset-0 -z-10 text-fg">
     {still === 'hero' ? (
@@ -44,7 +46,17 @@ const pictures = frames.map(({ id, tone }) => ({ url: maps[`/src/assets/halftone
       <HalftoneImage variant="wide" class="still-wide size-full" />
     )}
   </div>
-  <div data-hero-field aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 text-fg"></div>
+  <div
+    data-hero-field
+    aria-hidden="true"
+    class="pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh text-fg print:hidden"
+  ></div>
+  <!-- Where the info bar lies: the dots behind its text are faded, too. -->
+  <div
+    aria-hidden="true"
+    data-hero-bar
+    class="pointer-events-none absolute inset-x-0 bottom-0 h-(--bar)"
+  ></div>
   <slot />
 </section>
 

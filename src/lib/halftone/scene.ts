@@ -5,7 +5,7 @@ import type { HalftoneMap, Theme } from './level';
 import type { placement, Rect } from './placement';
 import { light, moved, type Pose } from './pose';
 import { bucketFor, quietAlpha } from './quiet';
-import { bandRow, render } from './render';
+import { render } from './render';
 import { transition } from './transition';
 
 /** Faint dots in the empty cells, so every frame fills the screen: value noise with knots 8 cells apart. */
@@ -42,12 +42,18 @@ export interface Change {
   seed: number;
 }
 
+/** The section the picture belongs to: its height, and how far its top has scrolled off the screen. */
+export interface Stage {
+  height: number;
+  scrolled: number;
+}
+
 export interface Scene {
   readonly canvas: HTMLCanvasElement;
   /** Sizes the canvas and reads the page again; call on resize and theme change. */
   measure(): void;
   /** Draws `map`, or a step of the change from it. False when there is nothing to draw on yet. */
-  draw(map: HalftoneMap, change: Change | null, scrolled: number, pose: Pose): boolean;
+  draw(map: HalftoneMap, change: Change | null, stage: Stage, pose: Pose): boolean;
 }
 
 export function createScene(
@@ -62,12 +68,6 @@ export function createScene(
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
   container.append(canvas);
-  // The intact picture, kept so that a scroll step only has to draw the dots at the front again.
-  const base = document.createElement('canvas');
-  const baseCtx = base.getContext('2d');
-  let based: Layer | null = null;
-  let drawn: Pose | null = null;
-  let dpr = 1;
   const seeds = new Map<HalftoneMap, number>();
 
   let width = 0;
@@ -99,7 +99,6 @@ export function createScene(
       sample(map, rect, cols, rows, cell, theme, layer.levels);
       light(layer.levels, layer.ambient, cols, pose.time);
       layer.pose = pose;
-      if (based === layer) based = null;
     }
     return layer;
   };
@@ -108,7 +107,7 @@ export function createScene(
     canvas,
     measure() {
       ({ width, height } = container.getBoundingClientRect());
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -117,7 +116,8 @@ export function createScene(
       theme = document.documentElement.dataset['theme'] === 'light' ? 'light' : 'dark';
       colour = getComputedStyle(canvas).color;
       quiet = quietRects?.() ?? [];
-      buckets = new Uint8Array(cols * rows);
+      // Two screens: the rows of the section move up over the picture while the page scrolls.
+      buckets = new Uint8Array(cols * rows * 2);
       for (let i = 0; i < buckets.length; i++) {
         const x = ((i % cols) + 0.5) * cell;
         const y = (Math.floor(i / cols) + 0.5) * cell;
@@ -125,12 +125,8 @@ export function createScene(
       }
       mixed = new Float32Array(cols * rows);
       cache.clear();
-      base.width = canvas.width;
-      base.height = canvas.height;
-      baseCtx?.setTransform(dpr, 0, 0, dpr, 0, 0);
-      based = null;
     },
-    draw(map, change, scrolled, pose) {
+    draw(map, change, stage, pose) {
       if (cols === 0 || rows === 0) return false;
       const layer = layerFor(map, pose);
       let { levels } = layer;
@@ -138,22 +134,8 @@ export function createScene(
         transition(levels, layerFor(change.to, pose).levels, mixed, cols, change.progress, change.seed);
         levels = mixed;
       }
-      const picture = { levels, cols, cell, width, height, colour, buckets, scrolled };
-      // Only a picture that stands still while the page scrolls can reuse the kept one.
-      const still = drawn === pose;
-      drawn = pose;
-      if (!baseCtx || change || !still || scrolled <= 0) {
-        render(ctx, picture);
-        return true;
-      }
-      if (based !== layer) {
-        render(baseCtx, { ...picture, scrolled: 0 });
-        based = layer;
-      }
-      const row = bandRow(height, scrolled, cell);
-      render(ctx, picture, row);
-      const kept = Math.min(canvas.height, Math.round(row * cell * dpr));
-      if (kept > 0) ctx.drawImage(base, 0, 0, base.width, kept, 0, 0, base.width / dpr, kept / dpr);
+      const { height: stageHeight, scrolled } = stage;
+      render(ctx, { levels, cols, cell, width, height, colour, buckets, stage: stageHeight, scrolled });
       return true;
     },
   };

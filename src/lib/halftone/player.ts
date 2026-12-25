@@ -16,14 +16,14 @@ const FRAME_MS = 1000 / 30;
 
 export interface PlayerOptions {
   frames: readonly Frame[];
-  /** Areas with text, relative to the container. */
+  /** Areas with text, relative to `stage` (or the container without one). */
   quiet?: () => Rect[];
   place?: typeof placement;
   interval?: number;
-  dissolve?: boolean;
+  /** The section the picture fills. It dissolves along the lower edge of this section as the page scrolls. */
+  stage?: HTMLElement;
   /** The picture does not change to another one before this settles. Separate from `paused`. */
   holdUntil?: Promise<unknown>;
-  cursorTarget?: HTMLElement;
   onReady?: () => void;
   onError?: () => void;
 }
@@ -73,8 +73,9 @@ export function createPlayer(container: HTMLElement, options: PlayerOptions): Pl
 
   const paint = (): void => {
     if (!scene || !map) return;
-    const scrolled = options.dissolve ? Math.max(0, -container.getBoundingClientRect().top) : 0;
-    if (!scene.draw(map, change, scrolled, pose) || ready) return;
+    const box = (options.stage ?? container).getBoundingClientRect();
+    const stage = { height: box.height, scrolled: options.stage ? Math.max(0, -box.top) : 0 };
+    if (!scene.draw(map, change, stage, pose) || ready) return;
     ready = true;
     onReady?.();
   };
@@ -140,7 +141,7 @@ export function createPlayer(container: HTMLElement, options: PlayerOptions): Pl
   };
 
   const stop = scene
-    ? watch(container, options.cursorTarget ?? container, {
+    ? watch(container, options.stage ?? container, {
         layout() {
           scene.measure();
           // Resizing clears the canvas, so draw again at once.
@@ -157,7 +158,7 @@ export function createPlayer(container: HTMLElement, options: PlayerOptions): Pl
             stopTimer();
           }
         },
-        scroll: options.dissolve ? request : null,
+        scroll: options.stage ? request : null,
         pointer(position) {
           hovering = position !== null;
           if (position) client = position;
