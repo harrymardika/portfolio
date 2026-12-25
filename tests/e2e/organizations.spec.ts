@@ -57,11 +57,18 @@ test('the second copy of the marquee is hidden from screen readers', async ({ pa
 test('organisations with a logo show a sized mask and no image, organisations without one show text', async ({
   page,
 }) => {
+  // Only the site's own built assets (the logo files among them): the preview server has no assistant service.
+  const isAsset = (url: string) => new URL(url).pathname.startsWith('/_astro/');
   const failed: string[] = [];
+  const loaded: string[] = [];
   page.on('response', (response) => {
+    if (!isAsset(response.url())) return;
     if (response.status() >= 400) failed.push(`${response.status()} ${response.url()}`);
+    else loaded.push(new URL(response.url()).pathname);
   });
-  page.on('requestfailed', (request) => failed.push(`failed ${request.url()}`));
+  page.on('requestfailed', (request) => {
+    if (isAsset(request.url())) failed.push(`failed ${request.url()}`);
+  });
 
   await page.goto('/');
   await page.waitForLoadState('networkidle');
@@ -90,6 +97,13 @@ test('organisations with a logo show a sized mask and no image, organisations wi
     }
   }
   expect(failed).toEqual([]);
+  // Every logo file named in content/ was fetched for its mask.
+  for (const name of names) {
+    const logo = findOrganization(name, organizations)?.logo;
+    if (!logo) continue;
+    const file = logo.slice(logo.lastIndexOf('/') + 1, logo.lastIndexOf('.'));
+    await expect.poll(() => loaded.some((path) => path.startsWith(`/_astro/${file}.`)), name).toBe(true);
+  }
 });
 
 test('logo boxes take their size from CSS, so the marquee does not shift when logos load', async ({
