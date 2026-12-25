@@ -1,5 +1,5 @@
 /**
- * Mounts the animated halftone in the home hero once the page has loaded, so the map data never
+ * Mounts the living halftone in the first screen (HeroStage) once the page has loaded, so the map data never
  * competes with the first paint. Reduced motion (and a failure to load) keeps the static still.
  * Announces `hero:ready` on `document` once the first picture is on screen, whichever way it is drawn,
  * and marks the section with `data-loader-ready`, which the intro loader waits for (src/lib/loader).
@@ -13,7 +13,7 @@ import { REDUCED_MOTION, whenLoaderDone } from '@/lib/motion/env';
  */
 function revealName(hero: HTMLElement): void {
   if (!document.documentElement.hasAttribute('data-loader')) return;
-  const lines = hero.querySelectorAll('#hero-title > span');
+  const lines = hero.querySelectorAll('h1 > span');
   void whenLoaderDone().then(() => {
     if (window.matchMedia(REDUCED_MOTION).matches) return;
     lines.forEach((line, i) => {
@@ -91,7 +91,7 @@ function mount(hero: HTMLElement): void {
     // The preference may have changed while waiting.
     if (reduce.matches || player) return;
     // Shown before the player measures the page, so the dots behind the button are faded too.
-    toggle.hidden = frames.length < 2;
+    toggle.hidden = false;
     setLabel(false);
     player = createPlayer(field, {
       frames,

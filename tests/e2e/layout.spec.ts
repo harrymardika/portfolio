@@ -144,15 +144,17 @@ test.describe('pill and side panel', () => {
     const scrollTo = (top: number) =>
       page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
 
-    await page.goto('/');
-    await expect.poll(height).toBeGreaterThan(200);
+    for (const path of ['/about/', '/']) {
+      await page.goto(path);
+      await expect.poll(height, path).toBeGreaterThan(200);
+    }
     // A mouse click inside the panel must not keep it open.
     await panel.locator('summary').click();
     await page.mouse.move(400, 500);
     await scrollTo(1200);
     await expect.poll(height).toBeLessThan(60);
 
-    for (const path of ['/projects/', '/cv/', '/about/']) {
+    for (const path of ['/projects/', '/messages/', '/cv/']) {
       await page.goto(path);
       for (const top of [0, 300, 700]) {
         await scrollTo(top);

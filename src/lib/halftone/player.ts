@@ -1,16 +1,16 @@
 /**
- * Runs the halftone picture: frame cycle, transition, pointer, and scroll. An animation frame is only
- * requested while something changes; between frame changes a timer waits. The caller must not create a
- * player for prefers-reduced-motion.
+ * Runs the halftone picture: motion, frame cycle, transition, and scroll. The picture moves for as
+ * long as it is on screen; paused, an animation frame is only requested while something else changes. The
+ * caller must offer a pause button (WCAG 2.2.2) and must not create a player for prefers-reduced-motion.
  */
-import { ease } from './disturb';
 import { frameLoader, type Frame } from './frames';
 import type { HalftoneMap } from './level';
 import { placement, type Rect } from './placement';
+import { ease, type Pose } from './pose';
 import { createScene, type Change } from './scene';
 import { watch } from './watch';
 
-const INTERVAL = 5000;
+const INTERVAL = 3200;
 const CHANGE_MS = 700;
 const FRAME_MS = 1000 / 30;
 
@@ -55,17 +55,26 @@ export function createPlayer(container: HTMLElement, options: PlayerOptions): Pl
   let last = 0;
   let client = { x: 0, y: 0 };
   let hovering = false;
-  const pointer = { x: 0, y: 0, strength: 0 };
+  let pose: Pose = { time: 0, x: 0, y: 0 };
+
+  /** The picture stands still behind the intro loader. */
+  const moving = (): boolean => active && !paused && !held;
+
+  const move = (dt: number): void => {
+    const box = container.getBoundingClientRect();
+    const pull = (at: number, from: number, size: number): number =>
+      hovering && size > 0 ? Math.max(-1, Math.min(1, ((at - from) / size) * 2 - 1)) : 0;
+    pose = {
+      time: pose.time + dt / 1000,
+      x: ease(pose.x, pull(client.x, box.left, box.width), dt),
+      y: ease(pose.y, pull(client.y, box.top, box.height), dt),
+    };
+  };
 
   const paint = (): void => {
     if (!scene || !map) return;
-    if (pointer.strength > 0) {
-      const box = scene.canvas.getBoundingClientRect();
-      pointer.x = client.x - box.left;
-      pointer.y = client.y - box.top;
-    }
     const scrolled = options.dissolve ? Math.max(0, -container.getBoundingClientRect().top) : 0;
-    if (!scene.draw(map, change, pointer, scrolled) || ready) return;
+    if (!scene.draw(map, change, scrolled, pose) || ready) return;
     ready = true;
     onReady?.();
   };
@@ -87,15 +96,14 @@ export function createPlayer(container: HTMLElement, options: PlayerOptions): Pl
     // After a rest the first step counts as one frame.
     const dt = Math.min(now - last, FRAME_MS * 2);
     last = now;
-    const target = hovering ? 1 : 0;
-    pointer.strength = ease(pointer.strength, target, dt);
     if (change) {
       change.progress += dt / CHANGE_MS;
       if (change.progress >= 1) finishChange();
     }
+    if (moving()) move(dt);
     paint();
-    if (change || pointer.strength !== target) request();
-    else schedule();
+    if (!change) schedule();
+    if (change || moving()) request();
   };
 
   const stopTimer = (): void => {
@@ -153,7 +161,6 @@ export function createPlayer(container: HTMLElement, options: PlayerOptions): Pl
         pointer(position) {
           hovering = position !== null;
           if (position) client = position;
-          request();
         },
       })
     : null;
@@ -175,6 +182,7 @@ export function createPlayer(container: HTMLElement, options: PlayerOptions): Pl
 
   const release = (): void => {
     held = false;
+    request();
     schedule();
   };
   void options.holdUntil?.then(release, release);
@@ -200,6 +208,7 @@ export function createPlayer(container: HTMLElement, options: PlayerOptions): Pl
     },
     play() {
       paused = false;
+      request();
       schedule();
     },
     get paused() {

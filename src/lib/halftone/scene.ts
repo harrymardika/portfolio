@@ -3,8 +3,9 @@ import { CELL as cell, sample } from './grid';
 import { hash, smooth } from './hash';
 import type { HalftoneMap, Theme } from './level';
 import type { placement, Rect } from './placement';
+import { light, moved, type Pose } from './pose';
 import { bucketFor, quietAlpha } from './quiet';
-import { bandRow, render, type Picture } from './render';
+import { bandRow, render } from './render';
 import { transition } from './transition';
 
 /** Faint dots in the empty cells, so every frame fills the screen: value noise with knots 8 cells apart. */
@@ -12,9 +13,9 @@ const AMBIENT_MIN = 0.1;
 const AMBIENT_SPREAD = 0.24;
 const AMBIENT_CELLS = 8;
 
-function addAmbient(levels: Float32Array, cols: number, seed: number): void {
+function ambientField(cols: number, rows: number, seed: number): Float32Array {
+  const levels = new Float32Array(cols * rows);
   for (let i = 0; i < levels.length; i++) {
-    if ((levels[i] ?? 0) > 0) continue;
     const x = (i % cols) / AMBIENT_CELLS;
     const y = Math.floor(i / cols) / AMBIENT_CELLS;
     const col = Math.floor(x);
@@ -25,6 +26,14 @@ function addAmbient(levels: Float32Array, cols: number, seed: number): void {
     const v = smooth(y - row);
     levels[i] = AMBIENT_MIN + AMBIENT_SPREAD * (top * (1 - v) + bottom * v);
   }
+  return levels;
+}
+
+/** One picture on the grid: its levels at `pose`, and the faint dots around it. */
+interface Layer {
+  levels: Float32Array;
+  ambient: Float32Array;
+  pose: Pose | null;
 }
 
 export interface Change {
@@ -38,7 +47,7 @@ export interface Scene {
   /** Sizes the canvas and reads the page again; call on resize and theme change. */
   measure(): void;
   /** Draws `map`, or a step of the change from it. False when there is nothing to draw on yet. */
-  draw(map: HalftoneMap, change: Change | null, pointer: Picture['pointer'], scrolled: number): boolean;
+  draw(map: HalftoneMap, change: Change | null, scrolled: number, pose: Pose): boolean;
 }
 
 export function createScene(
@@ -56,7 +65,8 @@ export function createScene(
   // The intact picture, kept so that a scroll step only has to draw the dots at the front again.
   const base = document.createElement('canvas');
   const baseCtx = base.getContext('2d');
-  let based: Float32Array | null = null;
+  let based: Layer | null = null;
+  let drawn: Pose | null = null;
   let dpr = 1;
   const seeds = new Map<HalftoneMap, number>();
 
@@ -69,19 +79,29 @@ export function createScene(
   let quiet: Rect[] = [];
   let buckets = new Uint8Array(0);
   let mixed = new Float32Array(0);
-  const cache = new Map<HalftoneMap, Float32Array>();
+  const cache = new Map<HalftoneMap, Layer>();
 
-  const levelsFor = (map: HalftoneMap): Float32Array => {
-    let levels = cache.get(map);
-    if (!levels) {
-      const rect = place(map.width / map.height, { width, height }, map.tone);
-      levels = sample(map, rect, cols, rows, cell, theme);
+  const layerFor = (map: HalftoneMap, pose: Pose): Layer => {
+    let layer = cache.get(map);
+    if (!layer) {
       const seed = seeds.get(map) ?? seeds.size;
       seeds.set(map, seed);
-      addAmbient(levels, cols, seed);
-      cache.set(map, levels);
+      layer = {
+        levels: new Float32Array(cols * rows),
+        ambient: ambientField(cols, rows, seed),
+        pose: null,
+      };
+      cache.set(map, layer);
     }
-    return levels;
+    const old = layer.pose;
+    if (old?.time !== pose.time || old.x !== pose.x || old.y !== pose.y) {
+      const rect = moved(place(map.width / map.height, { width, height }, map.tone), pose);
+      sample(map, rect, cols, rows, cell, theme, layer.levels);
+      light(layer.levels, layer.ambient, cols, pose.time);
+      layer.pose = pose;
+      if (based === layer) based = null;
+    }
+    return layer;
   };
 
   return {
@@ -110,22 +130,25 @@ export function createScene(
       baseCtx?.setTransform(dpr, 0, 0, dpr, 0, 0);
       based = null;
     },
-    draw(map, change, pointer, scrolled) {
+    draw(map, change, scrolled, pose) {
       if (cols === 0 || rows === 0) return false;
-      let levels = levelsFor(map);
+      const layer = layerFor(map, pose);
+      let { levels } = layer;
       if (change) {
-        transition(levels, levelsFor(change.to), mixed, cols, change.progress, change.seed);
+        transition(levels, layerFor(change.to, pose).levels, mixed, cols, change.progress, change.seed);
         levels = mixed;
       }
-      const picture = { levels, cols, cell, width, height, colour, quiet, buckets, pointer, scrolled };
-      // Only a picture at rest that scrolls can reuse the kept one.
-      if (!baseCtx || change || pointer.strength > 0 || scrolled <= 0) {
+      const picture = { levels, cols, cell, width, height, colour, buckets, scrolled };
+      // Only a picture that stands still while the page scrolls can reuse the kept one.
+      const still = drawn === pose;
+      drawn = pose;
+      if (!baseCtx || change || !still || scrolled <= 0) {
         render(ctx, picture);
         return true;
       }
-      if (based !== levels) {
+      if (based !== layer) {
         render(baseCtx, { ...picture, scrolled: 0 });
-        based = levels;
+        based = layer;
       }
       const row = bandRow(height, scrolled, cell);
       render(ctx, picture, row);

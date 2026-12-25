@@ -6,7 +6,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { splitExperience } from '../../src/lib/content/experience';
 import { compareRangesDesc } from '../../src/lib/content/ordering';
 import type { Experience } from '../../src/lib/content/schemas';
-import { parseYamlList, parseYamlSingleton } from '../../src/lib/content/yaml';
+import { parseYamlList } from '../../src/lib/content/yaml';
 import { expect, test, setTheme } from './helpers';
 
 /** The newest professional role in content/, so adding a job does not break the test. */
@@ -51,7 +51,7 @@ test('phrases marked **bold** in content render as bold text, without asterisks'
   for (const path of ['/about/', '/id/about/']) {
     await page.goto(path);
     expect(await page.locator('main li strong').count()).toBeGreaterThan(5);
-    await expect(page.locator('main header p strong').first()).toBeVisible();
+    await expect(page.locator('main p strong').first()).toBeVisible();
     expect(await page.locator('main').innerText()).not.toContain('**');
   }
 });
@@ -84,23 +84,36 @@ test('the header links to About', async ({ page }) => {
   await expect(page).toHaveURL(/\/about\/$/);
 });
 
-/** The portrait's name for screen readers is the owner's name, read from content/. */
-const ownerName = String(
-  parseYamlSingleton(
-    readFileSync(join(import.meta.dirname, '..', '..', 'content', 'profile.yaml'), 'utf8'),
-    'profile',
-  ).profile?.name,
-);
-
-test('the first screen has one portrait, named after the owner, and it loads', async ({ page }) => {
+test('the first screen is a living halftone, as decoration', async ({ page }) => {
   await page.goto('/about/');
-  const portrait = page.locator('main header').getByRole('img');
-  await expect(portrait).toHaveCount(1);
-  await expect(portrait).toHaveAccessibleName(ownerName);
-  await expect.poll(() => portrait.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  const stage = page.locator('[data-hero]');
+  await expect(stage).toHaveAttribute('data-hero-state', 'canvas', { timeout: 10_000 });
+  // The name is in the text on top of it.
+  await expect(stage.locator('canvas')).toHaveAttribute('aria-hidden', 'true');
+  await expect(stage.getByRole('img')).toHaveCount(0);
+  await expect(stage.getByRole('button', { name: 'Pause animation' })).toBeVisible();
+  const bar = await page.locator('[data-info-bar="compact"]').boundingBox();
+  expect((bar?.y ?? 0) + (bar?.height ?? 0)).toBeLessThanOrEqual((page.viewportSize()?.height ?? 0) + 1);
 });
 
-test('the fixed panel covers neither the header text nor the portrait', async ({ page, isMobile }) => {
+test('with reduced motion the first screen shows the still', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/about/');
+  await expect(page.locator('[data-hero] .hero-still img:visible')).toHaveCount(1);
+  await expect(page.locator('[data-hero] canvas')).toHaveCount(0);
+});
+
+test('the strip of project pictures links to case studies', async ({ page, request }) => {
+  await page.goto('/about/');
+  const links = page.locator('[data-work-strip] a');
+  expect(await links.count()).toBeGreaterThan(0);
+  for (const link of await links.all()) {
+    await expect(link).toHaveAccessibleName(/\S/);
+    expect((await request.get((await link.getAttribute('href')) ?? '')).status()).toBe(200);
+  }
+});
+
+test('the fixed panel does not cover the text of the first screen', async ({ page, isMobile }) => {
   test.skip(isMobile, 'The panel is desktop only.');
   for (const [width, height] of [
     [1024, 700],
@@ -112,10 +125,11 @@ test('the fixed panel covers neither the header text nor the portrait', async ({
     await page.goto('/about/');
     const panel = await page.locator('[data-site-panel]').boundingBox();
     if (!panel) throw new Error('the panel is not shown');
-    // The photo is clipped by its wrapper, so the wrapper is what the visitor sees.
-    for (const part of await page.locator('main header :is(h1, p, [data-media])').all()) {
+    // The pause button appears once the picture runs.
+    await expect(page.locator('[data-hero-toggle]')).toBeVisible();
+    for (const part of await page.locator('[data-hero] :is(h1, p, button)').all()) {
       const box = await part.boundingBox();
-      if (!box) throw new Error('header content is not shown');
+      if (!box) throw new Error('the text is not shown');
       const overlaps =
         box.x < panel.x + panel.width &&
         box.x + box.width > panel.x &&
@@ -124,24 +138,6 @@ test('the fixed panel covers neither the header text nor the portrait', async ({
       expect(overlaps, `${width}x${height}`).toBe(false);
     }
   }
-});
-
-test('the portrait is shown at once without JavaScript and with reduced motion', async ({
-  browser,
-  page,
-}) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
-  const noScript = await context.newPage();
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const view of [noScript, page]) {
-    await view.goto('/about/');
-    const portrait = view.locator('main header').getByRole('img');
-    // No fade at all: a transition would leave the photo invisible for a moment.
-    // 0s without scripts; the site's reduced-motion rule leaves 0.01ms (1e-05s).
-    await expect(portrait).toHaveCSS('transition-duration', /^(0s|1e-05s)$/);
-    await expect(portrait).toHaveCSS('opacity', '1');
-  }
-  await context.close();
 });
 
 for (const path of ['/about/', '/id/about/']) {
@@ -157,3 +153,16 @@ for (const path of ['/about/', '/id/about/']) {
     });
   }
 }
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('the still is shown and the panel cards stay folded', async ({ page, isMobile }) => {
+    await page.goto('/about/');
+    await expect(page.locator('[data-hero] .hero-still img:visible')).toHaveCount(1);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    if (isMobile) return;
+    const panel = await page.locator('[data-site-panel]').boundingBox();
+    expect(panel?.height).toBeLessThan(100);
+  });
+});

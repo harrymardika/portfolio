@@ -1,0 +1,129 @@
+---
+/**
+ * First screen filled with a living halftone (docs/14-v2.2-motion-visuals.md, T21.2, T21.11, T21.13), used by
+ * the home page and About. The slot holds the text; elements with data-hero-quiet get faded dots behind them.
+ * The page places the compact info bar (69px) right after it. The HTML holds the static still and a dot
+ * pattern, which show without JavaScript and for prefers-reduced-motion; hero.ts adds the canvas otherwise.
+ */
+import HalftoneImage from './HalftoneImage.astro';
+import type { Tone } from '@/lib/halftone';
+
+interface Props {
+  /** Id of the H1 in the slot. */
+  labelledby: string;
+  navLabel: string;
+  /** Ids of the maps in src/assets/halftone/, in order. The first one matches `still`. */
+  frames: { id: string; tone: Tone }[];
+  still: 'hero' | 'wide';
+}
+
+const { labelledby, navLabel, frames, still } = Astro.props;
+const maps = import.meta.glob<string>('/src/assets/halftone/*.map.png', {
+  eager: true,
+  // Kept as files: inlined into the HTML they would arrive before the first paint.
+  query: '?url&no-inline',
+  import: 'default',
+});
+const pictures = frames.map(({ id, tone }) => ({ url: maps[`/src/assets/halftone/${id}.map.png`], tone }));
+---
+
+<section
+  aria-labelledby={labelledby}
+  data-nav-label={navLabel}
+  data-hero
+  data-loader-wait
+  data-frames={JSON.stringify(pictures)}
+  class="ll-container relative isolate -mt-[4.5rem] flex min-h-[max(24rem,calc(100svh-69px))] flex-col justify-end overflow-hidden pt-20 pb-8 lg:pb-10"
+>
+  <div aria-hidden="true" class="hero-still pointer-events-none absolute inset-0 -z-10 text-fg">
+    {still === 'hero' ? (
+      <div class="absolute top-16 left-1/2 aspect-[4/5] h-[min(72%,143.75vw)] -translate-x-1/2 lg:left-[52%] lg:h-[calc(100%-4rem)]">
+        <HalftoneImage variant="hero" class="size-full" />
+      </div>
+    ) : (
+      <HalftoneImage variant="wide" class="still-wide size-full" />
+    )}
+  </div>
+  <div data-hero-field aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 text-fg"></div>
+  <slot />
+</section>
+
+<script>
+  import './hero';
+</script>
+
+<style>
+  /* The still is only for visitors who do not get the canvas. */
+  .hero-still {
+    display: none;
+  }
+
+  /* HalftoneImage keeps the intrinsic size; here the picture fills the box the canvas would use. */
+  .hero-still :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  /* The figure sits right of the middle in the wide still, as `cover` in src/lib/halftone/placement.ts. */
+  .hero-still :global(.still-wide img) {
+    object-position: 75% top;
+  }
+
+  @media (width >= 64rem) {
+    .hero-still :global(.still-wide img) {
+      object-position: 68% top;
+    }
+  }
+
+  /* A faint dot pattern over the whole screen, as the canvas has around the portrait. */
+  .hero-still::before {
+    position: absolute;
+    inset: 0;
+    content: '';
+    background-image: radial-gradient(circle, currentcolor 0.8px, transparent 1.2px);
+    background-size: 6px 6px;
+    opacity: 0.3;
+  }
+
+  :global(html:not(.js)) .hero-still,
+  [data-hero-state='static'] .hero-still {
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-still {
+      display: block;
+    }
+  }
+
+  /*
+   * The canvas fades its dots behind text; the still gets the same soft patch behind each text block.
+   * The patch is a pseudo-element under all text, so one block's shadow never covers another's. The text
+   * comes from the slot, hence :global.
+   */
+  /* The pause button is left out: it is positioned absolutely. */
+  section :global([data-hero-quiet]:not(button)) {
+    position: relative;
+  }
+
+  section :global([data-hero-quiet]::before) {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    box-shadow: 0 0 2.5rem 1.5rem color-mix(in srgb, var(--bg) 90%, transparent);
+  }
+
+  :global(html:not(.js) [data-hero-quiet]::before),
+  [data-hero-state='static'] :global([data-hero-quiet]::before) {
+    content: '';
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    section :global([data-hero-quiet]::before) {
+      content: '';
+    }
+  }
+</style>

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'bun:test';
-import { CURSOR_RADIUS, disturb, ease } from '../../../src/lib/halftone/disturb';
 import { frontScale, HERO_EDGE } from '../../../src/lib/halftone/front';
 import { CELL, sample } from '../../../src/lib/halftone/grid';
 import { dotLevel, type HalftoneMap } from '../../../src/lib/halftone/level';
 import { placement } from '../../../src/lib/halftone/placement';
+import { ease, light, moved } from '../../../src/lib/halftone/pose';
 import { bandRow, frontY } from '../../../src/lib/halftone/render';
 import { transition } from '../../../src/lib/halftone/transition';
 
@@ -83,35 +83,40 @@ describe('transition', () => {
   });
 });
 
-describe('disturbance', () => {
-  const dot = (x: number, level: number) => ({ x, y: 0, level });
+describe('living picture', () => {
+  const still = { time: 0, x: 0, y: 0 };
+  const rect = { x: 100, y: 0, width: 400, height: 800 };
 
-  it('grows and pushes near dots and shows empty cells', () => {
-    const picture = dot(30, 0.4);
-    disturb(picture, 0, 0, 1, 1, 1);
-    expect(picture.level).toBeGreaterThan(0.4);
-    expect(picture.x).toBeGreaterThan(30);
-    const background = dot(30, 0);
-    disturb(background, 0, 0, 1, 1, 1);
-    expect(background.level).toBeGreaterThan(0.06);
+  it('covers its place at every moment, so no edge shows', () => {
+    for (let time = 0; time < 40; time += 0.7) {
+      for (const y of [-1, 0, 1]) {
+        const now = moved(rect, { time, x: 0, y });
+        expect(now.y).toBeLessThanOrEqual(rect.y);
+        expect(now.y + now.height).toBeGreaterThanOrEqual(rect.y + rect.height);
+      }
+    }
   });
 
-  it('does nothing outside the radius or without strength, and survives the exact centre', () => {
-    const far = dot(CURSOR_RADIUS, 0.4);
-    disturb(far, 0, 0, 1, 1, 1);
-    expect(far).toEqual(dot(CURSOR_RADIUS, 0.4));
-    const idle = dot(10, 0.4);
-    disturb(idle, 0, 0, 0, 1, 1);
-    expect(idle).toEqual(dot(10, 0.4));
-    const centre = dot(0, 1);
-    disturb(centre, 0, 0, 1, 1, 1);
-    expect(Number.isFinite(centre.x) && centre.level <= 1).toBe(true);
+  it('drifts with time and leans away from the pointer', () => {
+    expect(moved(rect, { ...still, time: 2 }).x).not.toBe(moved(rect, still).x);
+    expect(moved(rect, { ...still, x: 1 }).x).toBeLessThan(moved(rect, still).x);
   });
 
-  it('eases out to exactly zero', () => {
-    let strength = 1;
-    for (let i = 0; i < 60 && strength > 0; i++) strength = ease(strength, 0, 33);
-    expect(strength).toBe(0);
+  it('lights picture and background within 0..1 and changes with time', () => {
+    const at = (time: number): Float32Array => {
+      const levels = Float32Array.from({ length: 1200 }, (_, i) => (i % 3 ? i / 1200 : 0));
+      light(levels, new Float32Array(1200).fill(0.3), 40, time);
+      return levels;
+    };
+    expect(at(1).every((level) => level >= 0 && level <= 1)).toBe(true);
+    expect(at(1)).not.toEqual(at(2));
+    expect(at(1)).toEqual(at(1));
+  });
+
+  it('eases to exactly its target', () => {
+    let value = 1;
+    for (let i = 0; i < 200 && value > 0; i++) value = ease(value, 0, 33);
+    expect(value).toBe(0);
   });
 });
 

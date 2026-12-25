@@ -1,16 +1,16 @@
 ---
 /**
- * Home hero (docs/13-v2-fidelity.md, T19.5): a full-screen halftone of the owner's portrait and project
- * pictures, the role and the name as H1 at the bottom left, and the tagline at the bottom right. The
- * compact info bar (69px) that closes the first screen is placed by the page. The HTML holds the static halftone still and a
- * dot pattern, which show without JavaScript and for prefers-reduced-motion; hero.ts adds the animated canvas otherwise.
+ * Home hero (docs/13-v2-fidelity.md, T19.5): the living halftone (HeroStage) of the owner's portrait and
+ * project pictures, the role and the name as H1 at the bottom left, and the tagline at the bottom right.
  * Texts come from profile.yaml and src/lib/i18n/.
  */
-import HalftoneImage from './HalftoneImage.astro';
+import HeroStage from './HeroStage.astro';
+import HeroToggle from './HeroToggle.astro';
 import manifest from '@/assets/halftone/manifest.json';
 import Label from '@/components/ui/Label.astro';
 import { localize, type Profile } from '@/lib/content';
-import { type Locale, UI } from '@/lib/i18n';
+import type { Tone } from '@/lib/halftone';
+import type { Locale } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -18,39 +18,15 @@ interface Props {
 }
 
 const { locale, profile } = Astro.props;
-const t = UI[locale];
 const role = localize(profile.role, locale);
 const tagline = localize(profile.tagline, locale);
 // The H1 is two lines: first name, then the rest of the name.
 const [first = profile.name, ...rest] = profile.name.split(' ');
 
-const maps = import.meta.glob<string>('/src/assets/halftone/*.map.png', {
-  eager: true,
-  // Kept as files: inlined into the HTML they would arrive before the first paint.
-  query: '?url&no-inline',
-  import: 'default',
-});
-const frames = manifest.frames.map((frame) => ({
-  url: maps[`/src/assets/halftone/${frame.id}.map.png`],
-  tone: frame.tone,
-}));
+const frames = manifest.frames.map(({ id, tone }) => ({ id, tone: tone as Tone }));
 ---
 
-<section
-  aria-labelledby="hero-title"
-  data-nav-label={profile.name}
-  data-hero
-  data-loader-wait
-  data-frames={JSON.stringify(frames)}
-  class="ll-container relative isolate -mt-[4.5rem] flex min-h-[max(24rem,calc(100svh-69px))] flex-col justify-end overflow-hidden pt-20 pb-8 lg:pb-10"
->
-  <div aria-hidden="true" class="hero-still pointer-events-none absolute inset-0 -z-10 text-fg">
-    <div class="absolute top-16 left-1/2 aspect-[4/5] h-[min(72%,143.75vw)] -translate-x-1/2 lg:left-[52%] lg:h-[calc(100%-4rem)]">
-      <HalftoneImage variant="hero" class="size-full" />
-    </div>
-  </div>
-  <div data-hero-field aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 text-fg"></div>
-
+<HeroStage labelledby="hero-title" navLabel={profile.name} frames={frames} still="hero">
   <div class="ll-grid items-end gap-y-6">
     <div class="col-span-full grid w-fit justify-items-start gap-5 lg:col-span-7" data-hero-quiet>
       <Label scramble>{role}</Label>
@@ -59,94 +35,15 @@ const frames = manifest.frames.map((frame) => ({
       </h1>
     </div>
     <div class="col-span-full grid justify-items-start gap-4 lg:relative lg:col-span-4 lg:col-start-9 lg:justify-items-end">
-      <button
-        type="button"
-        hidden
-        data-hero-toggle
-        data-hero-quiet
-        data-pause={t['hero.pause']}
-        data-play={t['hero.play']}
-        aria-label={t['hero.pause']}
-        class="absolute top-20 right-1 inline-flex min-h-11 min-w-11 items-center justify-center px-3 font-mono text-label text-fg uppercase lg:top-auto lg:-right-3 lg:bottom-full"
-      >
-        <span aria-hidden="true">
-          ( <span data-hero-toggle-icon>II</span> )
-        </span>
-      </button>
+      <HeroToggle locale={locale} class="lg:top-auto lg:-right-3 lg:bottom-full" />
       <p class="max-w-[25rem] text-lead text-fg lg:text-right" data-hero-quiet>
         {tagline}
       </p>
     </div>
   </div>
-</section>
-
-<script>
-  import './hero';
-</script>
+</HeroStage>
 
 <style>
-  /* The still is only for visitors who do not get the canvas. */
-  .hero-still {
-    display: none;
-  }
-
-  /* HalftoneImage keeps the intrinsic size; here the picture fills the box the canvas would use. */
-  .hero-still :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top;
-  }
-
-  /* A faint dot pattern over the whole screen, as the canvas has around the portrait. */
-  .hero-still::before {
-    position: absolute;
-    inset: 0;
-    content: '';
-    background-image: radial-gradient(circle, currentcolor 0.8px, transparent 1.2px);
-    background-size: 6px 6px;
-    opacity: 0.3;
-  }
-
-  :global(html:not(.js)) .hero-still,
-  [data-hero-state='static'] .hero-still {
-    display: block;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .hero-still {
-      display: block;
-    }
-  }
-
-  /*
-   * The canvas fades its dots behind text; the still gets the same soft patch behind each text block.
-   * The patch is a pseudo-element under all text, so one block's shadow never covers another's.
-   */
-  /* The pause button is left out: it is positioned absolutely. */
-  [data-hero-quiet]:not(button) {
-    position: relative;
-  }
-
-  [data-hero-quiet]::before {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: color-mix(in srgb, var(--bg) 90%, transparent);
-    box-shadow: 0 0 2.5rem 1.5rem color-mix(in srgb, var(--bg) 90%, transparent);
-  }
-
-  :global(html:not(.js)) [data-hero-quiet]::before,
-  [data-hero-state='static'] [data-hero-quiet]::before {
-    content: '';
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    [data-hero-quiet]::before {
-      content: '';
-    }
-  }
-
   /* The full stop after the name is decoration, so it stays out of the heading's text. */
   .name > span:last-child::after {
     content: '.';

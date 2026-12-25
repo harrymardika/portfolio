@@ -9,7 +9,8 @@ const BUDGETS: [path: string, kb: number][] = [
   ['/', 30],
   ['/projects/', 20],
   [`/projects/${study}/`, 20],
-  ['/about/', 20],
+  // The living first screen, as on the home page (ADR 0026).
+  ['/about/', 25],
   ['/stats/', 20],
   ['/cv/', 20],
   ['/messages/', 20],

@@ -1,4 +1,5 @@
 import { type Page } from '@playwright/test';
+import { LOADER_MAX_MS } from '../../src/lib/loader/config';
 import { expect, test } from './helpers';
 
 const hero = 'section[aria-labelledby="hero-title"]';
@@ -116,6 +117,9 @@ const scrollByHero = (page: Page, share: number): Promise<void> =>
 
 test('the dots fill the first screen and dissolve from below while scrolling', async ({ page }) => {
   await gotoWithCanvas(page);
+  // The picture moves by itself; stand still, so only the scroll changes it.
+  await page.locator(`${hero} [data-hero-toggle]`).press('Enter');
+  await page.waitForTimeout(300);
 
   const rest = await dots(page);
   for (const quarter of rest.quarters) expect(quarter).toBeGreaterThan(500);
@@ -130,12 +134,12 @@ test('the dots fill the first screen and dissolve from below while scrolling', a
   await expect.poll(async () => (await dots(page)).lowest).toBeLessThan(0.9);
 });
 
-test('the pictures change by themselves, and the pause button stops them', async ({ page }) => {
+test('the picture moves by itself, and the pause button stops it', async ({ page }) => {
   test.setTimeout(60_000);
   await gotoWithCanvas(page);
 
   const first = await snapshot(page);
-  await expect.poll(() => snapshot(page), { timeout: 9000 }).not.toBe(first);
+  await expect.poll(() => snapshot(page), { timeout: 2000 }).not.toBe(first);
 
   const toggle = page.locator(`${hero} [data-hero-toggle]`);
   await expect(toggle).toHaveAccessibleName('Pause animation');
@@ -226,7 +230,9 @@ test.describe('first visit', () => {
     });
     await page.goto('/');
     await expect
-      .poll(() => page.evaluate(() => (window as unknown as { nameAnimations?: number }).nameAnimations))
+      .poll(() => page.evaluate(() => (window as unknown as { nameAnimations?: number }).nameAnimations), {
+        timeout: LOADER_MAX_MS + 3000,
+      })
       .toBe(2);
     expect(
       await page.evaluate(() => (window as unknown as { coveredWhenReady: boolean }).coveredWhenReady),
