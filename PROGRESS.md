@@ -3,7 +3,7 @@
 > Satu-satunya sumber kebenaran tentang status proyek. **Perbarui setiap kali menyelesaikan atau menghentikan tugas.**
 > Legenda: `[ ]` belum · `[~]` sedang dikerjakan (tulis siapa) · `[x]` selesai · `[!]` terblokir (tulis alasannya)
 
-**Terakhir diperbarui:** 2026-12-25 · **Fase aktif:** Fase 21 (v2.2: loader, scroll, visual) di branch `phase/21` · **Tugas berikutnya:** T21.1–T21.10 (WS-A sampai WS-D) (`docs/14-v2.2-motion-visuals.md`)
+**Terakhir diperbarui:** 2026-12-25 · **Fase aktif:** Fase 21 (v2.2) selesai dibangun di branch `phase/21`, **belum di-merge** · **Tugas berikutnya:** jawaban pemilik (log sesi 2026-12-25), lalu merge dan rilis 2.2.0
 
 ## Ringkasan
 
@@ -30,7 +30,7 @@
 | 18 | **Versi 2**: tampilan ala lamalama.com, ruangan 3D diganti (`docs/12-v2.md` §E, ADR 0021) | ✅ Selesai, rilis **2.0.0** tayang 2026-12-20 (PR #40, tag `v2.0.0`) |
 | 19 | **v2.1**: kesetiaan penuh pada lamalama.com: skala huruf, loader, kursor, gerak saat scroll, transisi halaman, halftone, logo (`docs/13-v2-fidelity.md`, ADR 0025) | ✅ Selesai 2026-12-24 (rilis 2.1.0) |
 | 20 | Perapian setelah 2.1.0: koreksi isi, panel kanan, bersih-bersih, uji Firefox/Safari, gambar untuk draf AI | Berjalan |
-| 21 | **v2.2**: loader lebih lama, efek scroll halftone, tanpa indentasi, logo organisasi dan gambar (`docs/14-v2.2-motion-visuals.md`) | Berjalan (branch `phase/21`) |
+| 21 | **v2.2**: loader lebih lama, efek scroll halftone, tanpa indentasi, logo organisasi dan gambar (`docs/14-v2.2-motion-visuals.md`) | Dibangun 2026-12-25 di `phase/21`; merge dan rilis 2.2.0 menunggu pemilik |
 
 Progres keseluruhan: **Fase 0–14 dan 16 selesai (Fase 15 dibatalkan); situs online sejak 2026-10-06, chatbot dan formulir kesan & pesan sejak 2026-10-09, tampilan Giok → Nila sejak 2026-10-10, beranda "full 3D" sejak 2026-10-13, Decklify lengkap, CV per posisi dengan proyek pilihan, tracker permintaan, dan AI editor Kind words sejak 2026-10-30 (rilis 1.7.0). Berikutnya Fase 17–18 (versi 2): `docs/12-v2.md`**
 
@@ -156,17 +156,17 @@ Permintaan pemilik 2026-12-25: makin mirip lamalama.com (loader ke 100% lebih la
 - [x] **T21.0a** Kontrak konten: `content/organizations.yaml`, gambar milestone
 - [x] **T21.0b** E2E tanpa menonton loader di setiap tes; kunjungan pertama tetap diuji
 - [x] **T21.0c** Ikon piksel per kategori
-- [~] **T21.1** Loader ±5 detik: angka tersendat, tahan 100%, logo tersusun, grid larut
-- [~] **T21.2** Hero selayar yang larut menjadi titik saat scroll
-- [~] **T21.3** Latar halftone diam di antara seksi
-- [~] **T21.4** Gambar muncul abu → titik → penuh
-- [~] **T21.5** Hapus indentasi "I take…" dan kutipan Kind words
-- [~] **T21.6** Logo organisasi dari sumber resmi
-- [~] **T21.7** Marquee berlogo
-- [~] **T21.8** About lebih visual: foto besar, logo, ikon
-- [~] **T21.9** Pratinjau PDF di kartu panel
-- [~] **T21.10** Gambar di Journey, tangkapan layar Decklify
-- [ ] **T21.Z** Penutupan Fase 21 (AGENTS.md §2a), tanpa merge ke `main`
+- [x] **T21.1** Loader ±5 detik: angka tersendat, tahan 100%, logo tersusun, grid larut
+- [x] **T21.2** Hero selayar yang larut menjadi titik saat scroll
+- [x] **T21.3** Latar halftone diam di antara seksi
+- [x] **T21.4** Gambar muncul abu → titik → penuh
+- [x] **T21.5** Hapus indentasi "I take…" dan kutipan Kind words
+- [x] **T21.6** Logo organisasi dari sumber resmi
+- [x] **T21.7** Marquee berlogo
+- [x] **T21.8** About lebih visual: foto besar, logo, ikon
+- [x] **T21.9** Pratinjau PDF di kartu panel
+- [x] **T21.10** Gambar di Journey, tangkapan layar Decklify
+- [~] **T21.Z** Penutupan Fase 21 (AGENTS.md §2a) (Claude Code): perapian, tinjauan, dan dokumen selesai; **sisa setelah pemilik setuju:** merge ke `main`, versi dan entri CHANGELOG 2.2.0 bertanggal, ADR 0026 menjadi *Accepted*, tag, dan cek situs live
 
 ## Keputusan pemilik
 
@@ -246,6 +246,8 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 | D71 | Efek scroll (2026-12-25, wakil) | Hero selayar yang larut, latar halftone antarseksi, gambar muncul dari titik; panel per seksi tidak dibuat (D66 tetap) |
 | D72 | Visual tambahan (2026-12-25, wakil) | Pratinjau PDF, gambar Journey, layar depan decklify.id, foto besar di About; tanpa foto besar di beranda (D42), ikon teknologi, atau foto stok/AI |
 | D73 | Penempatan (2026-12-25, wakil) | Fase 21, target rilis 2.2.0 |
+| D74 | Foto besar di About terhadap D42 (2026-12-25, wakil) | Dipertahankan: D72 **menafsirkan** D42 sebagai hero beranda. **Belum dikonfirmasi pemilik**; jangan merge atau rilis sebelum dijawab |
+| D75 | Durasi loader (2026-12-25, wakil) | Tetap D70. Pilihan +1 detik: `LOADER_COUNT_MS` 4000 dan `LOADER_MAX_MS` 6500, lalu ulangi Lighthouse |
 | D37 | Pindah server | **`decklify-server`** (berbagi host dengan Decklify), laptop rumah dimatikan; project compose `harry-portfolio` terpisah, port 8082, tunnel Cloudflare sendiri; baris `image prune` di `update.sh` dibiarkan (2026-12-14) |
 
 **Dijawab pemilik 2026-10-10 sebelum pergi** (Fase 13 dikerjakan tanpa pemilik):
@@ -272,6 +274,14 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 ## Log sesi
 
 Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / belum / langkah berikutnya / catatan. Entri terbaru di atas. Simpan sekitar 5 entri terakhir di sini; entri yang lebih lama dipindah ke [`docs/progress-archive.md`](docs/progress-archive.md) agar file ini tetap ringkas.
+
+### 2026-12-25 · Claude Code (Opus; 4 manajer Sonnet, pekerja, 3 reviewer paralel) · T21.1–T21.10 · ringkasan Fase 21
+
+- **Dibangun:** loader ±5 detik; hero halftone selayar dan latar "What I do"; gambar yang muncul dari titik; intro rata kiri; logo 3 organisasi; foto dan ikon di About; pratinjau PDF; gambar Journey. Perbedaan dengan rencana: `docs/14` §13.
+- **Tinjauan:** diperbaiki: beranda melebar ke samping dengan *reduced motion* (berat), pratinjau CV terpotong, teks hero tertutup di layar pendek (cacat lama), panel menutupi tagline di layar pendek, gambar proyek 2026 di baris 2022, nama tombol Journey terlalu panjang. Pemeriksaan keamanan tanpa temuan tinggi atau menengah.
+- **Hasil:** `bun run verify` lulus (1049 unit, 720 e2e, 76 dilewati). Lighthouse HP sebelum perbaikan tinjauan: 99–100, `/stats/` 93.
+- **Menunggu pemilik:** (1) foto besar di About (D42/D74); (2) indentasi "I take…" dan kutipan (D67); (3) durasi loader (D75); (4) logo Gunadarma dan MTG: tidak ditemukan larangan, tetapi juga tidak ada izin tertulis; (5) izin merge dan rilis 2.2.0.
+- **Belum diuji:** Firefox, Safari, dan HP sungguhan (T20.4).
 
 ### 2026-12-25 · Claude Code (Opus) · rencana Fase 21 (v2.2)
 

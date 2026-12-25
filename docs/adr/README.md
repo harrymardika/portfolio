@@ -26,6 +26,7 @@
 | 0023 | [AI editor untuk kesan & pesan: deteksi bahasa, rapikan metadata, saran, dan tanda di PR](0023-kind-words-ai-editor.md) | Accepted (mengubah langkah terjemahan 0017) |
 | 0024 | [Pengetahuan ringkas chatbot: baris pendek untuk studi kasus yang tidak unggulan](0024-compact-knowledge-brief.md) | Accepted (mengubah sebagian 0022) |
 | 0022 | [Pengetahuan chatbot: isi studi kasus hanya EN, anggaran 30 ribu token, versi ringkas lebih ramping](0022-knowledge-english-case-studies.md) | Accepted (mengubah sebagian 0014) |
-| 0025 | [v2.1: gerak ala lamalama tanpa framework animasi](0025-v2-motion-stack.md) | Accepted (melengkapi 0021) |
+| 0025 | [v2.1: gerak ala lamalama tanpa framework animasi](0025-v2-motion-stack.md) | Accepted (melengkapi 0021; butir loader diubah 0026) |
+| 0026 | [v2.2: loader ±5 detik dan efek halftone saat scroll](0026-v2.2-loader-and-scroll.md) | Proposed (menunggu pemilik; mengubah sebagian 0025) |
 
 Template: [0000-template.md](0000-template.md)

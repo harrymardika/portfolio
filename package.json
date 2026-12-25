@@ -20,6 +20,8 @@
     "photo": "bun scripts/generate-profile-photo.ts",
     "halftone": "bun scripts/generate-halftone.ts",
     "visuals": "bun scripts/generate-project-visuals.ts",
+    "logos": "bun scripts/generate-logos.ts",
+    "screens": "bun scripts/capture-screens.ts",
     "og": "bun scripts/generate-og.ts",
     "sitemap": "bun scripts/generate-sitemap.ts",
     "csp": "bun scripts/generate-csp.ts",

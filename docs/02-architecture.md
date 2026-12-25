@@ -102,6 +102,7 @@ Aturan:
 │   │   ├── navigation.ts        # NAV_ITEMS (menu utama) dan label platform sosial
 │   │   ├── site.ts, downloads.ts # URL situs; nama file dan path unduhan PDF (CV umum, varian, Portfolio)
 │   │   ├── theme.ts             # logika tema terang/gelap
+│   │   ├── category-icon-names.ts, category-icons.ts # ikon piksel per kategori (dipakai skema dan PixelIcon)
 │   │   ├── i18n/                # locales.ts, ui.ts (kamus), format.ts (fill), routing.ts (path per bahasa)
 │   │   ├── github/              # schemas, select (murni), client (REST, retry), sync (I/O diinjeksi)
 │   │   ├── stats/               # events (skema payload), privacy, beacon, summary (format laporan)
@@ -111,7 +112,7 @@ Aturan:
 │   │   ├── drafts/              # draf studi kasus AI: candidates, prompt, schema (pengaman), markdown, providers, run
 │   │   ├── motion/              # gerak (ADR 0025): reveal, draw, scramble, media, smooth-scroll (Lenis); dipasang BaseLayout, lewat atribut data-*
 │   │   ├── loader/              # loader pembuka (sekali per sesi): waktu, grid piksel, larut
-│   │   ├── halftone/            # mesin kanvas halftone (createPlayer) dan pengaturan sumber gambarnya
+│   │   ├── halftone/            # mesin kanvas halftone (createPlayer), tepi larut (front), latar diam (backdrop), sumber gambar
 │   │   ├── cursor/              # label yang mengikuti kursor (data-cursor)
 │   │   ├── visuals/             # gambar proyek (T17.2): schema visuals.yaml, load, layout diagram, scale grafik, random ber-seed
 │   │   └── assistant/           # chatbot (ADR 0014): knowledge (skema), sections + project-sections + text (konten → teks),
@@ -120,11 +121,11 @@ Aturan:
 │   │                            #   body permintaan, membaca jawaban), eval (penilai uji T11.5); tanpa API Node
 │   ├── components/
 │   │   ├── layout/              # Header (pil), InfoBar, TopPanel (panel kanan), CursorLabel, LangSwitch, ThemeToggle, MobileMenu, SkipLink, StatsBeacon
-│   │   ├── ui/                  # Button, Chip, Label, Logo, RichText (generik, tanpa domain)
+│   │   ├── ui/                  # Button, Chip, Label, Logo, OrgLogo (logo organisasi), PixelIcon, RichText (generik, tanpa domain)
 │   │   ├── visuals/             # Frame, Cover (+ motifs/), Diagram, Result: SVG gambar proyek, hanya untuk visuals-template
-│   │   ├── home/                  # bagian beranda v2 (T18.3): urutan bagian di 12-v2.md §E2
+│   │   ├── home/                  # bagian beranda v2 (T18.3), termasuk Backdrop (latar halftone): urutan bagian di 12-v2.md §E2
 │   │   ├── hero/                  # Hero.astro + hero.ts (kanvas halftone), HalftoneImage.astro (gambar diam: hero, panel, wide)
-│   │   ├── journey/             # Journey.astro (timeline HTML), MilestoneDetail (dialog)
+│   │   ├── journey/             # Journey.astro (timeline HTML), MilestoneVisual (gambar/ikon), MilestoneDetail (dialog)
 │   │   ├── projects/            # WorkRow (baris proyek yang membuka, dipakai bersama), ProjectIndex (/projects/), ProjectFigure (gambar),
 │   │   │                        #   ProjectFilter (cari + bidang), SelectedProjects (beranda)
 │   │   ├── about/               # AboutSection, TimelineItem, CoreRow
@@ -155,7 +156,8 @@ Aturan:
 ├── scripts/                     # fetch-github, generate-pdf, generate-og, generate-project-visuals (gambar studi kasus, hasilnya di-commit; T17.2), generate-sitemap, generate-knowledge, generate-csp, precompress,
 │                                #   serve-build, lighthouse-summary, draft-case-studies, stats-report, check-tokens,
 │                                #   assistant-eval (uji chatbot T11.5); kind-words (PR + notifikasi kesan & pesan, T12.4);
-│                                #   lib/static-server.ts (server build untuk Chromium), lib/compression.ts
+│                                #   generate-logos dan capture-screens (manual, hasilnya di-commit; T21.6, T21.10);
+│                                #   lib/static-server.ts (server build untuk Chromium), lib/pdf-preview.ts (gambar halaman 1 PDF), lib/compression.ts
 ├── tests/
 │   ├── unit/                    # cermin struktur src/lib
 │   ├── e2e/                     # Playwright: halaman, i18n, unduhan, a11y (axe), SEO, deployment
@@ -175,7 +177,7 @@ bun run build
                                    e2e terisolasi: GITHUB_FIXTURE=tests/fixtures/github.json,
                                    GITHUB_CACHE=…/github.e2e.json, output dist-e2e/ (tidak menyentuh dist/)
   2. astro build                 → dist/  (validasi Zod terjadi di sini)
-  3. scripts/generate-pdf.ts     → <outDir>/downloads/*.pdf + downloads/cv/*.pdf (varian CV, didaftar di /cv/) (Bun.serve + Chromium, cetak /print/*; anggaran ukuran)
+  3. scripts/generate-pdf.ts     → <outDir>/downloads/*.pdf + downloads/previews/*.webp (halaman 1, T21.9) + downloads/cv/*.pdf (varian CV, didaftar di /cv/) (Bun.serve + Chromium, cetak /print/*; anggaran ukuran)
   4. scripts/generate-og.ts      → <outDir>/og/*.jpg (template /og-template/ + Chromium, 1200×630, ≤ 150 KB)
   5. scripts/generate-sitemap.ts → <outDir>/sitemap.xml (dari canonical + hreflang tiap halaman; noindex dilewati)
   6. scripts/generate-knowledge.ts → build-meta/knowledge.json (lengkap, EN+ID; isi studi kasus EN, ADR 0022) + knowledge-compact.json (EN, ≤ 5 ribu token)
@@ -204,8 +206,8 @@ bun run build
 Sejak v2 (ADR 0021, D44) situs tidak memakai 3D: Three.js, `src/scenes/`, dan `src/components/room/` sudah dihapus (T18.7). Tidak ada WebGL, tidak ada skrip keputusan di `<head>`, dan tidak ada atribut `data-room*` atau `--room-*`.
 
 - **Beranda** (`src/pages/[...locale]/index.astro`) disusun dari bagian-bagian di `src/components/home/`, lalu komponen per fitur (`hero/`, `journey/`, `projects/SelectedProjects.astro`, `messages/Messages.astro`, `contact/`). Urutan dan isi bagian: [12 v2](12-v2.md) §E2. Isi dan teks tetap dari `content/` dan `src/lib/i18n/`.
-- **Hero halftone** (`src/lib/halftone/`): kanvas 2D yang mulai setelah `load`. *Reduced motion* dan tanpa JS memakai gambar diam. Peta dan gambar di `src/assets/halftone/` dibuat `bun run halftone`.
-- **Loader** (`src/lib/loader/`): diputuskan skrip kecil di `BaseLayout.astro` sebelum halaman tampil, sekali per sesi, maksimal 2,5 detik. Elemen `data-loader-wait` ditunggu sampai mendapat `data-loader-ready`; `document` mengirim `loader:done`.
+- **Hero halftone** (`src/lib/halftone/`): kanvas 2D selayar yang mulai setelah `load` dan larut dari bawah saat digulir. Latar diam "What I do" (`home/Backdrop.astro`, `backdrop.ts`) memakai tepi larut yang sama (`front.ts`). *Reduced motion* dan tanpa JS memakai gambar diam. Peta dan gambar di `src/assets/halftone/` dibuat `bun run halftone`.
+- **Loader** (`src/lib/loader/`): diputuskan skrip kecil di `BaseLayout.astro` sebelum halaman tampil, sekali per sesi, ±5 detik dan maksimal 5,5 (ADR 0026); semua waktunya di `config.ts`. Elemen `data-loader-wait` ditunggu sampai mendapat `data-loader-ready`; `document` mengirim `loader:done`.
 - **Transisi halaman** (`src/styles/transitions.css`): View Transitions antar dokumen. `html[data-vt]` hanya ada selama transisi, agar efek blur pil tidak hilang.
 - **Label kursor** (`src/lib/cursor/`): beri `data-cursor="Teks"` pada elemen mana pun.
 - **Halaman tetap utuh tanpa JS**: judul, isi, dan tautan sudah ada di HTML statis. Tidak ada modul yang harus dimuat agar halaman terbaca.

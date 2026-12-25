@@ -225,10 +225,10 @@ Daftar ini dijaga oleh `tests/e2e/feature-inventory.spec.ts` (T13.0), di EN dan 
 | Area | Fitur |
 |---|---|
 | Semua halaman | Skip link; navigasi Projects/About; ganti bahasa EN/ID dengan `hreflang`; tombol tema terang/gelap tanpa kedip; menu HP; footer (Site statistics, Resumes, Leave a message, ikon LinkedIn/Instagram/GitHub/Medium/email); chatbot "Tanya Harry" di sudut saat layanannya menyala; beacon statistik dan pelacak `?ref=`; meta SEO, JSON-LD, gambar OG |
-| Beranda | Nama, peran, tagline; tombol **Download CV** dan **Portfolio PDF** (atribut `download` dan `data-download`); tiga angka pencapaian; Journey dengan detail milestone yang bisa dibuka (juga tanpa JS); proyek pilihan + tautan semua proyek; "What I do" dengan chip ke filter Projects; Kind words + tautan "Leave a message"; Kontak: email + tombol salin + media sosial, tanpa nomor HP |
+| Beranda | Nama, peran, tagline; tombol **Download CV** dan **Portfolio PDF** (atribut `download` dan `data-download`); tiga angka pencapaian; Journey dengan detail milestone yang bisa dibuka (juga tanpa JS); proyek pilihan + tautan semua proyek; marquee organisasi dengan logo atau nama dan tombol jeda; "What I do" dengan chip ke filter Projects; Kind words + tautan "Leave a message"; Kontak: email + tombol salin + media sosial, tanpa nomor HP |
 | Projects | Pencarian; filter bidang dengan jumlah; baris yang membuka di tempat dengan gambar; tautan `?filter=`; semua studi kasus dan repo GitHub; tautan ke studi kasus |
 | Studi kasus | Isi EN/ID, angka utama, peran, tautan repo/demo, gambar |
-| About | Ringkasan, pengalaman, pendidikan, penghargaan, sertifikat aktif (yang kedaluwarsa hilang otomatis), skill |
+| About | Ringkasan, pengalaman, pendidikan, penghargaan, sertifikat aktif (yang kedaluwarsa hilang otomatis), skill; foto dengan nama pemilik sebagai alt; logo organisasi di samping nama |
 | CV per posisi `/cv/` | Tujuh varian dengan PDF EN/ID; noindex |
 | Statistik `/stats/` | Statistik situs publik dan status server; tetap tampil saat API mati |
 | Kesan & pesan | Formulir `/messages/` (juga tanpa JS), halaman terkirim/belum terkirim, halaman tinjau privat `/messages/review/` |

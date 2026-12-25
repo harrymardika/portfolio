@@ -5,8 +5,19 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 
 ## [Unreleased]
 
+### Added
+
+- The home hero fills the first screen with halftone dots and dissolves from below on scroll; "What I do" has a faint halftone picture that stays still behind the text (T21.2, T21.3).
+- Pictures appear in steps: a grey box, then dots, then the full picture (T21.4).
+- Logos of Universitas Gunadarma, Mitra Teknologi Gemilang, and Decklify in one colour, in the marquee and on About; other organisations stay as text (T21.6, T21.7).
+- About has a large photo and a pixel icon for each section (T21.8).
+- The CV and Portfolio cards preview the first page of their PDF on hover and keyboard focus; a page with a phone number never becomes an image (T21.9).
+- Journey rows have a picture or an icon, including a screenshot of the Decklify home page (T21.10).
+
 ### Changed
 
+- The intro loader takes about 5 seconds instead of at most 2.5: the count climbs in steps, holds at 100%, and the logo builds up square by square. It still shows once per session and any key or click skips it (T21.1, ADR 0026).
+- The "I take…" intro and the Kind words quotes start flush left (T21.5).
 - The case study of this site and the server status no longer say where the site is hosted (T20.1).
 
 ### Removed
@@ -15,6 +26,7 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 
 ### Fixed
 
+- The info bar no longer covers the hero text on short screens, and the panel no longer covers the tagline there (T21.Z).
 - Leukemia case study: the app runs a MobileNetV2 + CBAM model, separate from the three compared models; the diagram shows it too (T20.1).
 
 ## [2.1.0] - 2026-12-24
