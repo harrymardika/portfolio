@@ -3,7 +3,7 @@
 > Satu-satunya sumber kebenaran tentang status proyek. **Perbarui setiap kali menyelesaikan atau menghentikan tugas.**
 > Legenda: `[ ]` belum · `[~]` sedang dikerjakan (tulis siapa) · `[x]` selesai · `[!]` terblokir (tulis alasannya)
 
-**Terakhir diperbarui:** 2026-12-24 · **Fase aktif:** Fase 20 (perapian setelah 2.1.0) · **Tugas berikutnya:** cek deploy T20.1 dan T20.3 di situs live, lalu T20.5
+**Terakhir diperbarui:** 2026-12-25 · **Fase aktif:** Fase 21 (v2.2: loader, scroll, visual) di branch `phase/21` · **Tugas berikutnya:** T21.0a–T21.0c (`docs/14-v2.2-motion-visuals.md`)
 
 ## Ringkasan
 
@@ -30,6 +30,7 @@
 | 18 | **Versi 2**: tampilan ala lamalama.com, ruangan 3D diganti (`docs/12-v2.md` §E, ADR 0021) | ✅ Selesai, rilis **2.0.0** tayang 2026-12-20 (PR #40, tag `v2.0.0`) |
 | 19 | **v2.1**: kesetiaan penuh pada lamalama.com: skala huruf, loader, kursor, gerak saat scroll, transisi halaman, halftone, logo (`docs/13-v2-fidelity.md`, ADR 0025) | ✅ Selesai 2026-12-24 (rilis 2.1.0) |
 | 20 | Perapian setelah 2.1.0: koreksi isi, panel kanan, bersih-bersih, uji Firefox/Safari, gambar untuk draf AI | Berjalan |
+| 21 | **v2.2**: loader lebih lama, efek scroll halftone, tanpa indentasi, logo organisasi dan gambar (`docs/14-v2.2-motion-visuals.md`) | Berjalan (branch `phase/21`) |
 
 Progres keseluruhan: **Fase 0–14 dan 16 selesai (Fase 15 dibatalkan); situs online sejak 2026-10-06, chatbot dan formulir kesan & pesan sejak 2026-10-09, tampilan Giok → Nila sejak 2026-10-10, beranda "full 3D" sejak 2026-10-13, Decklify lengkap, CV per posisi dengan proyek pilihan, tracker permintaan, dan AI editor Kind words sejak 2026-10-30 (rilis 1.7.0). Berikutnya Fase 17–18 (versi 2): `docs/12-v2.md`**
 
@@ -148,6 +149,25 @@ Tindak lanjut dari penutupan Fase 19 (permintaan pemilik 2026-12-24: tambahan ma
   - Kriteria: draf baru dari `scripts/draft-case-studies.ts` punya data gambar yang lolos skema dan hanya memakai fakta dari README, sehingga tes gambar lulus tanpa pekerjaan manual; tetap berupa pull request yang ditinjau pemilik.
 - [ ] **T20.Z** Penutupan Fase 20 (AGENTS.md §2a)
 
+## Fase 21: v2.2, gerak dan visual (`docs/14-v2.2-motion-visuals.md`)
+
+Permintaan pemilik 2026-12-25: makin mirip lamalama.com (loader ke 100% lebih lama, transisi scroll, indentasi "I take…", logo dan gambar). Kriteria lengkap tiap tugas ada di `docs/14`. Dibangun di branch `phase/21`; merge, push, dan rilis 2.2.0 menunggu pemilik (D69). T20.4 dan T20.5 *independen*.
+
+- [ ] **T21.0a** Kontrak konten: `content/organizations.yaml`, gambar milestone
+- [ ] **T21.0b** E2E tanpa menonton loader di setiap tes; kunjungan pertama tetap diuji
+- [ ] **T21.0c** Ikon piksel per kategori
+- [ ] **T21.1** Loader ±5 detik: angka tersendat, tahan 100%, logo tersusun, grid larut
+- [ ] **T21.2** Hero selayar yang larut menjadi titik saat scroll
+- [ ] **T21.3** Latar halftone diam di antara seksi
+- [ ] **T21.4** Gambar muncul abu → titik → penuh
+- [ ] **T21.5** Hapus indentasi "I take…" dan kutipan Kind words
+- [ ] **T21.6** Logo organisasi dari sumber resmi
+- [ ] **T21.7** Marquee berlogo
+- [ ] **T21.8** About lebih visual: foto besar, logo, ikon
+- [ ] **T21.9** Pratinjau PDF di kartu panel
+- [ ] **T21.10** Gambar di Journey, tangkapan layar Decklify
+- [ ] **T21.Z** Penutupan Fase 21 (AGENTS.md §2a), tanpa merge ke `main`
+
 ## Keputusan pemilik
 
 Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
@@ -219,6 +239,13 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 | D64 | Hosting (2026-12-24) | Situs **tidak menyebut** hosting atau server yang dipakai situs ini (studi kasus, gambar, label status) |
 | D65 | Studi kasus leukemia (2026-12-24) | Aplikasi Streamlit memakai **MobileNetV2 + CBAM** |
 | D66 | Panel kanan (2026-12-24) | **Tetap melipat** di luar layar pertama beranda (mengubah D55) |
+| D67 | Indentasi "I take…" (2026-12-25, wakil) | **Dihapus**: rata kiri, ±setengah layar di desktop; kutipan Kind words ikut. Keyakinan sedang, menunggu pemilik |
+| D68 | Logo organisasi (2026-12-25, wakil) | **Satu warna**, hanya dari situs resmi dan bila tidak dilarang pemiliknya; selain itu teks. Google, GDG, NVIDIA tetap teks |
+| D69 | Rilis v2.2 (2026-12-25, wakil) | Dibangun di `phase/21`; **merge, push, dan deploy menunggu pemilik** |
+| D70 | Loader (2026-12-25, wakil) | Total **±5 detik**, maks. 5,5; tetap sekali per sesi dan bisa dilewati (mengubah batas 2,5 detik di D45). Lighthouse HP < 90 → turun ke 4, lalu 3,5 detik |
+| D71 | Efek scroll (2026-12-25, wakil) | Hero selayar yang larut, latar halftone antarseksi, gambar muncul dari titik; panel per seksi tidak dibuat (D66 tetap) |
+| D72 | Visual tambahan (2026-12-25, wakil) | Pratinjau PDF, gambar Journey, layar depan decklify.id, foto besar di About; tanpa foto besar di beranda (D42), ikon teknologi, atau foto stok/AI |
+| D73 | Penempatan (2026-12-25, wakil) | Fase 21, target rilis 2.2.0 |
 | D37 | Pindah server | **`decklify-server`** (berbagi host dengan Decklify), laptop rumah dimatikan; project compose `harry-portfolio` terpisah, port 8082, tunnel Cloudflare sendiri; baris `image prune` di `update.sh` dibiarkan (2026-12-14) |
 
 **Dijawab pemilik 2026-10-10 sebelum pergi** (Fase 13 dikerjakan tanpa pemilik):
@@ -245,6 +272,12 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 ## Log sesi
 
 Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / belum / langkah berikutnya / catatan. Entri terbaru di atas. Simpan sekitar 5 entri terakhir di sini; entri yang lebih lama dipindah ke [`docs/progress-archive.md`](docs/progress-archive.md) agar file ini tetap ringkas.
+
+### 2026-12-25 · Claude Code (Opus) · rencana Fase 21 (v2.2)
+
+- **Permintaan pemilik:** lihat Fase 21. Pemilik pergi dan mewakilkan keputusan kepada agent (D67–D73).
+- **Dikerjakan:** lamalama.com dan situs live direkam dan diukur dengan cara yang sama (desktop dan HP). Temuan utama: angka loader lamalama terlihat 4,2–4,4 detik, kita ±0,3 detik; kecepatan smooth scroll sudah identik, yang kurang adalah efek halftone selayar dan antarseksi. Rencana lengkap di `docs/14-v2.2-motion-visuals.md`.
+- **Berikutnya:** gelombang 0 (T21.0a–c), lalu WS-A sampai WS-D.
 
 ### 2026-12-24 · Claude Code (Opus) · T20.1 koreksi isi dan rencana Fase 20
 
