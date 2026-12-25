@@ -1,6 +1,6 @@
 # 03 · Design system v2.1
 
-> **Catatan:** palet "Giok → Nila" (ADR 0018) dan tampilan 3D "satu ruang" **sudah diganti** oleh v2 (ADR 0021, D38–D44), lalu disetel ulang di v2.1 (Fase 19, D49–D50). Spesifikasi: `docs/13-v2-fidelity.md` §5; dasar tata letak: `docs/12-v2.md` §E2 dan markup acuan `docs/design/v2-preview/`. Palet lama hanya dipakai halaman cetak (`:root[data-print]`).
+> **Catatan:** palet "Giok → Nila" (ADR 0018) dan tampilan 3D "satu ruang" **sudah diganti** oleh v2 (ADR 0021, D38–D44), lalu disetel ulang di v2.1 (Fase 19, D49–D50). Spesifikasi: `docs/13-v2-fidelity.md` §5; dasar tata letak: `docs/12-v2.md` §E2 dan markup acuan [`docs/design/v2-preview/`](https://github.com/harrymardika/portfolio/tree/v2.2.0/docs/design/v2-preview) (tag `v2.2.0`). Palet lama hanya dipakai halaman cetak (`:root[data-print]`).
 
 ## 1. Konsep
 

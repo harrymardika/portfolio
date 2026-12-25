@@ -13,7 +13,6 @@ export default defineConfig(
       'dist-e2e/',
       '.astro/',
       'node_modules/',
-      'docs/design/',
       'playwright-report/',
       'test-results/',
       'coverage/',

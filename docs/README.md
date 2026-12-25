@@ -18,6 +18,6 @@
 | 12 | [Versi 2](12-v2.md) | Fase 16–18: perbaikan deploy dan Kind words, PIMNAS, tracker GitHub Issues, AI editor Kind words, gambar proyek, redesain ala lamalama.com (ADR 0021); keputusan D23–D30 |
 | — | [Arsip log sesi](progress-archive.md) | Log sesi lama dari `PROGRESS.md`; dibaca hanya bila butuh riwayat |
 | — | [ADR](adr/) | Catatan keputusan arsitektur |
-| — | [Prototipe tema](design/theme-prototypes.html) | Buka di browser. Tema terpilih: bagian **F + E**, warna **Hijau** |
+| — | [Prototipe tema](https://github.com/harrymardika/portfolio/blob/v2.2.0/docs/design/theme-prototypes.html) | Buka di browser. Tema terpilih: bagian **F + E**, warna **Hijau** |
 
 Proses mengubah keputusan: buat ADR baru dari [`adr/0000-template.md`](adr/0000-template.md), lalu ubah status ADR lama menjadi `Superseded by NNNN`.
