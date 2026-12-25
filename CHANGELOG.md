@@ -5,6 +5,28 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-25
+
+The scroll now behaves like lamalama.com: the info bar and the hero picture stay put on the screen, and the intro is short and smooth.
+
+### Added
+
+- Logos of Green Leadership Indonesia, GDG on Campus, Coding Camp powered by DBS Foundation, LePKom, Google, and Google Student Ambassador, in one colour, from files supplied by the owner (T22.4).
+- An experience can name a `program`; its logo then stands for that role on About and joins the marquee (T22.4).
+
+### Changed
+
+- The bar with the location and the Jakarta clock stays at the foot of the screen. It shows on the first screen and at the end of every page, and leaves in between: the line shrinks and the text scrambles away (T22.1, ADR 0027).
+- The hero picture fills the whole screen, does not move with the page, and dissolves along the edge of the hero (T22.2).
+- The intro counts up smoothly and reaches 100% in about 2 seconds instead of 4; the whole intro takes about 3.3 seconds instead of 6 (T22.3).
+- On desktop, the contact section and the footer fill the last screen of the home page (T22.6).
+- Scripts that every page needs are one file, so pages load less JavaScript (T22.1).
+
+### Removed
+
+- The "Pause scrolling" button of the marquee; the pause button of the hero stops the marquee, too (T22.5).
+- The replaced design prototypes in `docs/design/`; they are still in the tag `v2.2.0` (T22.7).
+
 ## [2.2.0] - 2026-12-25
 
 Closer to lamalama.com: a longer intro, a halftone that moves, dots that follow the pointer, and more pictures and logos.

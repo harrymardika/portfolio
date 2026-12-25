@@ -3,7 +3,7 @@
 > Satu-satunya sumber kebenaran tentang status proyek. **Perbarui setiap kali menyelesaikan atau menghentikan tugas.**
 > Legenda: `[ ]` belum · `[~]` sedang dikerjakan (tulis siapa) · `[x]` selesai · `[!]` terblokir (tulis alasannya)
 
-**Terakhir diperbarui:** 2026-12-25 · **Fase aktif:** Fase 22 (v2.3) · **Tugas berikutnya:** T22.1; T20.4 butuh perangkat pemilik
+**Terakhir diperbarui:** 2026-12-25 · **Fase aktif:** Fase 20 · **Tugas berikutnya:** T20.5; T20.4 butuh perangkat pemilik
 
 ## Ringkasan
 
@@ -31,7 +31,7 @@
 | 19 | **v2.1**: kesetiaan penuh pada lamalama.com: skala huruf, loader, kursor, gerak saat scroll, transisi halaman, halftone, logo (`docs/13-v2-fidelity.md`, ADR 0025) | ✅ Selesai 2026-12-24 (rilis 2.1.0) |
 | 20 | Perapian setelah 2.1.0: koreksi isi, panel kanan, bersih-bersih, uji Firefox/Safari, gambar untuk draf AI | Berjalan |
 | 21 | **v2.2**: loader lebih lama, efek scroll halftone, tanpa indentasi, logo organisasi dan gambar (`docs/14-v2.2-motion-visuals.md`) | ✅ Selesai 2026-12-25 (rilis 2.2.0) |
-| 22 | **v2.3**: bilah jam dan hero yang diam di layar, loader mulus, enam logo (`docs/15-v2.3-scroll-loader-logos.md`) | Berjalan |
+| 22 | **v2.3**: bilah jam dan hero yang diam di layar, loader mulus, enam logo (`docs/15-v2.3-scroll-loader-logos.md`) | ✅ Selesai 2026-12-25 (rilis 2.3.0) |
 
 Progres keseluruhan: **Fase 0–14 dan 16 selesai (Fase 15 dibatalkan); situs online sejak 2026-10-06, chatbot dan formulir kesan & pesan sejak 2026-10-09, tampilan Giok → Nila sejak 2026-10-10, beranda "full 3D" sejak 2026-10-13, Decklify lengkap, CV per posisi dengan proyek pilihan, tracker permintaan, dan AI editor Kind words sejak 2026-10-30 (rilis 1.7.0). Berikutnya Fase 17–18 (versi 2): `docs/12-v2.md`**
 
@@ -176,14 +176,14 @@ Permintaan pemilik 2026-12-25: makin mirip lamalama.com (loader ke 100% lebih la
 
 Permintaan pemilik 2026-12-25; kriteria lengkap di `docs/15` §3. Dibangun di branch `phase/22`.
 
-- [~] **T22.1** Bilah jam yang diam di layar (Claude Code)
-- [~] **T22.2** Hero selayar yang diam dan larut (Claude Code)
-- [~] **T22.3** Loader mulus dan singkat (Claude Code)
-- [~] **T22.4** Enam logo dari pemilik (Claude Code)
-- [~] **T22.5** Hapus "Pause scrolling"
-- [~] **T22.6** Kontak dan footer selayar
-- [ ] **T22.7** Bersih-bersih
-- [ ] **T22.Z** Penutupan Fase 22 (AGENTS.md §2a) dan rilis 2.3.0
+- [x] **T22.1** Bilah jam yang diam di layar
+- [x] **T22.2** Hero selayar yang diam dan larut
+- [x] **T22.3** Loader mulus dan singkat
+- [x] **T22.4** Enam logo dari pemilik
+- [x] **T22.5** Hapus "Pause scrolling"
+- [x] **T22.6** Kontak dan footer selayar
+- [x] **T22.7** Bersih-bersih
+- [x] **T22.Z** Penutupan Fase 22 (AGENTS.md §2a) dan rilis 2.3.0
 
 ## Keputusan pemilik
 
@@ -303,12 +303,15 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 
 Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / belum / langkah berikutnya / catatan. Entri terbaru di atas. Simpan sekitar 5 entri terakhir di sini; entri yang lebih lama dipindah ke [`docs/progress-archive.md`](docs/progress-archive.md) agar file ini tetap ringkas.
 
-### 2026-12-25 · Claude Code (Opus) · T22.1–T22.6 · berhenti karena batas pemakaian, **belum dirilis**
+### 2026-12-25 · Claude Code (Opus; 2 pekerja, 1 reviewer) · T22.1–T22.Z · ringkasan Fase 22
 
-- **Kode sudah ada di `phase/22` (lokal, belum di-push):** bilah jam yang diam (T22.1), hero yang diam dan larut (T22.2), loader (T22.3), enam logo (T22.4), tombol jeda marquee dihapus (T22.5), kontak dan footer selayar (T22.6), dokumentasi, dan ADR 0027.
-- **Terukur:** loader 100% pada ±2,0 detik sejak halaman dibuka, 92–95 angka berbeda, lompatan terbesar 5. JS: beranda 22,7 KB, `/stats/` 17,8 KB.
-- **E2E pertama dijalankan sebelum perbaikan terakhir dan gagal.** Penyebab yang sudah diketahui: tes masih mencari `[data-info-bar="compact"]` (`layout`, `hero`, `about`; ganti ke `[data-bar-part="place"]` tanpa melonggarkan); saklar bahasa di bilah tidak bisa diklik (`i18n`) dan JS `/stats/` di atas 20 KB. Dua yang terakhir sudah diperbaiki di kode, tetapi e2e belum diulang. Gagal di HP dan belum diselidiki: "the dots fill the first screen and dissolve from below while scrolling" (`hero.spec.ts`).
-- **Berikutnya:** (1) sesuaikan tes di atas; tambah tes bilah (diam saat digulir, muncul di ujung halaman, tidak bisa difokus saat tersembunyi, statis tanpa JS dan dengan *reduced motion*) dan tes hero kosong setelah lompat ke akhir halaman; (2) `bun run verify`; (3) T22.7; (4) Lighthouse, tangkapan layar, review independen; (5) T22.Z: CHANGELOG 2.3.0, versi `package.json`, status `docs/15`, lalu merge, tag, push (D85). Worktree `../portfolio-wt-loader` dan `../portfolio-wt-logos` sudah digabung dan boleh dihapus.
+- **Dibangun:** satu bilah jam yang diam di dasar layar; hero selayar yang diam dan larut; loader mulus (100% pada ±2 detik sejak halaman dibuka, total ±3,3 detik); enam logo dari pemilik; tombol "Pause scrolling" dihapus; kontak dan footer selayar; `docs/design/` dan tiga branch remote lama dihapus. ADR 0027.
+- **Keputusan:** D78–D86 oleh wakil pemilik; pemilik pergi dan mewakilkan semua keputusan.
+- **Diperbaiki sebelum rilis:** gambar hero tertinggal di belakang isi setelah lompat ke bawah; saklar bahasa di bilah tidak bisa diklik; titik terang di belakang teks pertama setelah hero; bilah tetap tampil setelah tautannya diklik dengan mouse; marquee terus berjalan tanpa tombol jeda bila gambar gagal dimuat.
+- **Hasil akhir:** `bun run verify` lulus. Lighthouse HP: performa 94–100, lainnya 100; Speed Index `/stats/` 7,3 → 4,9 detik.
+- **Batasan yang diketahui:** di layar ≥ 1280 px, Shift+Tab dari tombol chat melewati tautan sosial di bilah; Tab maju mencapainya.
+- **Untuk pemilik:** pedoman merek Google melarang warna logonya diubah tanpa izin (D81). Menghapus baris `logo` di `content/organizations.yaml` mengembalikan teks.
+- **Belum diuji:** Firefox, Safari, dan HP sungguhan (T20.4).
 
 ### 2026-12-25 · Claude Code (Opus; 4 manajer Sonnet, pekerja, 3 reviewer paralel) · T21.1–T21.10 · ringkasan Fase 21
 
@@ -339,27 +342,3 @@ Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / be
 - **Keamanan:** pemeriksaan perubahan tanpa temuan tinggi atau menengah.
 - **Menunggu pemilik:** (1) panel melipat (berbeda dari D55); (2) teks studi kasus situs ini masih menyebut laptop rumah 1,8 GB, padahal server pindah 2026-12-14 (D37); (3) studi kasus leukemia: aplikasi Streamlit memakai MobileNetV2 + CBAM, sedangkan diagram menyiratkan salah satu dari tiga model yang dibandingkan; (4) izin menghapus branch dan worktree `wt/*` serta file tak terpakai: `ProjectRow.astro`, `Icon.astro`, `MediaFrame.astro`, `DownloadIcon.astro`, dan fungsi `sortingLine()`.
 - **Catatan:** `/stats/` best practices 96 di Lighthouse. Teks di dalam gambar proyek hanya bahasa Inggris. Subagent kadang mendapat "[POLICY BLOCKED]" dari lean-ctx saat membaca file; minta ulang lewat `ctx_read`.
-
-### 2026-12-20 · Claude Code (Opus) · T19.0 keputusan pemilik
-- **Dijawab pemilik:** "semua usul diterima" → D45–D56 = semua pilihan ★ (lihat tabel keputusan); ADR 0025 *Accepted*. Rencana di-merge ke `main`.
-- **Belum:** semua kode Fase 19 dan T17.2–T17.5. Pemilik melanjutkan di lain hari.
-- **Berikutnya (urut):** (1) T19.0b pratinjau logo HM berpiksel (artifact, 3–4 varian, ukuran 16/32/48/200 px, gelap/terang, di pil, animasi loader), pemilik memilih; (2) buat branch `phase/19` dari `main`, manajer Sonnet mengerjakan gelombang A (T19.1, T19.1b, T19.2) sesuai `AGENTS.md` §2c dan `docs/13-v2-fidelity.md` §6; (3) gelombang B dengan pekerja Haiku, termasuk T17.2.
-
-### 2026-12-20 · Claude Code (Opus) · T19.0 rencana Fase 19 (v2.1)
-- **Permintaan pemilik:** situs belum sesuai lamalama.com (ukuran huruf, loader, efek kursor, efek scroll); minta rencana lanjutan yang detail, belum dikerjakan.
-- **Dikerjakan:** pengamatan langsung lamalama.com dengan Playwright (beranda, Work, studi kasus, About, menu, hover, scroll, transisi; 1440 dan 412) dan pengukuran situs kita dengan cara yang sama. Rencana di `docs/13-v2-fidelity.md` (pengamatan §1, selisih §2, keputusan D45–D56 §4, spesifikasi §5, 15 tugas dalam 4 gelombang §6), ADR 0025 (usulan). Screenshot pengamatan hanya lokal (`.playwright-mcp/lama/`, di-gitignore).
-- **Temuan utama:** H1 kita 176 px vs 72 px; judul baris proyek 56 px kapital vs 20 px huruf biasa; tidak ada loader, smooth scroll, reveal, acak teks, label kursor, transisi halaman, atau media halftone.
-- **Tambahan pemilik (hari yang sama):** buat logo sederhana seperti lamalama → T19.0b (desain, pratinjau varian) dan T19.1b (logo, favicon, OG), D56, §1.16 dan §5.6. Favicon sekarang ternyata masih hijau-emas sisa v1.
-- **Dijawab pemilik:** Fase 17 dikerjakan bersamaan dengan Fase 19 (D57); penutupannya digabung, rilis 2.1.0. Aturan penggunaan AI (rencana Opus, manajer Sonnet, pekerja Haiku paralel) dijadikan aturan tetap di `AGENTS.md` §2c (D58).
-- **Berikutnya:** pemilik menjawab D45–D56 dan memilih logo; lalu T19.1.
-
-### 2026-12-20 · Claude Code (Opus) · T18.8 rilis 2.0.0 tayang
-- **Dikerjakan:** review subagent seluruh fase (1 blocker: kontras aksen di tema terang, karena tes axe "terang" ternyata menguji tema gelap; plus 11 perbaikan) dan `/security-review` (tanpa temuan); semua diperbaiki di `a9b9706`/`1796ba6`. PR #40 di-merge (`1539371`), tag `v2.0.0`, deploy sukses, situs live dicek (halaman EN/ID, Projects, studi kasus, About, Statistik, CV, pesan, PDF, `/api/health`, OG, CSP baru `worker-src 'none'`). Setelah cek live: kotak aksara ꦲ di HP dirapikan (huruf keluar kotak) dan digeser agar tidak tertutup panel Downloads di 1440 px.
-- **Cara kerja:** rencana dan review Opus; manajer Sonnet; pekerja Haiku per gelombang di worktree terpisah (file tidak tumpang tindih). Pekerja Haiku sering tidak mengirim laporan akhir, jadi manajer membaca diff-nya.
-- **Berikutnya:** T17.2 (skrip gambar proyek), lalu T17.3–T17.5.
-
-### 2026-12-20 · Claude Code (Sonnet, manajer) · T18.8 penutupan Fase 18 · ringkasan fase
-- **Dibangun:** versi 2 situs: token arang/krem dengan satu aksen merah sinyal, Host Grotesk + IBM Plex Mono, tema gelap bawaan (T18.1); navigasi pil, panel kanan atas, bilah info (T18.2); beranda baru dengan hero pola titik, About, Selected work bergambar, marquee, Journey berbaris, Kind words, Contact (T18.3); Projects berbaris dan studi kasus baru (T18.4); About, Statistik, CV, pesan, 404, dan kartu OG (T18.5); fokus, hover, token lama dihapus (T18.6); ruangan 3D, `three`, dan kodenya dihapus (T18.7). Lighthouse HP 100 di semua halaman (stats: best practices 96); JS beranda ±2 KB gzip, dari ±158 KB.
-- **Keputusan pemilik:** D38–D44 (arah v2, Host Grotesk, aksen merah sinyal, navigasi pil dan marquee, avatar kecil di panel, Journey berbaris, tanpa 3D).
-- **Sisa untuk pemilik:** Fase 17: gambar untuk semua studi kasus (T17.2–T17.3) dan Portfolio PDF bergambar (T17.4), lalu rilis 1.8.0 (T17.5). Kartu OG v2 selesai. Setelah review, merge `phase/18` ke `main` dan deploy 2.0.0; cek situs live (EN/ID, PDF, statistik).
-- **Catatan:** `docs/02-architecture.md` §6 sudah menggambarkan beranda tanpa 3D; ADR lama tidak diubah.
