@@ -10,8 +10,8 @@ import type { CategoryIcon } from '@/lib/category-icon-names';
 export const CATEGORY_ICONS: Record<CategoryIcon, readonly string[]> = {
   // A case with a handle on top and a seam across the middle.
   briefcase: ['00111100', '01000010', '11111111', '11111111', '11100111', '11100111', '11111111', '11111111'],
-  // Two heads over two bodies, separated by a gap.
-  people: ['01100110', '01100110', '00000000', '01100110', '11100111', '11100111', '11100111', '00000000'],
+  // Two people side by side: each head is centred over its shoulders.
+  people: ['01100110', '01100110', '00000000', '01100110', '11111111', '11111111', '11111111', '00000000'],
   // A mortarboard: a flat diamond board over a skull cap, with a tassel on the right.
   cap: ['00000000', '00011000', '01111110', '11111111', '00111101', '00111101', '00000001', '00000000'],
   // A solid sheet with a folded top-right corner and gaps for text lines.
