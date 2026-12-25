@@ -141,7 +141,7 @@ describe('scroll front', () => {
     expect(total(800, 120)).toBeLessThan(1);
   });
 
-  it('never reaches more than 100px below the section, and is gone soon after it', () => {
+  it('stays within 100px below the section once it has caught up, and is gone soon after it', () => {
     for (let scrolled = 400; scrolled <= 900; scrolled += 50) {
       expect(total(800 - scrolled + 100, scrolled)).toBe(0);
       if (scrolled <= 700) expect(total(800 - scrolled - 150, scrolled)).toBeGreaterThan(0);

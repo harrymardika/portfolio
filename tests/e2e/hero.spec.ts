@@ -135,6 +135,42 @@ test('the dots fill the first screen and dissolve from below while scrolling', a
   await expect.poll(async () => (await dots(page)).lowest).toBeLessThan(0.9);
 });
 
+test('the dots below the hero are dim, so the text that follows stays readable', async ({ page }) => {
+  for (const path of ['/', '/about/']) {
+    await page.goto(path);
+    await expect(page.locator('[data-hero]')).toHaveAttribute('data-hero-state', 'canvas', {
+      timeout: 10_000,
+    });
+    for (const top of [60, 120, 150, 200, 250]) {
+      await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
+      await page.waitForTimeout(150);
+      const strongest = await page
+        .locator('[data-hero-field] canvas')
+        .evaluate((element: HTMLCanvasElement) => {
+          const edge = document.querySelector('[data-hero]')?.getBoundingClientRect().bottom ?? 0;
+          const y = Math.ceil((edge * element.height) / element.getBoundingClientRect().height);
+          const data =
+            element.getContext('2d')?.getImageData(0, y, element.width, element.height - y).data ?? [];
+          let max = 0;
+          for (let i = 3; i < data.length; i += 4) max = Math.max(max, data[i] ?? 0);
+          return max / 255;
+        });
+      // QUIET_ALPHA is 0.12.
+      expect(strongest, `${path} at ${top}`).toBeLessThanOrEqual(0.14);
+    }
+  }
+});
+
+test('when the picture cannot load, the still shows and nothing moves without a pause button', async ({
+  page,
+}) => {
+  await page.route('**/*.map*.png', (route) => route.abort());
+  await page.goto('/');
+  await expect(page.locator(hero)).toHaveAttribute('data-hero-state', 'static', { timeout: 10_000 });
+  await expect(page.locator('[data-hero-toggle]')).toBeHidden();
+  await expect(page.locator('.marquee-track')).toHaveCSS('animation-play-state', 'paused');
+});
+
 test('the picture stays put on the screen and is gone after a jump down the page', async ({ page }) => {
   await gotoWithCanvas(page);
   await scrollByHero(page, 0.3);
@@ -155,8 +191,12 @@ test('the picture moves by itself, and the pause button stops it', async ({ page
 
   const toggle = page.locator(`${hero} [data-hero-toggle]`);
   await expect(toggle).toHaveAccessibleName('Pause animation');
+  const marquee = page.locator('.marquee-track');
+  await expect(marquee).toHaveCSS('animation-play-state', 'running');
   await toggle.press('Enter');
   await expect(toggle).toHaveAccessibleName('Play animation');
+  // The marquee has no button of its own.
+  await expect(marquee).toHaveCSS('animation-play-state', 'paused');
   // Let a running transition finish, then nothing may change for longer than one cycle.
   await page.waitForTimeout(1500);
   const paused = await snapshot(page);

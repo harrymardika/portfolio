@@ -47,6 +47,8 @@ function mount(hero: HTMLElement): void {
     player = undefined;
     toggle.hidden = true;
     hero.dataset['heroState'] = 'static';
+    // Without the pause button nothing else may keep moving (the marquee).
+    document.documentElement.toggleAttribute('data-motion-paused', true);
     const images = [...hero.querySelectorAll<HTMLImageElement>('.hero-still img')];
     const visible = images.find((image) => image.getClientRects().length > 0);
     if (!visible || visible.complete) ready();
@@ -62,7 +64,9 @@ function mount(hero: HTMLElement): void {
       const box = element.getBoundingClientRect();
       // A hidden element has no box; it must not fade the corner of the picture.
       if (box.width === 0) return [];
-      return { x: box.x - origin.x, y: box.y - origin.y, width: box.width, height: box.height };
+      // The fade goes on below the hero, where the text of the next section moves up over the last dots.
+      const below = element.hasAttribute('data-hero-bar') ? window.innerHeight : 0;
+      return { x: box.x - origin.x, y: box.y - origin.y, width: box.width, height: box.height + below };
     });
   };
 

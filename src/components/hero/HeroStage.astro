@@ -133,6 +133,13 @@ const pictures = frames.map(({ id, tone }) => ({ url: maps[`/src/assets/halftone
     content: '';
   }
 
+  /* When the canvas fails, the info bar still lies over the picture. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-hero-state='static'] [data-hero-bar] {
+      background: color-mix(in srgb, var(--bg) 90%, transparent);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     section :global([data-hero-quiet]::before) {
       content: '';

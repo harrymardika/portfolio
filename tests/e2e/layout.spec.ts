@@ -251,6 +251,18 @@ test('the footer links are reached with Tab, and the bar shows with focus in it'
   await expect(links.getByRole('link').first()).toBeFocused();
 });
 
+test('a link clicked with the mouse does not keep the info bar on the screen', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'On phones the links are a plain row of the footer');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const email = page.locator('[data-bar-part="links"] [data-outbound="email"]');
+  await email.evaluate((link) => link.addEventListener('click', (event) => event.preventDefault()));
+  await email.click();
+  await expect(email).toBeFocused();
+  await jumpTo(page, 1500);
+  await expect(page.locator(BAR)).toBeHidden();
+});
+
 test('with reduced motion the info bar is a plain row of the footer', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');

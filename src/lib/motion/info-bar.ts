@@ -46,8 +46,8 @@ export function initInfoBar(): void {
     const max = document.documentElement.scrollHeight - window.innerHeight;
     // A first screen taller than the window has its text where the bar would be.
     const hero = stage !== null && stage.offsetHeight <= window.innerHeight + 1;
-    // With focus in the footer the bar is there, so its links can be reached.
-    const next = barShown(window.scrollY, max, hero) || footer.contains(document.activeElement);
+    // With keyboard focus in the footer the bar is there, so its links can be reached.
+    const next = barShown(window.scrollY, max, hero) || footer.querySelector(':focus-visible') !== null;
     if (next === shown) return;
     shown = next;
     clearTimeout(timer);
