@@ -13,12 +13,13 @@ import {
   LOGO_HOLD_MS,
 } from '@/lib/loader/config';
 import {
-  COUNT_STEPS,
+  COUNT_WAIT_PERCENT,
+  countCurve,
   type LoaderPlan,
+  nextCount,
   type Phase,
   phaseAt,
   planLoader,
-  shownPercent,
 } from '@/lib/loader/timing';
 
 /** The phases in order with their full durations, as the config defines them. */
@@ -29,10 +30,6 @@ const PHASE_ORDER: readonly (readonly [Phase, number])[] = [
   ['grid', GRID_MS],
   ['dissolve', DISSOLVE_MS],
 ];
-
-/** The percent of the last count step at or before `progress`. */
-const stepAt = (progress: number): number =>
-  COUNT_STEPS.reduce((percent, [at, value]) => (at <= progress ? value : percent), 0);
 
 const fullPlan = (): LoaderPlan => {
   const plan = planLoader(0);
@@ -114,53 +111,92 @@ describe('phaseAt', () => {
   });
 });
 
-describe('COUNT_STEPS', () => {
-  it('is monotonic, has at least 12 steps and runs from 0 to 100', () => {
-    expect(COUNT_STEPS.length).toBeGreaterThanOrEqual(12);
-    for (let index = 1; index < COUNT_STEPS.length; index += 1) {
-      const [previousAt, previousPercent] = COUNT_STEPS[index - 1] ?? [0, 0];
-      const [at, percent] = COUNT_STEPS[index] ?? [0, 0];
-      expect(at).toBeGreaterThan(previousAt);
-      expect(percent).toBeGreaterThanOrEqual(previousPercent);
+/** One 60 fps frame. */
+const FRAME = 1000 / 60;
+
+/** The counted values of a whole run, frame by frame; `readyAt` = ms at which the last task finishes. */
+function countRun(plan: LoaderPlan, readyAt: number, frame = FRAME): number[] {
+  const values = [0];
+  let count = 0;
+  for (let time = frame; ; time += frame) {
+    const { phase, progress } = phaseAt(time, plan);
+    if (phase !== 'count' && phase !== 'hold') return values;
+    count = nextCount(count, { phase, progress, dt: frame, ready: time >= readyAt });
+    values.push(Math.floor(count));
+  }
+}
+
+const rises = (values: number[]): number[] =>
+  values.slice(1).map((value, index) => value - (values[index] ?? 0));
+
+describe('countCurve', () => {
+  it('runs from 0 to 100, never falls and clamps outside the phase', () => {
+    expect(countCurve(0)).toBe(0);
+    expect(countCurve(1)).toBe(100);
+    expect(countCurve(-1)).toBe(0);
+    expect(countCurve(2)).toBe(100);
+    for (let index = 1; index <= 1000; index += 1) {
+      expect(countCurve(index / 1000)).toBeGreaterThanOrEqual(countCurve((index - 1) / 1000));
     }
-    expect(COUNT_STEPS[0]).toEqual([0, 0]);
-    expect(COUNT_STEPS[COUNT_STEPS.length - 1]).toEqual([1, 100]);
+  });
+
+  it('is never much faster than its average', () => {
+    for (let index = 1; index <= 1000; index += 1) {
+      expect(countCurve(index / 1000) - countCurve((index - 1) / 1000)).toBeLessThanOrEqual(0.1301);
+    }
   });
 });
 
-describe('shownPercent', () => {
-  it('never runs ahead of the real progress', () => {
-    for (let index = 0; index < 10; index += 1) {
-      const progress = index / 10;
-      expect(shownPercent(0, 1, 4, progress)).toBeLessThanOrEqual(25);
-      expect(shownPercent(0, 0, 4, progress)).toBe(0);
+describe('nextCount', () => {
+  const plans = [
+    ['the full loader', fullPlan],
+    ['the latest mount', mountedPlan],
+  ] as const;
+
+  for (const [name, plan] of plans) {
+    it(`rises by at most 2 per frame to 100 on ${name}, whenever the tasks finish`, () => {
+      for (const readyAt of [0, 500, plan().scale * LOADER_COUNT_MS, Number.POSITIVE_INFINITY]) {
+        const values = countRun(plan(), readyAt);
+        for (const rise of rises(values)) {
+          expect(rise).toBeGreaterThanOrEqual(0);
+          expect(rise).toBeLessThanOrEqual(2);
+        }
+        expect(values.at(-1)).toBe(100);
+        // 100 stays on screen for a part of the hold.
+        expect(values.filter((value) => value === 100).length).toBeGreaterThan(3);
+      }
+    });
+  }
+
+  it('shows almost every frame a new number', () => {
+    expect(new Set(countRun(fullPlan(), 0)).size).toBeGreaterThan(75);
+  });
+
+  it(`waits at ${COUNT_WAIT_PERCENT} while a task is unfinished`, () => {
+    let count = 0;
+    for (let index = 0; index <= 200; index += 1) {
+      const progress = Math.min(1, index / 100);
+      count = nextCount(count, { phase: 'count', progress, dt: FRAME, ready: false });
     }
+    expect(count).toBe(COUNT_WAIT_PERCENT);
   });
 
-  it('follows the count steps when every task is already done', () => {
-    for (const progress of [0, 0.1, 0.3, 0.5, 0.9, 0.99]) {
-      expect(shownPercent(0, 4, 4, progress)).toBe(stepAt(progress));
-    }
+  it('catches up without a leap once the tasks are done', () => {
+    const next = nextCount(20, { phase: 'count', progress: 1, dt: FRAME, ready: true });
+    expect(next).toBeCloseTo(22);
   });
 
-  it('never goes back', () => {
-    expect(shownPercent(60, 1, 4, 0.5)).toBe(60);
+  it('does not leap after a stalled frame', () => {
+    expect(nextCount(20, { phase: 'count', progress: 1, dt: 1000, ready: true })).toBeCloseTo(26);
   });
 
-  it('never decreases over the count phase', () => {
-    let percent = 0;
-    for (let index = 0; index <= 100; index += 1) {
-      const next = shownPercent(percent, Math.min(4, Math.floor(index / 10)), 4, index / 100);
-      expect(next).toBeGreaterThanOrEqual(percent);
-      percent = next;
-    }
+  it('never falls', () => {
+    expect(nextCount(60, { phase: 'count', progress: 0.1, dt: FRAME, ready: true })).toBe(60);
+    expect(nextCount(95, { phase: 'count', progress: 1, dt: FRAME, ready: false })).toBe(95);
+    expect(nextCount(60, { phase: 'count', progress: 1, dt: -FRAME, ready: true })).toBe(60);
   });
 
-  it('is 100 at the end of the count phase even when a task hangs', () => {
-    expect(shownPercent(0, 0, 4, 1)).toBe(100);
-  });
-
-  it('counts a total of zero as fully done', () => {
-    expect(shownPercent(0, 0, 0, 0.5)).toBe(stepAt(0.5));
+  it('is 100 late in the hold phase however slow the frames were', () => {
+    expect(nextCount(0, { phase: 'hold', progress: 0.5, dt: FRAME, ready: false })).toBe(100);
   });
 });

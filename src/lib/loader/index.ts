@@ -1,7 +1,8 @@
 /**
- * The intro loader (docs/14-v2.2-motion-visuals.md §5, T21.1). The pre-paint script in BaseLayout.astro
- * decides whether a page shows it; this module plays it: a stuttering percentage, a hold at 100%, the
- * logo built cell by cell, a pixel grid over it, then a dissolve. Without JavaScript there is nothing.
+ * The intro loader (docs/15-v2.3-scroll-loader-logos.md, T22.3). The pre-paint script in BaseLayout.astro
+ * decides whether a page shows it; this module plays it: a percentage counting up smoothly, a hold at
+ * 100%, the logo built cell by cell, a pixel grid over it, then a dissolve. Without JavaScript there is
+ * nothing.
  *
  * Contract for other code:
  * - While `<html>` has `data-loader` the page is covered. The attribute is removed when the dissolve
@@ -11,14 +12,14 @@
  *   limits (LOADER_MOUNT_MS, LOADER_MAX_MS) count from it.
  * - `data-loader` is `on` until this module mounts the overlay, then `mounted`.
  * - An element with `data-loader-wait` in the HTML is one loading task, finished once it has the
- *   `data-loader-ready` attribute. The count reaches 100% at its end even if a task hangs.
+ *   `data-loader-ready` attribute. The count reaches 100% even if a task hangs.
  */
 import { LOGO_GRID } from '@/lib/brand/logo';
 import { LOADER_DONE_EVENT } from '@/lib/motion/env';
 
 import { CELL_PX, LOADER_MAX_MS, LOGO_BUILD_MS, LOGO_HOLD_MS } from './config';
 import { type Cell, coverAt, logoOrder, shuffledCells } from './grid';
-import { type Phase, phaseAt, planLoader, shownPercent } from './timing';
+import { type Phase, nextCount, phaseAt, planLoader } from './timing';
 
 const SEED = 19;
 /** Only a few pixels carry the accent colour. */
@@ -195,20 +196,25 @@ function mount(): void {
     deadline = window.setTimeout(destroy, start + LOADER_MAX_MS - performance.now());
 
     const tasks = trackTasks(observers);
-    let percent = 0;
+    let count = 0;
+    let previous = mounted;
     let paint: ReturnType<typeof createPainter> | undefined;
     let dissolving = false;
 
     const tick = (): void => {
       try {
-        const { phase, progress } = phaseAt(performance.now() - mounted, plan);
+        const now = performance.now();
+        const dt = now - previous;
+        previous = now;
+        const { phase, progress } = phaseAt(now - mounted, plan);
         if (phase === 'done') {
           destroy();
           return;
         }
         if (phase === 'count' || phase === 'hold') {
-          percent = shownPercent(percent, tasks.done, tasks.total, phase === 'hold' ? 1 : progress);
-          label.textContent = `${percent}%`;
+          count = nextCount(count, { phase, progress, dt, ready: tasks.done >= tasks.total });
+          const text = `${Math.floor(count)}%`;
+          if (label.textContent !== text) label.textContent = text;
         } else {
           if (!paint) {
             const canvas = document.createElement('canvas');
