@@ -3,7 +3,7 @@
 > Satu-satunya sumber kebenaran tentang status proyek. **Perbarui setiap kali menyelesaikan atau menghentikan tugas.**
 > Legenda: `[ ]` belum · `[~]` sedang dikerjakan (tulis siapa) · `[x]` selesai · `[!]` terblokir (tulis alasannya)
 
-**Terakhir diperbarui:** 2026-12-25 · **Fase aktif:** tidak ada (Fase 20 ditutup) · **Tugas berikutnya:** menunggu permintaan pemilik
+**Terakhir diperbarui:** 2026-12-30 · **Fase aktif:** tidak ada (Fase 20 ditutup) · **Tugas berikutnya:** menunggu permintaan pemilik
 
 ## Ringkasan
 
@@ -185,6 +185,11 @@ Permintaan pemilik 2026-12-25; kriteria lengkap di `docs/15` §3. Dibangun di br
 - [x] **T22.7** Bersih-bersih
 - [x] **T22.Z** Penutupan Fase 22 (AGENTS.md §2a) dan rilis 2.3.0
 
+## Sisipan setelah 2.4.0
+
+- [x] **T23.0** Dua artikel jurnal baru (permintaan pemilik 2026-12-30, *independen*)
+  - Kriteria: artikel JITR (Vol. 31 No. 3, DOI 10.35760/tr.2026.v31i3.1019) dan Buletin Poltanesa (Vol. 27 No. 2, DOI 10.51967/tanesa.v27i2.4037) ada di `content/publications.yaml` persis seperti terbit; studi kasus Decklify EN/ID menautkan artikelnya; CV umum dan 7 varian tetap ≤ 2 halaman; `bun run verify` lulus.
+
 ## Keputusan pemilik
 
 Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
@@ -277,6 +282,7 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 | D85 | Rilis 2.3.0 (2026-12-25) | Merge, tag, push, dan deploy setelah semua syarat `docs/15` §5 terpenuhi; deploy tidak ditunggu (permintaan pemilik) |
 | D86 | Tambahan (2026-12-25, wakil) | Hanya kontak dan footer selayar; ide lain ditulis di `docs/15` §7 |
 | D87 | Logo Google dan GDGoC (2026-12-25, pemilik) | Tetap satu warna seperti logo lain (jawaban atas D81) |
+| D88 | Angka Decklify (2026-12-30, pemilik) | Disamakan dengan artikel Buletin Poltanesa: titik impas 9 paket per bulan pada harga normal; uji beban: koneksi database habis mulai 150 pekerjaan serentak. "200 generasi serentak tanpa galat" tidak dipakai lagi |
 | D37 | Pindah server | **`decklify-server`** (berbagi host dengan Decklify), laptop rumah dimatikan; project compose `harry-portfolio` terpisah, port 8082, tunnel Cloudflare sendiri; baris `image prune` di `update.sh` dibiarkan (2026-12-14) |
 
 **Dijawab pemilik 2026-10-10 sebelum pergi** (Fase 13 dikerjakan tanpa pemilik):
@@ -303,6 +309,14 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 ## Log sesi
 
 Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / belum / langkah berikutnya / catatan. Entri terbaru di atas. Simpan sekitar 5 entri terakhir di sini; entri yang lebih lama dipindah ke [`docs/progress-archive.md`](docs/progress-archive.md) agar file ini tetap ringkas.
+
+### 2026-12-30 · Claude Code (Opus) · T23.0
+
+- **Dikerjakan:** dua artikel jurnal di `publications.yaml` (data dari halaman jurnalnya), tautan artikel di studi kasus Decklify, ringkasan CV AI/ML Engineer ("tiga artikel jurnal").
+- **CV:** CV umum EN/ID sempat 3 halaman. Beberapa poin di `experience.yaml` dan `trainings.yaml` dipadatkan tanpa mengubah fakta; kembali 2 halaman. CV umum ID hampir penuh: isi baru berikutnya perlu memendekkan atau menyembunyikan isi lain.
+- **DOI:** DOI JITR belum aktif di doi.org pada 2026-12-30; tautan memakai halaman artikel. DOI Poltanesa sudah aktif.
+- **Angka Decklify (D88):** titik impas dan uji beban di studi kasus, pengalaman, dan CV disamakan dengan artikel; kartu angka "200" diganti NPS +45. Hanya abstrak yang bisa dibaca (PDF artikel belum ada di situs jurnal).
+- **Untuk pemilik:** margin kontribusi 83,68% (laporan akhir) dihitung dengan biaya per paket, sedangkan titik impas 9 paket di artikel menganggap tidak ada biaya tambahan per deck; margin belum diubah karena abstrak tidak menyebutnya. Artikel MBG belum punya studi kasus.
 
 ### 2026-12-25 · Claude Code (Opus; 1 reviewer) · T20.4, T20.5, T20.Z · ringkasan Fase 20
 

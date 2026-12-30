@@ -5,6 +5,15 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 
 ## [Unreleased]
 
+### Added
+
+- Two journal articles: food component detection for the free nutritious meals programme (JITR, Vol. 31, No. 3) and the design and evaluation of Decklify (Buletin Poltanesa, Vol. 27, No. 2). They show on About, the CVs, the Portfolio PDF, and in the assistant; the Decklify case study links its article (T23.0).
+
+### Changed
+
+- Decklify figures follow the published article: break-even at nine packages a month at the list price, and a load test limit of 150 simultaneous jobs instead of "200 generations with zero errors" (T23.0, D88).
+- The AI/ML Engineer CV mentions three published journal articles. A few CV bullets are shorter, with the same facts, so the general CV stays within two pages (T23.0).
+
 ## [2.4.0] - 2026-12-25
 
 AI drafts now arrive with their pictures, and the site was tested in Firefox and WebKit, the engine of Safari.

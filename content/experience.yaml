@@ -40,11 +40,11 @@ items:
       - en: Designed the system architecture (Next.js, Go, PostgreSQL, multi-provider AI pipeline) and run the self-hosted production server, keeping fixed costs under **IDR 430K a month**.
         id: "Merancang arsitektur sistem (Next.js, Go, PostgreSQL, pipeline AI multi-penyedia) dan menjalankan server produksi sendiri dengan biaya tetap di bawah **Rp430 ribu per bulan**."
         focus: [ai, product, project, data]
-      - en: Led product evaluation, including a load test of **200 concurrent generations with zero errors** and user testing that scored **+45 NPS**.
-        id: "Memimpin evaluasi produk, termasuk uji beban **200 generasi serentak tanpa galat** dan uji pengguna dengan **NPS +45**."
+      - en: "Led product evaluation: load tests found the limit at **150 simultaneous jobs**, and user tests scored **+45 NPS**."
+        id: "Memimpin evaluasi produk: uji beban menemukan batas **150 pekerjaan serentak**, uji pengguna meraih **NPS +45**."
         focus: [product, ai, data]
       - en: Built the business model with an **83.68% contribution margin**, reaching **45 paid transactions** in the first month of sales.
-        id: "Menyusun model bisnis dengan **margin kontribusi 83,68%** hingga mencapai **45 transaksi berbayar** di bulan pertama penjualan."
+        id: "Menyusun model bisnis (**margin kontribusi 83,68%**) dan meraih **45 transaksi berbayar** di bulan pertama penjualan."
         focus: [product, data]
       - en: Managed an **IDR 8,125,000** national grant and secured copyrights, a business license, and a trademark filing.
         id: "Mengelola dana hibah nasional **Rp8.125.000** serta mengurus hak cipta, izin usaha (NIB), dan permohonan merek."
@@ -66,7 +66,7 @@ items:
         id: "Merancang pipeline video teroptimasi dengan dekomposisi frame Grid-9-Modified (5 sel aktif) yang **mengurangi beban komputasi sebesar 45%** dengan pelacakan tetap akurat menggunakan ByteTrack."
         focus: [ai, data]
       - en: Integrated the Google Gemini API into the surveillance architecture for automated multimodal reasoning on live camera feeds.
-        id: "Mengintegrasikan Google Gemini API ke arsitektur pengawasan untuk penalaran multimodal otomatis pada siaran kamera langsung."
+        id: "Mengintegrasikan Gemini API ke arsitektur pengawasan untuk penalaran multimodal otomatis pada siaran kamera langsung."
         focus: [ai]
       - en: Migrated the multi-agent orchestrator's RAG storage from local FAISS to a scalable Qdrant vector database, speeding up semantic search for real-time event and location queries.
         id: "Memigrasikan penyimpanan RAG pada orkestrator multi-agent dari FAISS lokal ke basis data vektor Qdrant yang skalabel, sehingga pencarian semantik untuk kueri kejadian dan lokasi real-time menjadi lebih cepat."
@@ -106,8 +106,8 @@ items:
       - en: Built a real-time multimodal crisis-detection system fusing facial emotion, body-pose cues, and speech sentiment, achieving **92.5% accuracy (AUC 0.96)** and 0.92 F1-score in early suicide-risk detection.
         id: "Membangun sistem deteksi krisis multimodal real-time yang menggabungkan emosi wajah, isyarat pose tubuh, dan sentimen ucapan, dengan **akurasi 92,5% (AUC 0,96)** dan F1-score 0,92 untuk deteksi dini risiko bunuh diri."
         focus: [ai, data]
-      - en: Designed optimized MobileNetV3 CNNs and a precision-tuned fusion mechanism, **cutting life-critical false negatives by 35%**.
-        id: "Merancang CNN MobileNetV3 yang teroptimasi dan mekanisme fusi yang disetel untuk presisi, sehingga **false negative yang kritis berkurang 35%**."
+      - en: Designed MobileNetV3 CNNs and a precision-tuned fusion mechanism, **cutting life-critical false negatives by 35%**.
+        id: "Merancang CNN MobileNetV3 dan mekanisme fusi yang disetel untuk presisi, sehingga **false negative yang kritis berkurang 35%**."
         focus: [ai]
       - en: Optimized Edge AI deployment on Hailo-8L, reaching **5–8 ms latency and 30+ FPS** at about 2 W, a 300–500% improvement over CPU.
         id: "Mengoptimalkan deployment Edge AI di Hailo-8L hingga mencapai **latensi 5–8 ms dan 30+ FPS** pada daya sekitar 2 W, 300–500% lebih baik dibanding CPU."
@@ -157,7 +157,7 @@ items:
         id: "Membimbing peserta Competemate melalui pendampingan proyek langsung dan pemecahan masalah secara kolaboratif."
         focus: [leadership]
       - en: Led the Gunadarma Code Week (GCW) 2025 Hackathon, managing end-to-end operations for **100+ participants and 30 teams**.
-        id: "Memimpin Hackathon Gunadarma Code Week (GCW) 2025 dan mengelola operasional menyeluruh untuk **100+ peserta dan 30 tim**."
+        id: "Memimpin Hackathon Gunadarma Code Week (GCW) 2025 dan mengelola operasional penuh untuk **100+ peserta dan 30 tim**."
         focus: [leadership, product, project]
 
   - id: lepkom-lab-assistant
@@ -208,7 +208,7 @@ items:
         id: "Membimbing 27 peserta tingkat menengah dengan **tingkat kelulusan 65%** melalui pendampingan yang terstruktur."
         focus: [leadership, ai]
       - en: Led advanced training for 25 expert-level participants, driving a **60% graduation rate** in an applied Machine Learning course.
-        id: "Memimpin pelatihan lanjutan untuk 25 peserta tingkat expert dengan **tingkat kelulusan 60%** pada kursus Machine Learning terapan."
+        id: "Memimpin pelatihan lanjutan untuk 25 peserta expert dengan **tingkat kelulusan 60%** pada kursus Machine Learning terapan."
         focus: [leadership, ai]
       - en: Built a collaborative and inclusive learning environment that strengthened technical skills and learner outcomes.
         id: "Membangun lingkungan belajar yang kolaboratif dan inklusif yang memperkuat keterampilan teknis dan hasil belajar peserta."

@@ -11,15 +11,15 @@ variants:
         PyTorch, and TensorFlow. Built a multimodal crisis-detection model with **92.5% accuracy (AUC
         0.96)** and deployed it on Hailo-8L at **5–8 ms latency**; engineered a real-time crowd violence
         detection engine that **cut computational overhead by 45%**. Founder of Decklify, an AI SaaS
-        launched in 3 months. BNSP-certified Associate Data Scientist with a published journal article
-        on YOLO26; Informatics graduate (**GPA 3.99/4.00**) and GEMASTIK XVIII Data Mining finalist.
+        launched in 3 months. BNSP-certified Associate Data Scientist with three published journal
+        articles; Informatics graduate (**GPA 3.99/4.00**) and GEMASTIK XVIII Data Mining finalist.
       id: >-
         AI/ML engineer yang membangun dan meluncurkan sistem computer vision, NLP, dan edge AI dengan
         Python, PyTorch, dan TensorFlow. Membangun model deteksi krisis multimodal dengan **akurasi
         92,5% (AUC 0,96)** dan men-deploy-nya di Hailo-8L dengan **latensi 5–8 ms**; merekayasa mesin
         deteksi kekerasan massa real-time yang **memangkas beban komputasi 45%**. Pendiri Decklify, SaaS
-        AI yang daring dalam 3 bulan. Bersertifikat BNSP Ilmuwan Data Madya dengan artikel jurnal
-        tentang YOLO26; lulusan Informatika (**IPK 3,99/4,00**) dan finalis Data Mining GEMASTIK XVIII.
+        AI yang daring dalam 3 bulan. Bersertifikat BNSP Ilmuwan Data Madya dengan tiga artikel
+        jurnal terbit; lulusan Informatika (**IPK 3,99/4,00**) dan finalis Data Mining GEMASTIK XVIII.
     focus: [ai]
     sections: [skills, experience, projects, publications, education, training, awards, leadership, certifications]
     skills: [ai-ml, llm-genai, cloud-mlops, data, languages]
@@ -77,14 +77,14 @@ variants:
       en: >-
         Data analyst who turns data into decisions with Python, SQL, and BI tools (Power BI, Tableau,
         Looker Studio). Evaluated Decklify through user testing (**+45 NPS**, ease of use 8.39/10) and
-        built its cost model (**83.68% contribution margin**, break-even at 11 packages a month). Built
+        built its cost model (**83.68% contribution margin**, break-even at 9 packages a month at the list price). Built
         forecasting and classification models, including a spending-behavior model with **90%
         accuracy**. Informatics graduate (**GPA 3.99/4.00**) and GEMASTIK XVIII Data Mining finalist.
       id: >-
         Data analyst yang mengubah data menjadi keputusan dengan Python, SQL, dan alat BI (Power BI,
         Tableau, Looker Studio). Mengevaluasi Decklify lewat uji pengguna (**NPS +45**, kemudahan
-        8,39/10) dan menyusun model biayanya (**margin kontribusi 83,68%**, titik impas 11 paket per
-        bulan). Membangun model peramalan dan klasifikasi, termasuk model perilaku belanja dengan
+        8,39/10) dan menyusun model biayanya (**margin kontribusi 83,68%**, titik impas 9 paket per
+        bulan pada harga normal). Membangun model peramalan dan klasifikasi, termasuk model perilaku belanja dengan
         **akurasi 90%**. Lulusan Informatika (**IPK 3,99/4,00**) dan finalis Data Mining GEMASTIK XVIII.
     focus: [data, product]
     sections: [skills, experience, projects, publications, training, education, awards, certifications, leadership]
@@ -98,15 +98,15 @@ variants:
       en: >-
         Product manager who takes ideas from user problem to launched product. As founder of Decklify,
         took an AI SaaS from idea to **launch in 3 months**: planned the product, ran user research and
-        evaluation (user testing with **+45 NPS**, expert focus groups, a load test of 200 concurrent
-        generations), and designed a business model with an **83.68% contribution margin**, reaching
+        evaluation (user testing with **+45 NPS**, expert focus groups, load tests that found the
+        limit at 150 simultaneous jobs), and designed a business model with an **83.68% contribution margin**, reaching
         **45 paid transactions** in the first month of sales. Informatics graduate (**GPA 3.99/4.00**)
         with hands-on AI engineering.
       id: >-
         Product manager yang membawa ide dari masalah pengguna hingga produk diluncurkan. Sebagai
         pendiri Decklify, membawa SaaS AI dari ide hingga **daring dalam 3 bulan**: merencanakan produk,
         menjalankan riset pengguna dan evaluasi (uji pengguna dengan **NPS +45**, FGD bersama pakar, uji
-        beban 200 generasi serentak), serta merancang model bisnis dengan **margin kontribusi 83,68%**
+        beban yang menemukan batas 150 pekerjaan serentak), serta merancang model bisnis dengan **margin kontribusi 83,68%**
         hingga mencapai **45 transaksi berbayar** di bulan pertama penjualan. Lulusan Informatika (**IPK
         3,99/4,00**) dengan pengalaman langsung di AI engineering.
     focus: [product]

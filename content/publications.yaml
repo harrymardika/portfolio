@@ -4,6 +4,34 @@
 # Schema: docs/04-content-guide.md §3.
 
 items:
+  - id: jitr-2026-mbg-detection
+    title: Perbandingan kinerja arsitektur konvolusi dan transformer untuk identifikasi komponen makanan secara real-time pada program Makan Bergizi Gratis
+    authors: [Harry Mardika, Mikail Thoriq Kariemshah Banowo, Jessica Valencia Chow, Ericks Rachmat Swedia]
+    venue: Jurnal Ilmiah Teknologi dan Rekayasa (JITR)
+    details: Vol. 31, No. 3
+    date: 2026-12
+    status: published
+    doi: 10.35760/tr.2026.v31i3.1019
+    # The DOI does not resolve yet (checked 2026-12-30), so links go to the article page.
+    url: https://ejournal.gunadarma.ac.id/index.php/tekno/article/view/1019
+
+  - id: poltanesa-2026-decklify
+    title: "Design and Evaluation of Decklify: An AI-Based Presentation Generation Service with a Prepaid Credit Model"
+    authors:
+      - Harry Mardika
+      - Mikail Thoriq Kariemshah Banowo
+      - Andini Zhafarina Alya Nugraha
+      - Azira Aulia Nursyabrina
+      - Alifia Tsalisah Zain
+      - Guntur Eka Saputra
+    venue: Buletin Poltanesa
+    details: Vol. 27, No. 2
+    date: 2026-12
+    status: published
+    doi: 10.51967/tanesa.v27i2.4037
+    url: https://e-journal.politanisamarinda.ac.id/index.php/tanesa/article/view/4037
+    project: decklify
+
   - id: jsce-2026-aksara-yolo26
     title: Javanese Script Classification with YOLO26 and Convolutional Filter Visualization
     authors: [Harry Mardika, Ericks Rachmat Swedia]
