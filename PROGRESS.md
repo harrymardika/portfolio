@@ -189,6 +189,8 @@ Permintaan pemilik 2026-12-25; kriteria lengkap di `docs/15` §3. Dibangun di br
 
 - [x] **T23.0** Dua artikel jurnal baru (permintaan pemilik 2026-12-30, *independen*)
   - Kriteria: artikel JITR (Vol. 31 No. 3, DOI 10.35760/tr.2026.v31i3.1019) dan Buletin Poltanesa (Vol. 27 No. 2, DOI 10.51967/tanesa.v27i2.4037) ada di `content/publications.yaml` persis seperti terbit; studi kasus Decklify EN/ID menautkan artikelnya; CV umum dan 7 varian tetap ≤ 2 halaman; `bun run verify` lulus.
+- [x] **T23.1** CV tanpa tautan Google Scholar di bagian Publikasi (permintaan pemilik 2026-12-30, mengubah T17.0e)
+  - Kriteria: CV umum dan 7 varian EN/ID tidak memuat "Google Scholar"; tautan di kontak, footer, dan `sameAs` tetap ada; `bun run verify` lulus.
 
 ## Keputusan pemilik
 

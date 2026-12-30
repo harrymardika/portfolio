@@ -76,7 +76,7 @@ Format `YYYY-MM` (mis. `2025-09`). Untuk yang masih berjalan, tulis `end: presen
 | `photo` | path | ✔ | Foto di website, relatif ke `content/`. Dibuat dari `media/profile.jpg` dengan `bun run photo` (latar krem, warna arang/krem; wajah tidak diubah) |
 | `photo_print` | path | | Foto di Portfolio PDF; kosong = sama dengan `photo` |
 | `status_badge` | LocalizedText | | Kosongkan agar tidak tampil |
-| `socials[]` | `{ platform, url, handle? }` | ✔ | `platform`: `linkedin` · `instagram` · `github` · `medium` · `scholar` · `researchgate` · `email`. CV hanya memuat `linkedin` dan `github` di kepala, serta `scholar` di ujung baris Publikasi |
+| `socials[]` | `{ platform, url, handle? }` | ✔ | `platform`: `linkedin` · `instagram` · `github` · `medium` · `scholar` · `researchgate` · `email`. CV hanya memuat `linkedin` dan `github` di kepala |
 | `stats[]` | `{ value, label: LocalizedText }` | ✔ | Tepat 3 item untuk hero; label memberi konteks lengkap (mis. `months from idea to commercial launch at Decklify`) |
 | `journey` | `{ title, intro }` (LocalizedText) | ✔ | Judul (boleh `*penekanan*`) dan paragraf bagian Journey |
 | `projects` | `{ intro }` (LocalizedText) | ✔ | Paragraf pembuka halaman Projects dan bagian proyek pilihan di beranda |

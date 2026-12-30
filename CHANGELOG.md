@@ -14,6 +14,10 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 - Decklify figures follow the published article: break-even at nine packages a month at the list price, and a load test limit of 150 simultaneous jobs instead of "200 generations with zero errors" (T23.0, D88).
 - The AI/ML Engineer CV mentions three published journal articles. A few CV bullets are shorter, with the same facts, so the general CV stays within two pages (T23.0).
 
+### Removed
+
+- The Google Scholar link at the end of the publications on the CVs; it stays in the contact section and the footer (T23.1).
+
 ## [2.4.0] - 2026-12-25
 
 AI drafts now arrive with their pictures, and the site was tested in Firefox and WebKit, the engine of Safari.
