@@ -2,7 +2,8 @@
 /**
  * Language switch: links to the same page in every locale, drawn as a small toggle ("EN ●○ ID").
  * Plain links (no JS) so it works everywhere and search engines can follow it. The current locale is
- * marked by the underline and by the knob's side, not by color alone.
+ * marked by the underline and by the knob's side, not by color alone. The link to the other locale also
+ * covers the knob, so a click on the toggle itself switches the language (T23.2).
  */
 import { alternates, LOCALES, type Locale, UI } from '@/lib/i18n';
 
@@ -23,6 +24,7 @@ const paths = alternates(Astro.url.pathname);
       {index > 0 && (
         <span
           aria-hidden="true"
+          data-knob
           class="flex h-3 w-6 shrink-0 items-center rounded-full border border-current p-px text-muted"
         >
           <span class={`size-2 rounded-full bg-fg ${locale === 'id' ? 'ml-auto' : ''}`}></span>
@@ -34,7 +36,12 @@ const paths = alternates(Astro.url.pathname);
         lang={target}
         aria-current={target === locale ? 'true' : undefined}
         title={UI[target]['lang.readIn']}
-        class="inline-flex min-h-6 min-w-6 items-center justify-center text-muted underline-offset-4 transition-colors hover:text-fg aria-[current=true]:text-fg aria-[current=true]:underline"
+        class:list={[
+          'relative inline-flex min-h-6 min-w-6 items-center justify-center text-muted underline-offset-4 transition-colors hover:text-fg aria-[current=true]:text-fg aria-[current=true]:underline',
+          // The knob (w-6) and the gaps beside it (gap-1).
+          target !== locale && 'before:absolute before:inset-y-0 before:w-8',
+          target !== locale && (index === 0 ? 'before:left-full' : 'before:right-full'),
+        ]}
       >
         <span aria-hidden="true">{UI[target]['lang.short']}</span>
         <span class="sr-only">{UI[target]['lang.name']}</span>
