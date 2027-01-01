@@ -103,6 +103,7 @@ Aturan:
 │   │   ├── site.ts, downloads.ts # URL situs; nama file dan path unduhan PDF (CV umum, varian, Portfolio)
 │   │   ├── theme.ts             # logika tema terang/gelap
 │   │   ├── category-icon-names.ts, category-icons.ts # ikon piksel per kategori (dipakai skema dan PixelIcon)
+│   │   ├── social-icons.ts      # logo platform media sosial sebagai path SVG (dipakai SocialIcon)
 │   │   ├── i18n/                # locales.ts, ui.ts (kamus), format.ts (fill), routing.ts (path per bahasa)
 │   │   ├── github/              # schemas, select (murni), client (REST, retry), sync (I/O diinjeksi)
 │   │   ├── stats/               # events (skema payload), privacy, beacon, summary (format laporan)
@@ -121,7 +122,7 @@ Aturan:
 │   │                            #   body permintaan, membaca jawaban), eval (penilai uji T11.5); tanpa API Node
 │   ├── components/
 │   │   ├── layout/              # Header (pil), InfoBar, TopPanel (panel kanan), CursorLabel, LangSwitch, ThemeToggle, MobileMenu, SkipLink, StatsBeacon
-│   │   ├── ui/                  # Button, Chip, Label, Logo, OrgLogo (logo organisasi), PixelIcon, RichText (generik, tanpa domain)
+│   │   ├── ui/                  # Button, Chip, Label, Logo, OrgLogo (logo organisasi), PixelIcon, RichText, SocialIcon (generik, tanpa domain)
 │   │   ├── visuals/             # Frame, Cover (+ motifs/), Diagram, Result: SVG gambar proyek, hanya untuk visuals-template
 │   │   ├── home/                  # bagian beranda v2 (T18.3), termasuk Backdrop (latar halftone): urutan bagian di 12-v2.md §E2
 │   │   ├── hero/                  # HeroStage.astro + hero.ts (layar pertama halftone, dipakai beranda dan About), Hero.astro, HeroToggle, HalftoneImage.astro (gambar diam: hero, panel, wide)

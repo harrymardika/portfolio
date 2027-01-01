@@ -1,0 +1,23 @@
+---
+/** A social platform's mark in the current text color; decorative, so the name beside it names the link. */
+import type { SocialPlatform } from '@/lib/content/schemas';
+import { SOCIAL_ICONS } from '@/lib/social-icons';
+
+interface Props {
+  platform: SocialPlatform;
+  class?: string;
+}
+
+const { platform, class: className } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 24 24"
+  class:list={['shrink-0', className]}
+  fill="currentColor"
+  aria-hidden="true"
+  focusable="false"
+  data-social-icon={platform}
+>
+  <path d={SOCIAL_ICONS[platform]}></path>
+</svg>

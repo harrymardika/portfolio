@@ -1,7 +1,7 @@
 ---
 /**
  * The footer of every page and its info bar (docs/12-v2.md §E2, docs/15-v2.3-scroll-loader-logos.md): the name
- * and the footer links (statistics, resumes, messages), the social links as text, the language switch, and
+ * and the footer links (statistics, resumes, messages), the social links with their marks, the language switch, and
  * the bar with the location and a live Jakarta clock (JS only).
  *
  * The bar lies over the last row of the footer. With JavaScript it is fixed to the foot of the screen instead
@@ -11,6 +11,7 @@
  */
 import LangSwitch from './LangSwitch.astro';
 import Logo from '@/components/ui/Logo.astro';
+import SocialIcon from '@/components/ui/SocialIcon.astro';
 import { localizePath, type Locale, UI } from '@/lib/i18n';
 import { SOCIAL_LABELS } from '@/lib/navigation';
 
@@ -60,9 +61,9 @@ const linkClass =
     </div>
   </div>
   <div data-bar-part="links" class="max-xl:pb-12 xl:absolute xl:inset-x-0 xl:bottom-0 xl:z-30 xl:h-(--bar)">
-    <div class="ll-container flex flex-wrap items-center gap-x-10 gap-y-2 xl:h-full xl:flex-nowrap xl:justify-end">
+    <div class="ll-container flex flex-wrap items-center gap-x-10 gap-y-2 xl:h-full xl:flex-nowrap xl:justify-end xl:gap-x-5 2xl:gap-x-10">
       <nav aria-label={t['footer.socials']}>
-        <ul class="flex flex-wrap gap-x-5">
+        <ul class="flex flex-wrap gap-x-5 xl:gap-x-4 2xl:gap-x-5">
           {profile.socials.map((social) => (
             <li>
               <a
@@ -70,9 +71,12 @@ const linkClass =
                 rel={social.platform === 'email' ? undefined : 'me noopener'}
                 data-outbound={social.platform}
                 aria-label={`${SOCIAL_LABELS[social.platform]}${social.handle ? `: ${social.handle}` : ''}`}
-                class="inline-flex min-h-11 items-center text-fg hover:underline"
+                class="inline-flex min-h-11 items-center gap-1.5 text-fg hover:underline"
               >
-                <span data-scramble>{SOCIAL_LABELS[social.platform]} +</span>
+                <span class="plain">
+                  <SocialIcon platform={social.platform} class="size-3.5" />
+                </span>
+                <span data-scramble>{SOCIAL_LABELS[social.platform]}</span>
               </a>
             </li>
           ))}
@@ -166,14 +170,14 @@ const linkClass =
     }
   }
 
-  /* Room for the chat button in the bottom-right corner, only while the assistant is on. */
+  /* Room for the chat button in the bottom-right corner (its Indonesian label is the longer one), only while the assistant is on. */
   :global(body:has([data-ask]:not([hidden]))) [data-bar-part] .ll-container {
     padding-right: 4.5rem;
   }
 
   @media (min-width: 40rem) {
     :global(body:has([data-ask]:not([hidden]))) [data-bar-part] .ll-container {
-      padding-right: 15rem;
+      padding-right: 17rem;
     }
   }
 

@@ -92,6 +92,10 @@ Tombol teks seperti `( + )` dan `( − )` memakai mono. Garis tebal memakai `--f
 - **Tinggi:** marquee 40 px (logo bertulisan) atau 32 px (lambang saja, dengan nama di sampingnya); baris About 32/24 px. Lambang yang rinci memakai tinggi logo bertulisan lewat `tall: true`.
 - Logo hanya dari situs resmi pemiliknya, setelah aturannya dibaca, atau berkas dari pemilik situs (`source: owner`). Selain itu nama ditulis sebagai teks. Google melarang warna logonya diubah tanpa izin; pemakaian satu warna adalah keputusan D81. Hasil pemeriksaan: [14 v2.2](14-v2.2-motion-visuals.md) §2.
 
+### Ikon media sosial (T23.3, D89)
+
+`SocialIcon` (`src/components/ui/SocialIcon.astro`) menggambar logo platform dalam `currentColor`, 16 px di Kontak dan 14 px di footer. Bentuknya di `src/lib/social-icons.ts`, disalin dari Simple Icons (CC0). Selalu hiasan (`aria-hidden`) dengan nama platform di sampingnya. Platform baru di `SOCIAL_PLATFORMS` wajib punya ikon (dicek TypeScript dan `tests/unit/social-icons.test.ts`).
+
 ### Ikon piksel (T21.0c)
 
 `PixelIcon` memakai grid dari `src/lib/category-icons.ts` (`briefcase`, `people`, `cap`, `paper`, `book`, `trophy`, `badge`, `chip`, `flag`). Selalu hiasan (`aria-hidden`); teks di sebelahnya yang memberi arti.

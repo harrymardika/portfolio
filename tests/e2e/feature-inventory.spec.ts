@@ -86,6 +86,7 @@ for (const locale of LOCALES) {
         for (const platform of [...SOCIALS, 'email'] as const) {
           const url = profile.socials.find((social) => social.platform === platform)?.url;
           await expect(footer.locator(`a[href="${url}"]`)).toHaveCount(1);
+          await expect(footer.locator(`a[href="${url}"] [data-social-icon="${platform}"]`)).toHaveCount(1);
         }
 
         await expect(browser.locator('link[rel="alternate"][hreflang]')).not.toHaveCount(0);
@@ -170,6 +171,7 @@ for (const locale of LOCALES) {
         await expect(
           contact.getByRole('link', { name: new RegExp(SOCIAL_NAMES[platform]) }).first(),
         ).toBeVisible();
+        await expect(contact.locator(`[data-social-icon="${platform}"]`)).toBeVisible();
       }
       if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
       await contact.getByRole('button', { name: t['contact.copyEmail'] }).click();

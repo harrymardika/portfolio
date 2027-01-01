@@ -31,7 +31,7 @@ Build di GitHub, bukan di server: ADR 0005. Timer, bukan Watchtower: ADR 0010.
 | `docker/deploy/backup-stats.sh` | Backup SQLite konsisten (`VACUUM INTO`), simpan 14 terakhir |
 | `.github/workflows/ci.yml` | Pull request (dan sebelum setiap deploy): `bun run verify`, lalu Lighthouse CI (`lighthouserc.cjs`); laporan sebagai artifact `lighthouse-reports` |
 | `.github/workflows/case-study-drafts.yml` | Harian + manual: draf studi kasus AI untuk repo ber-topic `portfolio` → Pull Request (ADR 0013) |
-| `.github/workflows/deploy.yml` | `main` + tiap 6 jam + manual: verify → build & push image |
+| `.github/workflows/deploy.yml` | `main` + tiap 6 jam + manual: verify → build & push image. `BUILD_ID` (nomor run) membuat situs selalu dibangun ulang, bukan diambil dari cache Docker (T23.4) |
 | `docker/Dockerfile.dev`, `docker/compose.dev.yml` | Development lokal tanpa memasang Bun/Node (docs/06) |
 
 ## 3. Pemasangan pertama di server (sekali saja)

@@ -2,6 +2,7 @@ import { expect, test } from './helpers';
 
 import type { Page } from '@playwright/test';
 
+import { UI } from '../../src/lib/i18n/ui';
 import { PHONE_PATTERN } from '../../src/lib/security/contact';
 
 test('the first Tab focuses the skip link, which moves focus to the main content', async ({
@@ -261,6 +262,30 @@ test('a link clicked with the mouse does not keep the info bar on the screen', a
   await expect(email).toBeFocused();
   await jumpTo(page, 1500);
   await expect(page.locator(BAR)).toBeHidden();
+});
+
+test('the social links in the info bar stay clear of the clock and the chat button', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'On phones the links are a plain row of the footer');
+  // The narrowest screen with the links in the bar, with the chat button taking its room on the right.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.route('**/api/ask/health', (route) => route.fulfill({ json: { ok: true, enabled: true } }));
+  for (const locale of ['en', 'id'] as const) {
+    await page.goto(locale === 'en' ? '/' : '/id/');
+    await jumpTo(page, 1e6);
+    const ask = page.getByRole('button', { name: UI[locale]['ask.open'] });
+    await expect(ask).toBeVisible();
+    const links = page.locator('[data-bar-part="links"]');
+    await expect(links).toBeVisible();
+    const clock = await page.locator('[data-clock]').boundingBox();
+    const first = await links.getByRole('link').first().boundingBox();
+    const toggle = await links.getByRole('link').last().boundingBox();
+    const chat = await ask.boundingBox();
+    expect(clock && first && clock.x + clock.width + 24 <= first.x).toBe(true);
+    expect(toggle && chat && toggle.x + toggle.width + 16 <= chat.x).toBe(true);
+  }
 });
 
 test('with reduced motion the info bar is a plain row of the footer', async ({ page }) => {

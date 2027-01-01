@@ -3,7 +3,7 @@
 > Satu-satunya sumber kebenaran tentang status proyek. **Perbarui setiap kali menyelesaikan atau menghentikan tugas.**
 > Legenda: `[ ]` belum · `[~]` sedang dikerjakan (tulis siapa) · `[x]` selesai · `[!]` terblokir (tulis alasannya)
 
-**Terakhir diperbarui:** 2026-12-30 · **Fase aktif:** tidak ada (Fase 20 ditutup) · **Tugas berikutnya:** menunggu permintaan pemilik
+**Terakhir diperbarui:** 2027-01-01 · **Fase aktif:** tidak ada (Fase 20 ditutup) · **Tugas berikutnya:** menunggu permintaan pemilik
 
 ## Ringkasan
 
@@ -193,6 +193,10 @@ Permintaan pemilik 2026-12-25; kriteria lengkap di `docs/15` §3. Dibangun di br
   - Kriteria: CV umum dan 7 varian EN/ID tidak memuat "Google Scholar"; tautan di kontak, footer, dan `sameAs` tetap ada; `bun run verify` lulus.
 - [x] **T23.2** Tombol di antara EN dan ID bisa diklik (permintaan pemilik 2026-12-30)
   - Kriteria: klik di tengah saklar bahasa memindahkan bahasa, di footer/bilah info dan di menu, desktop dan HP; tidak ada tautan ganda untuk keyboard dan pembaca layar; tes e2e baru; `bun run verify` lulus.
+- [x] **T23.3** Ikon media sosial (#44, permintaan pemilik 2027-01-01, *independen*)
+  - Kriteria: LinkedIn, Instagram, GitHub, Medium, Google Scholar, ResearchGate, dan Email punya logo satu warna di kiri namanya, di Kontak dan di footer semua halaman (D89; di Kontak, email tetap kartu alamat tanpa ikon); nama tautan untuk pembaca layar tetap; di 1280 px bilah tidak menimpa jam atau tombol chat; tanpa dependency baru; `bun run verify` lulus.
+- [~] **T23.4** (Claude Code) Tahun 2027 dan deploy terjadwal yang benar-benar membangun ulang (#45, permintaan pemilik 2027-01-01, *independen*)
+  - Kriteria: footer dan Portfolio PDF menulis 2027, `LICENSE` 2026-2027; tanggal kejadian di `content/` tidak berubah; `Deploy` terjadwal tidak memakai hasil build lama dari cache Docker (`BUILD_ID`), dengan tes; live dicek.
 
 ## Keputusan pemilik
 
@@ -287,6 +291,7 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 | D86 | Tambahan (2026-12-25, wakil) | Hanya kontak dan footer selayar; ide lain ditulis di `docs/15` §7 |
 | D87 | Logo Google dan GDGoC (2026-12-25, pemilik) | Tetap satu warna seperti logo lain (jawaban atas D81) |
 | D88 | Angka Decklify (2026-12-30, pemilik) | Disamakan dengan artikel Buletin Poltanesa: titik impas 9 paket per bulan pada harga normal; uji beban: koneksi database habis mulai 150 pekerjaan serentak. "200 generasi serentak tanpa galat" tidak dipakai lagi |
+| D89 | Ikon media sosial dan tahun (2027-01-01, pemilik) | Logo merek satu warna dengan nama di sampingnya, di Kontak dan footer. Tahun 2027 hanya untuk footer, Portfolio PDF, dan `LICENSE` |
 | D37 | Pindah server | **`decklify-server`** (berbagi host dengan Decklify), laptop rumah dimatikan; project compose `harry-portfolio` terpisah, port 8082, tunnel Cloudflare sendiri; baris `image prune` di `update.sh` dibiarkan (2026-12-14) |
 
 **Dijawab pemilik 2026-10-10 sebelum pergi** (Fase 13 dikerjakan tanpa pemilik):
@@ -313,6 +318,13 @@ Semua keputusan D1–D7 sudah dijawab pada 2026-10-05.
 ## Log sesi
 
 Format: `### YYYY-MM-DD · <agent/orang> · <tugas>`, lalu poin: dikerjakan / belum / langkah berikutnya / catatan. Entri terbaru di atas. Simpan sekitar 5 entri terakhir di sini; entri yang lebih lama dipindah ke [`docs/progress-archive.md`](docs/progress-archive.md) agar file ini tetap ringkas.
+
+### 2027-01-01 · Claude Code (Opus) · T23.3, T23.4
+
+- **Dikerjakan:** dua issue pemilik. #44: `SocialIcon` dan `src/lib/social-icons.ts` (bentuk dari Simple Icons, CC0, disalin). #45: tahun di situs.
+- **Penyebab #45:** tahun sudah otomatis sejak awal, tetapi `Deploy` terjadwal memakai ulang build dari cache Docker selama commit tidak berubah. Situs live masih hasil build 2026-12-30, jadi sinkron proyek GitHub dan sertifikat kedaluwarsa juga hanya segar saat ada commit baru. `BUILD_ID` (nomor run) sekarang membuat setiap run membangun ulang.
+- **Bilah bawah:** tanda "+" di belakang nama media sosial diganti ikon, karena di 1280 px keduanya tidak muat di antara jam dan tombol chat. Sekalian diperbaiki: di halaman Indonesia, tombol chat menutupi sebagian tautan "ID" (cacat lama, ditemukan tes baru).
+- **Langkah berikutnya:** cek bahwa run terjadwal pertama setelah rilis ini tidak menulis `CACHED` di langkah `bun run build`.
 
 ### 2026-12-30 · Claude Code (Opus) · T23.0
 

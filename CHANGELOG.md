@@ -8,6 +8,7 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 ### Added
 
 - Two journal articles: food component detection for the free nutritious meals programme (JITR, Vol. 31, No. 3) and the design and evaluation of Decklify (Buletin Poltanesa, Vol. 27, No. 2). They show on About, the CVs, the Portfolio PDF, and in the assistant; the Decklify case study links its article (T23.0).
+- One-colour marks for LinkedIn, Instagram, GitHub, Medium, Google Scholar, ResearchGate, and email, beside their names in the contact section and the footer. In the footer they replace the "+" (T23.3, #44).
 
 ### Changed
 
@@ -17,6 +18,8 @@ Setiap tugas yang selesai menambahkan entri di bagian **Unreleased**. Saat sebua
 ### Fixed
 
 - A click on the toggle between EN and ID now switches the language, in the footer and in the menu; before, only the letters worked (T23.2).
+- The scheduled deploy builds the site again every time. It reused the cached build while the commit was the same, so the year stayed at 2026 and the GitHub projects and expired certificates were only refreshed by a new commit (T23.4, #45).
+- On Indonesian pages the chat button no longer covers part of the "ID" link of the language switch (T23.3).
 
 ### Removed
 
